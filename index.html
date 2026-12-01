@@ -178,6 +178,8 @@
     #countries-sidebar{position:fixed;top:0;bottom:0;right:0;z-index:30;width:20rem;max-width:88vw;transform:translateX(105%);visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s;}
     #countries-sidebar.sidebar-open{transform:translateX(0);visibility:visible;transition:transform .25s ease;}
     #sidebar-backdrop{z-index:20;cursor:pointer;}
+    html[dir="ltr"] #countries-sidebar{right:auto;left:0;transform:translateX(-105%)}
+    html[dir="ltr"] #countries-sidebar.sidebar-open{transform:translateX(0)}
     /* ===== Mastery exam: compact layout so question + 6 options fit on iPad ===== */
     .mastery-mode main{padding-top:.5rem!important;padding-bottom:.5rem!important}
     .mastery-mode #exam-active-view{padding:.6rem!important}
@@ -190,6 +192,9 @@
     .mastery-mode .exam-opt-btn{padding:.4rem .5rem!important;min-height:3rem;font-size:.95rem!important}
     .mastery-mode .exam-opt-btn>div{width:132px!important;height:82px!important}
     .many-opts .exam-opt-btn>div{width:112px!important;height:70px!important}
+    .opts-20 .exam-opt-btn{padding:.3rem .4rem!important;min-height:2.4rem;font-size:.85rem!important}
+    .opts-20 .exam-opt-btn>div{width:92px!important;height:58px!important}
+    .opts-20 #exam-flag-display{width:min(180px,32vw)}
     #exam-flag-display{width:min(250px,48vw);aspect-ratio:8/5;margin-left:auto;margin-right:auto;border-radius:.75rem;background:#fff;border:1px solid rgba(100,116,139,.45);padding:.25rem;display:flex;align-items:center;justify-content:center;overflow:hidden}
     #exam-flag-display img,#exam-flag-display span{width:100%;height:100%;object-fit:contain}
     #view-exams.locate-mode #exam-map-container{height:58vh!important;min-height:300px!important;max-height:620px!important}
@@ -260,6 +265,7 @@
           <input id="header-import-input" type="file" accept=".json,application/json" class="hidden" />
         </label>
 
+        <button id="lang-toggle-btn" type="button" data-no-translate title="Language / اللغة" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-200">EN</button>
         <button id="theme-toggle-btn" type="button" aria-label="تبديل الوضع الفاتح والداكن" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
           <span id="theme-icon-sun" class="hidden">☀️</span>
           <span id="theme-icon-moon">🌙</span>
@@ -493,7 +499,7 @@
         </div>
         <div id="mastery-setup-panel" class="hidden space-y-3.5">
           <div class="p-3 rounded-xl bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800 text-xs font-semibold text-violet-900 dark:text-violet-200 leading-relaxed">
-            امتحان الإتقان بـ <strong>10 خيارات</strong> لكل سؤال. تحت كل مجال (مكان الدولة / الأعلام / العواصم) اختر نوع السؤال الذي تريده. تُتقن الدولة المجال إذا أجبت صح على كل أسئلتها فيه، ولكل مجال لون خاص، وإذا أتقنت الثلاثة تصبح <strong>بنفسجية 🟣</strong>. أي خطأ لاحق يُفقدك إتقان ذلك المجال فقط.
+            امتحان الإتقان بـ <strong>20 خياراً</strong> لكل سؤال. تحت كل مجال (مكان الدولة / الأعلام / العواصم) اختر نوع السؤال الذي تريده. تُتقن الدولة المجال إذا أجبت صح على كل أسئلتها فيه، ولكل مجال لون خاص، وإذا أتقنت الثلاثة تصبح <strong>بنفسجية 🟣</strong>. أي خطأ لاحق يُفقدك إتقان ذلك المجال فقط.
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -1975,6 +1981,7 @@
         .filter(f => Number(f.id) !== 10)
         .map(sanitizeAntimeridianGeometry)
         .map(applyHardRewind);
+      computeWorldBorders(topo.objects.countries.geometries);
       worldMeshBorders = topojson.mesh(topo, topo.objects.countries, (a, b) => Number(a.id) !== 10 && Number(b.id) !== 10);
       renderMainMap();
       return true;
@@ -2001,6 +2008,7 @@
           .filter(f => Number(f.id) !== 10)
           .map(sanitizeAntimeridianGeometry)
           .map(applyHardRewind);
+        computeWorldBorders(obj.geometries);
         worldMeshBorders = topojson.mesh(topo, obj, (a, b) => Number(a.id) !== 10 && Number(b.id) !== 10);
         renderMainMap();
         return true;
@@ -2154,7 +2162,7 @@
       container.innerHTML = "";
 
       if (q) {
-        const matches = COUNTRIES_DATA.filter(c => c.name.includes(q) || c.capital.includes(q));
+        const matches = COUNTRIES_DATA.filter(c => countryMatchesQuery(c, q));
         if (!matches.length) {
           container.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">لا توجد نتائج مطابقة لـ "${q}"</div>`;
           return;
@@ -2294,8 +2302,8 @@
     }
     // "الجزائر / تونس / سنغافورة ..." : capital name gives away the country -> skip the reverse question
     function isTrivialCapitalReverse(c) {
-      const n = normalizeAnswerText(c.name).replace(/\s/g, "");
-      const k = normalizeAnswerText(c.capital).replace(/\s/g, "");
+      const n = normalizeAnswerText(c.nameAr || c.name).replace(/\s/g, "");
+      const k = normalizeAnswerText(c.capitalAr || c.capital).replace(/\s/g, "");
       return !!n && !!k && (n.includes(k) || k.includes(n));
     }
     function stepsForCountry(c, steps) {
@@ -2357,10 +2365,10 @@
       if (!activeExam || activeExam.answeredCurrent) return;
       const q = activeExam.queue[activeExam.currentIndex];
       const field = q.stepType === "capital" ? "capital" : "name";
-      const isCorrect = typedMatches(text, q.country[field]);
+      const isCorrect = typedMatches(text, ansTarget(q.country, field));
       let chosen = q.country;
       if (!isCorrect) {
-        chosen = COUNTRIES_DATA.find(c => c.id !== q.country.id && typedMatches(text, c[field]))
+        chosen = COUNTRIES_DATA.find(c => c.id !== q.country.id && typedMatches(text, ansTarget(c, field)))
           || { id: "__typed__", name: text || "لم تُجب", capital: text || "لم تُجب", iso2: "" };
       }
       handleExamOptionSelect(chosen, null, isCorrect);
@@ -2375,7 +2383,7 @@
     // Options are listed alphabetically; the page is RTL so the grid reads top-right -> left, then next row
     function sortOptionsAlphabetically(list, stepType) {
       const keyOf = c => arabicSortKey(stepType === "capital" ? c.capital : c.name);
-      return list.slice().sort((a, b) => keyOf(a).localeCompare(keyOf(b), "ar"));
+      return list.slice().sort((a, b) => keyOf(a).localeCompare(keyOf(b), LANG === "en" ? "en" : "ar"));
     }
 
     function pickDistractorCountries(targetCountry, difficulty, count = 3) {
@@ -2575,6 +2583,76 @@
     const FLAG_COLORS = Object.fromEntries("SA:GW,AE:RGWK,KW:GWRK,QA:RW,OM:RWG,YE:RWK,JO:KWGR,PS:KWGR,LB:RWG,SY:RWKG,IQ:RWKG,IR:GWR,TR:RW,GE:WR,KZ:LY,UZ:LWGR,TM:GRWY,TJ:RWG,KG:RY,IN:OWGB,PK:GW,LK:ROGY,NP:RBW,MV:RGW,CN:RY,JP:WR,KR:WRBK,KP:BRW,MN:RBY,ID:RW,MY:RWBY,SG:RW,TH:RWB,VN:RY,PH:BRWY,MM:YGRW,KH:RBW,LA:RBW,TL:RYKW,EG:RWK,LY:RKGW,TN:RW,MA:RG,SD:RWKG,MR:GRY,ML:GYR,NE:OWG,NG:GW,SN:GYR,GM:RBGW,GW:RYGK,GN:RYG,SL:GWB,LR:RWB,CI:OWG,GH:RYGK,TG:GYRW,BJ:GYR,BF:RGY,CV:BWRY,TD:BYR,CM:GRY,CF:BWGYR,GQ:GWRB,GA:GYB,CG:GYR,CD:LYR,ST:GYRK,ET:GYRB,ER:GRB,DJ:LGWR,SO:LW,KE:KRGW,UG:KYRW,TZ:GYKB,RW:BYG,BI:RGW,SS:KRGWBY,MG:WRG,MU:RBYG,SC:BYRWG,KM:GWRBY,MZ:GKYWR,MW:KRG,ZM:GRKO,ZW:GYRKW,ZA:RGYKWB,NA:BRGWY,LS:BWG,SZ:BYRK,FR:BWR,DE:KRY,GB:BRW,IE:GWO,NL:RWB,LU:RWL,CH:RW,MC:RW,SE:BY,NO:RWB,FI:WB,DK:RW,IS:BRW,EE:BKW,LV:RW,LT:YGR,IT:GWR,ES:RY,PT:GRY,GR:BW,MT:WR,CY:WOG,SM:WL,VA:YW,HR:RWB,SI:WBR,RS:RBW,ME:RY,MK:RY,RU:WBR,UA:BY,PL:WR,RO:BYR,CZ:WRB,SK:WBR,HU:RWG,BG:WGR,BY:RGW,MD:BYR,CA:RW,US:RWB,MX:GWR,GT:LW,HN:BW,SV:BW,NI:BW,CR:BWR,PA:RWB,CU:BWR,JM:GKY,HT:BR,DO:BRW,TT:RWK,DM:GYKWR,LC:LYWK,VC:BYG,GD:RYG,KN:GYKR,CO:YBR,VE:YBR,GY:GWYKR,SR:GWRY,EC:YBR,PE:RW,CL:BWR,UY:BWY,PY:RWB,NZ:BRW,PG:RKYW,FJ:LRWB,VU:RGKY,FM:LW,PW:LY,MH:BWO,KI:RBYW,NR:BYW,WS:RBW,TO:RW,TV:LRWBY,BH:RW,AM:ROB,AZ:LRGW,BD:GR,BT:OW,AF:KRGW,BN:YWKR,DZ:GWR,AO:RKY,BW:LWK,BE:KYR,AT:RW,AD:BYR,BA:BYW,AL:RK,BZ:BRW,BS:LYK,BB:BYK,AG:RKBYW,BO:RYG,BR:GYBW,AR:LWY,AU:BRW,SB:BGYW,LI:BRY".split(",").map(p => p.split(":")));
     const CITY_DECOYS = {"US": ["نيويورك", "لوس أنجلوس", "شيكاغو", "هيوستن"], "CA": ["تورنتو", "مونتريال", "فانكوفر"], "MX": ["غوادالاخارا", "مونتيري", "كانكون"], "BR": ["ساو باولو", "ريو دي جانيرو", "سلفادور"], "AR": ["قرطبة", "روساريو", "مندوزا"], "CL": ["فالبارايسو", "كونسيبسيون"], "CO": ["ميديين", "كالي", "قرطاجنة"], "PE": ["أريكيبا", "كوسكو"], "VE": ["ماراكايبو", "فالنسيا"], "EC": ["غواياكيل", "كوينكا"], "BO": ["لاباز", "سانتا كروز"], "UY": ["سالتو"], "PY": ["سيوداد ديل إستي"], "FR": ["مرسيليا", "ليون", "ليل", "تولوز"], "DE": ["ميونخ", "هامبورغ", "فرانكفورت", "كولونيا"], "IT": ["ميلانو", "نابولي", "تورينو", "البندقية"], "ES": ["برشلونة", "إشبيلية", "فالنسيا", "بلباو"], "PT": ["بورتو", "فارو"], "GB": ["مانشستر", "برمنغهام", "ليفربول", "غلاسكو"], "IE": ["كورك", "غالواي"], "NL": ["روتردام", "أوترخت"], "BE": ["أنتويرب", "بروج"], "CH": ["زيورخ", "جنيف", "بازل"], "AT": ["سالزبورغ", "غراتس"], "PL": ["كراكوف", "غدانسك", "فروتسواف"], "CZ": ["برنو", "أوسترافا"], "SK": ["كوشيتسه"], "HU": ["دبرتسن", "سيغيد"], "RU": ["سانت بطرسبرغ", "نوفوسيبيرسك", "كازان"], "UA": ["خاركيف", "أوديسا", "لفيف"], "TR": ["إسطنبول", "إزمير", "أضنة"], "GR": ["سالونيك", "باتراس"], "SE": ["غوتنبرغ", "مالمو"], "NO": ["بيرغن", "ستافنجر"], "FI": ["تامبيري", "توركو"], "DK": ["آرهوس", "أودنسه"], "RO": ["كلوج", "تيميشوارا"], "BG": ["بلوفديف", "فارنا"], "RS": ["نوفي ساد", "نيش"], "HR": ["سبليت", "دوبروفنيك"], "BY": ["غوميل"], "LT": ["كاوناس"], "LV": ["دوغافبيلس"], "EE": ["تارتو"], "SA": ["جدة", "مكة المكرمة", "الدمام", "المدينة المنورة"], "AE": ["دبي", "الشارقة", "العين"], "KW": ["الأحمدي"], "QA": ["الوكرة"], "BH": ["المحرق"], "OM": ["صلالة", "صحار"], "YE": ["عدن", "تعز"], "IQ": ["البصرة", "الموصل", "أربيل"], "SY": ["حلب", "حمص", "اللاذقية"], "LB": ["طرابلس", "صيدا"], "JO": ["إربد", "العقبة", "الزرقاء"], "IR": ["مشهد", "أصفهان", "شيراز", "تبريز"], "EG": ["الإسكندرية", "الجيزة", "أسوان", "الأقصر"], "LY": ["بنغازي", "مصراتة"], "TN": ["صفاقس", "سوسة"], "DZ": ["وهران", "قسنطينة"], "MA": ["الدار البيضاء", "مراكش", "فاس"], "SD": ["أم درمان", "بورتسودان"], "IN": ["مومباي", "بنغالور", "كولكاتا", "تشيناي"], "PK": ["كراتشي", "لاهور", "بيشاور"], "BD": ["شيتاغونغ", "سيلهيت"], "CN": ["شنغهاي", "غوانزو", "شنتشن", "تشنغدو"], "JP": ["أوساكا", "كيوتو", "يوكوهاما"], "KR": ["بوسان", "إنتشون"], "TH": ["شيانغ ماي", "بوكيت"], "VN": ["هو تشي منه", "دا نانغ"], "ID": ["سورابايا", "باندونغ", "ميدان"], "MY": ["جورج تاون", "جوهور بارو"], "PH": ["سيبو", "دافاو"], "AU": ["سيدني", "ملبورن", "بيرث", "بريسبان"], "NZ": ["أوكلاند", "كرايستشيرش"], "KZ": ["ألماتي", "شيمكنت"], "UZ": ["سمرقند", "بخارى"], "AF": ["قندهار", "هرات", "مزار الشريف"], "NP": ["بوخارا", "باتان"], "LK": ["كولومبو", "كاندي"], "MM": ["يانغون", "ماندلاي"], "MN": ["إردينيت"], "NG": ["لاغوس", "كانو", "إبادان"], "ZA": ["جوهانسبرغ", "كيب تاون", "ديربان"], "KE": ["مومباسا", "كيسومو"], "TZ": ["دار السلام", "أروشا"], "ET": ["دير داوا"], "GH": ["كوماسي", "تاكورادي"], "CI": ["أبيدجان", "بواكيه"], "SN": ["توبا", "سان لوي"], "CM": ["دوالا"], "AO": ["لوبيتو"], "MZ": ["بيرا", "نامبولا"], "MG": ["تواماسينا"], "UG": ["غولو"], "CD": ["لوبومباشي"], "ZM": ["كيتوي"], "ZW": ["بولاوايو"], "ML": ["سيغو"], "BF": ["بوبو ديولاسو"], "CU": ["سانتياغو دي كوبا"], "DO": ["سانتياغو"], "JM": ["مونتيغو باي"], "GT": ["كيتزالتينانغو"], "HN": ["سان بيدرو سولا"], "PA": ["كولون"], "CR": ["ليمون"], "NI": ["ليون"], "SV": ["سانتا آنا"], "FJ": ["لاوتوكا"], "PG": ["لاي"], "IL": []};
 
+    const CITY_EXTRA = {
+      US:["فيلادلفيا","فينيكس","سان فرانسيسكو","سياتل","ميامي","بوسطن","أتلانتا","دالاس","لاس فيغاس","دنفر"],
+      CN:["تيانجين","ووهان","شيان","هانغتشو","نانجينغ","تشونغتشينغ","هونغ كونغ"],
+      IN:["حيدر أباد","أحمد آباد","بونة","جايبور","لكناو"],
+      BR:["فورتاليزا","بيلو هوريزونتي","مانوس","كوريتيبا","ريسيفي","بورتو أليغري"],
+      RU:["يكاترينبورغ","نيجني نوفغورود","سامارا","أومسك","فلاديفوستوك","سوتشي"],
+      CA:["كيبيك","وينيبيغ","هاليفاكس","كالغاري","إدمونتون"],
+      AU:["أديلايد","غولد كوست","داروين","هوبارت"],
+      MX:["بويبلا","تيخوانا","ميريدا"],
+      DE:["دوسلدورف","شتوتغارت","دريسدن","لايبزيغ","هانوفر"],
+      FR:["نيس","نانت","ستراسبورغ","بوردو"],
+      IT:["فلورنسا","بولونيا","جنوة","باليرمو","فيرونا"],
+      ES:["مالقة","سرقسطة","غرناطة","قرطبة"],
+      GB:["ليدز","شيفيلد","إدنبرة","كارديف","بريستول","نيوكاسل"],
+      JP:["ناغويا","سابورو","فوكوكا","هيروشيما"],
+      TR:["بورصة","أنطاليا","قونية","طرابزون"],
+      ID:["ماكاسار","بالمبانغ","سيمارانغ","يوغياكرتا"],
+      NG:["بورت هاركورت","بنين سيتي","كادونا"],
+      ZA:["بورت إليزابيث","بلومفونتين"],
+      SA:["الطائف","تبوك","أبها","بريدة"],
+      AR:["لا بلاتا","مار ديل بلاتا"],
+      CO:["بارانكيا","بوكارامانغا"],
+      PK:["فيصل آباد","ملتان","روالبندي"],
+      IR:["كرج","قم","الأهواز"],
+      PL:["لودز","بوزنان"],
+      UA:["دنيبرو","زابوريجيا"]
+    };
+    Object.entries(CITY_EXTRA).forEach(([k, v]) => { CITY_DECOYS[k] = Array.from(new Set([...(CITY_DECOYS[k] || []), ...v])); });
+
+    // ---- Real land borders computed from the loaded map topology ----
+    let WORLD_BORDERS = new Map();
+    function computeWorldBorders(geoms) {
+      try {
+        if (!window.topojson || !topojson.neighbors) return;
+        const nb = topojson.neighbors(geoms);
+        const map = new Map();
+        geoms.forEach((g, i) => {
+          const c = COUNTRY_BY_NUM_ID.get(Number(g.id));
+          if (!c) return;
+          const set = map.get(c.id) || new Set();
+          (nb[i] || []).forEach(j => { const o = COUNTRY_BY_NUM_ID.get(Number(geoms[j].id)); if (o && o.id !== c.id) set.add(o.id); });
+          map.set(c.id, set);
+        });
+        if (map.size > 50) WORLD_BORDERS = map;
+      } catch (e) {}
+    }
+
+    // Countries whose names look/sound alike (Arabic & English)
+    const CONFUSABLE_NAME_GROUPS = [
+      ["NE","NG"],["GN","GW","GQ","PG"],["CD","CG"],["SD","SS"],["IE","IS"],["AT","AU"],["SK","SI"],["MR","MU","MV"],
+      ["MN","MC","ME"],["BF","BI"],["LU","LT","LV"],["KR","KP"],["TJ","TM"],["SL","LK"],["MW","MY","ML"],["DO","DM"],
+      ["BA","BB","BH","BD"],["GE","GH","GM"],["AF","AE"],["NL","NZ"],["OM","MA"],["CF","CV","CU"],["SV","SZ"],["TD","TG","TL"],
+      ["NI","NE"],["PA","PY","PE"],["JM","JO"],["SY","SR"],["KW","KE","KZ"],["IQ","IR"],["BY","BZ","BG","BO"]
+    ];
+    const NAME_STOPWORDS = new Set(["جزر","جمهوريه","سان","سانت","غرب","شرق","جنوب","شمال","الجديده","المتحده","دوله","ساو","islands","island","republic","saint","south","north","east","west","new","united","and","the"]);
+    function nameTokens(name) {
+      return normalizeAnswerText(name).split(" ").map(w => w.replace(/^ال/, "")).filter(w => w.length >= 4 && !NAME_STOPWORDS.has(w));
+    }
+    function areNamesSimilar(a, b) {
+      if (CONFUSABLE_NAME_GROUPS.some(g => g.includes(a.id) && g.includes(b.id))) return true;
+      const ta = nameTokens(a.name), tb = nameTokens(b.name);
+      return ta.some(x => tb.includes(x));
+    }
+
+    // Flags that are practically identical must never appear together as options
+    const IDENTICAL_FLAG_PAIRS = [["ID", "MC"], ["TD", "RO"]];
+    function areFlagsIdentical(a, b) {
+      return IDENTICAL_FLAG_PAIRS.some(p => p.includes(a.id) && p.includes(b.id));
+    }
+
     function geoDistanceKm(a, b) {
       const toRad = d => d * Math.PI / 180;
       const dLat = toRad(b.coords[1] - a.coords[1]);
@@ -2595,8 +2673,10 @@
     function pickHardDistractors(target, stepType, count) {
       const isMasteryRun = activeExam && activeExam.mode === "mastery";
       const allowed = c => isMasteryRun ? !(masteryExcludeMicro && c.isMicro) : isCountryAllowedInExam(c);
-      const pool = COUNTRIES_DATA.filter(c => c.id !== target.id && allowed(c));
+      const pool = COUNTRIES_DATA.filter(c => c.id !== target.id && allowed(c) && !(stepType === "flag" && areFlagsIdentical(target, c)));
       const byNear = shuffleArray(pool).sort((x, y) => geoDistanceKm(target, x) - geoDistanceKm(target, y));
+      const borderIds = WORLD_BORDERS.get(target.id) || new Set();
+      const borders = shuffleArray(pool.filter(c => borderIds.has(c.id)));
 
       if (stepType === "flag") {
         const lookGroup = new Set();
@@ -2610,9 +2690,10 @@
         const out = [];
         const used = new Set([target.capital]);
         // Other cities inside the same country (look like capitals but are not)
-        const cities = shuffleArray((CITY_DECOYS[target.id] || []).filter(n => !used.has(n))).slice(0, Math.min(2, count - 3));
+        const cityCap = count >= 12 ? Math.floor(count * 0.45) : Math.min(2, count - 3);
+        const cities = shuffleArray((CITY_DECOYS[target.id] || []).filter(n => !used.has(n))).slice(0, cityCap);
         cities.forEach((name, i) => { used.add(name); out.push({ id: "CITY:" + target.id + ":" + i, name: target.name, capital: name, iso2: target.iso2, isCityDecoy: true }); });
-        for (const c of byNear) {
+        for (const c of [...borders, ...byNear]) {
           if (out.length >= count) break;
           if (used.has(c.capital)) continue;
           used.add(c.capital);
@@ -2621,9 +2702,16 @@
         return out;
       }
 
-      // location: the nearest neighbouring countries (a little shuffled among the closest ones)
-      const close = byNear.slice(0, count + 3);
-      return shuffleArray(close).slice(0, count);
+      // location: similar-sounding names + ALL bordering countries first, then the nearest countries
+      const similar = shuffleArray(pool.filter(c => areNamesSimilar(target, c))).slice(0, Math.max(2, Math.floor(count / 3)));
+      const out = [];
+      const seen = new Set();
+      for (const c of [...similar, ...borders, ...byNear]) {
+        if (out.length >= count) break;
+        if (seen.has(c.id)) continue;
+        seen.add(c.id); out.push(c);
+      }
+      return out;
     }
 
     function applyHardRewind(f) {
@@ -2640,7 +2728,7 @@
 
     function pickMasteryDistractors(target, stepType, count = 5) {
       const isMasteryRun = activeExam && activeExam.mode === "mastery";
-      let pool = COUNTRIES_DATA.filter(c => c.id !== target.id && (isMasteryRun ? !(masteryExcludeMicro && c.isMicro) : isCountryAllowedInExam(c)));
+      let pool = COUNTRIES_DATA.filter(c => c.id !== target.id && !(stepType === "flag" && areFlagsIdentical(target, c)) && (isMasteryRun ? !(masteryExcludeMicro && c.isMicro) : isCountryAllowedInExam(c)));
       if (stepType === "capital") pool = pool.filter(c => c.capital !== target.capital);
       if (stepType === "location") pool = pool.filter(c => c.name !== target.name);
 
@@ -2827,12 +2915,13 @@
       const diff = diffRaw === "typing" ? "hard" : diffRaw;
       const isLocate = q.stepType === "locate";
       const kind = distractorKind(q.stepType);
-      const optCount = isMastery ? 10 : (diff === "hard" ? 8 : (diff === "medium" ? 6 : 4));
+      const optCount = isMastery ? 20 : (diff === "hard" ? 8 : (diff === "medium" ? 6 : 4));
       const sixOpts = optCount >= 6 && !isLocate;
       const viewEl = document.getElementById("view-exams");
       viewEl.classList.toggle("mastery-mode", (sixOpts || isTyping) && !isLocate);
       viewEl.classList.toggle("locate-mode", isLocate);
-      viewEl.classList.toggle("many-opts", optCount === 10 && !isLocate);
+      viewEl.classList.toggle("many-opts", optCount >= 10 && !isLocate);
+      viewEl.classList.toggle("opts-20", optCount === 20 && !isLocate);
       const distractors = (isTyping || isLocate) ? [] : (isMastery || diff === "hard"
         ? pickHardDistractors(q.country, kind, optCount - 1)
         : (diff === "medium"
@@ -2846,7 +2935,7 @@
       const hintEl = document.getElementById("exam-question-hint");
       const optsGrid = document.getElementById("exam-options-grid");
       optsGrid.innerHTML = "";
-      optsGrid.className = optCount === 10
+      optsGrid.className = optCount >= 10
         ? "grid grid-cols-2 sm:grid-cols-5 gap-2 max-w-6xl mx-auto"
         : optCount === 8
         ? "grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-5xl mx-auto"
@@ -2854,7 +2943,7 @@
         ? "grid grid-cols-2 sm:grid-cols-3 gap-2 max-w-4xl mx-auto"
         : "grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-3xl mx-auto";
       if (isMastery) {
-        document.getElementById("exam-country-step-badge").textContent = "🟣 امتحان إتقان • 10 خيارات";
+        document.getElementById("exam-country-step-badge").textContent = "🟣 امتحان إتقان • 20 خيار";
       }
 
       const oldFlagDisplay = document.getElementById("exam-flag-display");
@@ -2915,7 +3004,7 @@
           : "";
         optsGrid.innerHTML = `${flagBox}
           <div class="flex gap-2">
-            <input id="exam-typed-input" type="text" dir="rtl" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="اكتب الإجابة هنا…" class="flex-1 min-w-0 px-4 py-3 rounded-2xl border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-base font-bold outline-none focus:border-sky-500" />
+            <input id="exam-typed-input" type="text" dir="auto" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="اكتب الإجابة هنا…" class="flex-1 min-w-0 px-4 py-3 rounded-2xl border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-base font-bold outline-none focus:border-sky-500" />
             <button type="button" id="exam-typed-submit" class="exam-typed-btn px-5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-extrabold">تأكيد</button>
           </div>
           <button type="button" id="exam-typed-skip" class="exam-typed-btn w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">لا أعرف</button>`;
@@ -3082,7 +3171,7 @@
       const compWrap = document.getElementById("exam-options-comparison");
       const compGrid = document.getElementById("exam-comparison-grid");
       compGrid.className = fourCountries.length > 8 ? "grid grid-cols-2 sm:grid-cols-5 gap-2" : fourCountries.length > 6 ? "grid grid-cols-2 sm:grid-cols-4 gap-2" : (fourCountries.length > 4 ? "grid grid-cols-2 sm:grid-cols-3 gap-2" : "grid grid-cols-1 sm:grid-cols-2 gap-2");
-      document.getElementById("exam-comparison-title").textContent = fourCountries.length === 1 ? "الإجابة الصحيحة:" : (fourCountries.length > 8 ? "مقارنة الخيارات العشرة:" : fourCountries.length > 6 ? "مقارنة الخيارات الثمانية:" : fourCountries.length > 4 ? "مقارنة الخيارات الستة:" : "مقارنة الخيارات الأربعة:");
+      document.getElementById("exam-comparison-title").textContent = fourCountries.length === 1 ? "الإجابة الصحيحة:" : (fourCountries.length > 8 ? `مقارنة الخيارات (${fourCountries.length}):` : fourCountries.length > 6 ? "مقارنة الخيارات الثمانية:" : fourCountries.length > 4 ? "مقارنة الخيارات الستة:" : "مقارنة الخيارات الأربعة:");
 
       if (!showFlag && !showName && !showCapital) {
         compWrap.classList.add("hidden");
@@ -3368,7 +3457,7 @@
       if (!listEl) return;
       const q = String(filterText || "").trim();
       listEl.innerHTML = "";
-      COUNTRIES_DATA.filter(c => !q || c.name.includes(q) || c.capital.includes(q)).forEach(c => {
+      COUNTRIES_DATA.filter(c => !q || countryMatchesQuery(c, q)).forEach(c => {
         const label = document.createElement("label");
         label.className = "p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center gap-1.5 cursor-pointer truncate";
         const checked = customPickedExamIds.has(c.id) ? "checked" : "";
@@ -3501,7 +3590,94 @@
     // =========================================================================
     // 8. INITIALIZATION & EVENT LISTENERS
     // =========================================================================
+    // =========================================================================
+    // I18N: Arabic (default) / English. Switching reloads the page.
+    // =========================================================================
+    const LANG = (function () { try { return localStorage.getItem("atlas_lang") === "en" ? "en" : "ar"; } catch (e) { return "ar"; } })();
+    const COUNTRY_EN = {"SA": ["Saudi Arabia", "Riyadh"], "AE": ["United Arab Emirates", "Abu Dhabi"], "KW": ["Kuwait", "Kuwait City"], "QA": ["Qatar", "Doha"], "BH": ["Bahrain", "Manama"], "OM": ["Oman", "Muscat"], "YE": ["Yemen", "Sanaa"], "JO": ["Jordan", "Amman"], "PS": ["Palestine", "Jerusalem"], "LB": ["Lebanon", "Beirut"], "SY": ["Syria", "Damascus"], "IQ": ["Iraq", "Baghdad"], "IR": ["Iran", "Tehran"], "TR": ["Turkey", "Ankara"], "GE": ["Georgia", "Tbilisi"], "AM": ["Armenia", "Yerevan"], "AZ": ["Azerbaijan", "Baku"], "KZ": ["Kazakhstan", "Astana"], "UZ": ["Uzbekistan", "Tashkent"], "TM": ["Turkmenistan", "Ashgabat"], "TJ": ["Tajikistan", "Dushanbe"], "KG": ["Kyrgyzstan", "Bishkek"], "IN": ["India", "New Delhi"], "PK": ["Pakistan", "Islamabad"], "BD": ["Bangladesh", "Dhaka"], "LK": ["Sri Lanka", "Sri Jayawardenepura Kotte"], "NP": ["Nepal", "Kathmandu"], "BT": ["Bhutan", "Thimphu"], "MV": ["Maldives", "Malé"], "AF": ["Afghanistan", "Kabul"], "CN": ["China", "Beijing"], "JP": ["Japan", "Tokyo"], "KR": ["South Korea", "Seoul"], "KP": ["North Korea", "Pyongyang"], "MN": ["Mongolia", "Ulaanbaatar"], "ID": ["Indonesia", "Jakarta"], "MY": ["Malaysia", "Kuala Lumpur"], "SG": ["Singapore", "Singapore"], "TH": ["Thailand", "Bangkok"], "VN": ["Vietnam", "Hanoi"], "PH": ["Philippines", "Manila"], "MM": ["Myanmar", "Naypyidaw"], "KH": ["Cambodia", "Phnom Penh"], "LA": ["Laos", "Vientiane"], "BN": ["Brunei", "Bandar Seri Begawan"], "TL": ["Timor-Leste", "Dili"], "EG": ["Egypt", "Cairo"], "LY": ["Libya", "Tripoli"], "TN": ["Tunisia", "Tunis"], "DZ": ["Algeria", "Algiers"], "MA": ["Morocco", "Rabat"], "SD": ["Sudan", "Khartoum"], "MR": ["Mauritania", "Nouakchott"], "ML": ["Mali", "Bamako"], "NE": ["Niger", "Niamey"], "NG": ["Nigeria", "Abuja"], "SN": ["Senegal", "Dakar"], "GM": ["Gambia", "Banjul"], "GW": ["Guinea-Bissau", "Bissau"], "GN": ["Guinea", "Conakry"], "SL": ["Sierra Leone", "Freetown"], "LR": ["Liberia", "Monrovia"], "CI": ["Ivory Coast", "Yamoussoukro"], "GH": ["Ghana", "Accra"], "TG": ["Togo", "Lomé"], "BJ": ["Benin", "Porto-Novo"], "BF": ["Burkina Faso", "Ouagadougou"], "CV": ["Cape Verde", "Praia"], "TD": ["Chad", "N'Djamena"], "CM": ["Cameroon", "Yaoundé"], "CF": ["Central African Republic", "Bangui"], "GQ": ["Equatorial Guinea", "Malabo"], "GA": ["Gabon", "Libreville"], "CG": ["Republic of the Congo", "Brazzaville"], "CD": ["Democratic Republic of the Congo", "Kinshasa"], "ST": ["São Tomé and Príncipe", "São Tomé"], "AO": ["Angola", "Luanda"], "ET": ["Ethiopia", "Addis Ababa"], "ER": ["Eritrea", "Asmara"], "DJ": ["Djibouti", "Djibouti"], "SO": ["Somalia", "Mogadishu"], "KE": ["Kenya", "Nairobi"], "UG": ["Uganda", "Kampala"], "TZ": ["Tanzania", "Dodoma"], "RW": ["Rwanda", "Kigali"], "BI": ["Burundi", "Gitega"], "SS": ["South Sudan", "Juba"], "MG": ["Madagascar", "Antananarivo"], "MU": ["Mauritius", "Port Louis"], "SC": ["Seychelles", "Victoria"], "KM": ["Comoros", "Moroni"], "MZ": ["Mozambique", "Maputo"], "MW": ["Malawi", "Lilongwe"], "ZM": ["Zambia", "Lusaka"], "ZW": ["Zimbabwe", "Harare"], "ZA": ["South Africa", "Pretoria"], "NA": ["Namibia", "Windhoek"], "BW": ["Botswana", "Gaborone"], "LS": ["Lesotho", "Maseru"], "SZ": ["Eswatini", "Mbabane"], "FR": ["France", "Paris"], "DE": ["Germany", "Berlin"], "GB": ["United Kingdom", "London"], "IE": ["Ireland", "Dublin"], "NL": ["Netherlands", "Amsterdam"], "BE": ["Belgium", "Brussels"], "LU": ["Luxembourg", "Luxembourg City"], "CH": ["Switzerland", "Bern"], "AT": ["Austria", "Vienna"], "MC": ["Monaco", "Monaco"], "LI": ["Liechtenstein", "Vaduz"], "SE": ["Sweden", "Stockholm"], "NO": ["Norway", "Oslo"], "FI": ["Finland", "Helsinki"], "DK": ["Denmark", "Copenhagen"], "IS": ["Iceland", "Reykjavik"], "EE": ["Estonia", "Tallinn"], "LV": ["Latvia", "Riga"], "LT": ["Lithuania", "Vilnius"], "IT": ["Italy", "Rome"], "ES": ["Spain", "Madrid"], "PT": ["Portugal", "Lisbon"], "GR": ["Greece", "Athens"], "MT": ["Malta", "Valletta"], "CY": ["Cyprus", "Nicosia"], "SM": ["San Marino", "San Marino"], "VA": ["Vatican City", "Vatican City"], "AD": ["Andorra", "Andorra la Vella"], "HR": ["Croatia", "Zagreb"], "SI": ["Slovenia", "Ljubljana"], "BA": ["Bosnia and Herzegovina", "Sarajevo"], "RS": ["Serbia", "Belgrade"], "ME": ["Montenegro", "Podgorica"], "MK": ["North Macedonia", "Skopje"], "AL": ["Albania", "Tirana"], "RU": ["Russia", "Moscow"], "UA": ["Ukraine", "Kyiv"], "PL": ["Poland", "Warsaw"], "RO": ["Romania", "Bucharest"], "CZ": ["Czech Republic", "Prague"], "SK": ["Slovakia", "Bratislava"], "HU": ["Hungary", "Budapest"], "BG": ["Bulgaria", "Sofia"], "BY": ["Belarus", "Minsk"], "MD": ["Moldova", "Chișinău"], "CA": ["Canada", "Ottawa"], "US": ["United States", "Washington, D.C."], "MX": ["Mexico", "Mexico City"], "GT": ["Guatemala", "Guatemala City"], "BZ": ["Belize", "Belmopan"], "HN": ["Honduras", "Tegucigalpa"], "SV": ["El Salvador", "San Salvador"], "NI": ["Nicaragua", "Managua"], "CR": ["Costa Rica", "San José"], "PA": ["Panama", "Panama City"], "CU": ["Cuba", "Havana"], "JM": ["Jamaica", "Kingston"], "HT": ["Haiti", "Port-au-Prince"], "DO": ["Dominican Republic", "Santo Domingo"], "BS": ["Bahamas", "Nassau"], "BB": ["Barbados", "Bridgetown"], "TT": ["Trinidad and Tobago", "Port of Spain"], "DM": ["Dominica", "Roseau"], "LC": ["Saint Lucia", "Castries"], "VC": ["Saint Vincent and the Grenadines", "Kingstown"], "GD": ["Grenada", "St. George's"], "AG": ["Antigua and Barbuda", "St. John's"], "KN": ["Saint Kitts and Nevis", "Basseterre"], "CO": ["Colombia", "Bogotá"], "VE": ["Venezuela", "Caracas"], "GY": ["Guyana", "Georgetown"], "SR": ["Suriname", "Paramaribo"], "EC": ["Ecuador", "Quito"], "PE": ["Peru", "Lima"], "BO": ["Bolivia", "Sucre"], "CL": ["Chile", "Santiago"], "BR": ["Brazil", "Brasília"], "AR": ["Argentina", "Buenos Aires"], "UY": ["Uruguay", "Montevideo"], "PY": ["Paraguay", "Asunción"], "AU": ["Australia", "Canberra"], "NZ": ["New Zealand", "Wellington"], "PG": ["Papua New Guinea", "Port Moresby"], "FJ": ["Fiji", "Suva"], "SB": ["Solomon Islands", "Honiara"], "VU": ["Vanuatu", "Port Vila"], "FM": ["Micronesia", "Palikir"], "PW": ["Palau", "Ngerulmud"], "MH": ["Marshall Islands", "Majuro"], "KI": ["Kiribati", "Tarawa"], "NR": ["Nauru", "Yaren"], "WS": ["Samoa", "Apia"], "TO": ["Tonga", "Nuku'alofa"], "TV": ["Tuvalu", "Funafuti"]};
+    const CITY_EN = {"آرهوس": "Aarhus", "أبها": "Abha", "أبيدجان": "Abidjan", "أتلانتا": "Atlanta", "أحمد آباد": "Ahmedabad", "أديلايد": "Adelaide", "أربيل": "Erbil", "أروشا": "Arusha", "أريكيبا": "Arequipa", "أسوان": "Aswan", "أصفهان": "Isfahan", "أضنة": "Adana", "ألماتي": "Almaty", "أم درمان": "Omdurman", "أنتويرب": "Antwerp", "أنطاليا": "Antalya", "أوترخت": "Utrecht", "أودنسه": "Odense", "أوديسا": "Odesa", "أوساكا": "Osaka", "أوسترافا": "Ostrava", "أوكلاند": "Auckland", "أومسك": "Omsk", "إبادان": "Ibadan", "إدمونتون": "Edmonton", "إدنبرة": "Edinburgh", "إربد": "Irbid", "إردينيت": "Erdenet", "إزمير": "Izmir", "إسطنبول": "Istanbul", "إشبيلية": "Seville", "إنتشون": "Incheon", "الأحمدي": "Al Ahmadi", "الأقصر": "Luxor", "الأهواز": "Ahvaz", "الإسكندرية": "Alexandria", "البصرة": "Basra", "البندقية": "Venice", "الجيزة": "Giza", "الدار البيضاء": "Casablanca", "الدمام": "Dammam", "الزرقاء": "Zarqa", "الشارقة": "Sharjah", "الطائف": "Taif", "العقبة": "Aqaba", "العين": "Al Ain", "اللاذقية": "Latakia", "المحرق": "Muharraq", "المدينة المنورة": "Medina", "الموصل": "Mosul", "الوكرة": "Al Wakrah", "باتان": "Patan", "باتراس": "Patras", "بارانكيا": "Barranquilla", "بازل": "Basel", "بالمبانغ": "Palembang", "باليرمو": "Palermo", "باندونغ": "Bandung", "بخارى": "Bukhara", "برشلونة": "Barcelona", "برمنغهام": "Birmingham", "برنو": "Brno", "بروج": "Bruges", "بريدة": "Buraydah", "بريسبان": "Brisbane", "بريستول": "Bristol", "بلباو": "Bilbao", "بلوفديف": "Plovdiv", "بلومفونتين": "Bloemfontein", "بنغازي": "Benghazi", "بنغالور": "Bengaluru", "بنين سيتي": "Benin City", "بواكيه": "Bouaké", "بوبو ديولاسو": "Bobo-Dioulasso", "بوخارا": "Pokhara", "بورت إليزابيث": "Port Elizabeth", "بورت هاركورت": "Port Harcourt", "بورتسودان": "Port Sudan", "بورتو": "Porto", "بورتو أليغري": "Porto Alegre", "بوردو": "Bordeaux", "بورصة": "Bursa", "بوزنان": "Poznań", "بوسان": "Busan", "بوسطن": "Boston", "بوكارامانغا": "Bucaramanga", "بوكيت": "Phuket", "بولاوايو": "Bulawayo", "بولونيا": "Bologna", "بونة": "Pune", "بويبلا": "Puebla", "بيرا": "Beira", "بيرث": "Perth", "بيرغن": "Bergen", "بيشاور": "Peshawar", "بيلو هوريزونتي": "Belo Horizonte", "تارتو": "Tartu", "تاكورادي": "Takoradi", "تامبيري": "Tampere", "تبريز": "Tabriz", "تبوك": "Tabuk", "تشنغدو": "Chengdu", "تشونغتشينغ": "Chongqing", "تشيناي": "Chennai", "تعز": "Taiz", "تواماسينا": "Toamasina", "توبا": "Touba", "توركو": "Turku", "تورنتو": "Toronto", "تورينو": "Turin", "تولوز": "Toulouse", "تيانجين": "Tianjin", "تيخوانا": "Tijuana", "تيميشوارا": "Timișoara", "جايبور": "Jaipur", "جدة": "Jeddah", "جنوة": "Genoa", "جنيف": "Geneva", "جورج تاون": "George Town", "جوهانسبرغ": "Johannesburg", "جوهور بارو": "Johor Bahru", "حلب": "Aleppo", "حمص": "Homs", "حيدر أباد": "Hyderabad", "خاركيف": "Kharkiv", "دا نانغ": "Da Nang", "دار السلام": "Dar es Salaam", "داروين": "Darwin", "دافاو": "Davao", "دالاس": "Dallas", "دبرتسن": "Debrecen", "دبي": "Dubai", "دريسدن": "Dresden", "دنفر": "Denver", "دنيبرو": "Dnipro", "دوالا": "Douala", "دوبروفنيك": "Dubrovnik", "دوسلدورف": "Düsseldorf", "دوغافبيلس": "Daugavpils", "دير داوا": "Dire Dawa", "ديربان": "Durban", "روالبندي": "Rawalpindi", "روتردام": "Rotterdam", "روساريو": "Rosario", "ريسيفي": "Recife", "ريو دي جانيرو": "Rio de Janeiro", "زابوريجيا": "Zaporizhzhia", "زيورخ": "Zurich", "سابورو": "Sapporo", "سالتو": "Salto", "سالزبورغ": "Salzburg", "سالونيك": "Thessaloniki", "سامارا": "Samara", "سان بيدرو سولا": "San Pedro Sula", "سان فرانسيسكو": "San Francisco", "سان لوي": "Saint-Louis", "سانت بطرسبرغ": "Saint Petersburg", "سانتا آنا": "Santa Ana", "سانتا كروز": "Santa Cruz", "سانتياغو": "Santiago", "سانتياغو دي كوبا": "Santiago de Cuba", "ساو باولو": "São Paulo", "سبليت": "Split", "ستافنجر": "Stavanger", "ستراسبورغ": "Strasbourg", "سرقسطة": "Zaragoza", "سلفادور": "Salvador", "سمرقند": "Samarkand", "سوتشي": "Sochi", "سورابايا": "Surabaya", "سوسة": "Sousse", "سياتل": "Seattle", "سيبو": "Cebu", "سيدني": "Sydney", "سيغو": "Ségou", "سيغيد": "Szeged", "سيلهيت": "Sylhet", "سيمارانغ": "Semarang", "سيوداد ديل إستي": "Ciudad del Este", "شتوتغارت": "Stuttgart", "شنتشن": "Shenzhen", "شنغهاي": "Shanghai", "شيان": "Xi'an", "شيانغ ماي": "Chiang Mai", "شيتاغونغ": "Chittagong", "شيراز": "Shiraz", "شيفيلد": "Sheffield", "شيكاغو": "Chicago", "شيمكنت": "Shymkent", "صحار": "Sohar", "صفاقس": "Sfax", "صلالة": "Salalah", "صيدا": "Sidon", "طرابزون": "Trabzon", "طرابلس": "Tripoli", "عدن": "Aden", "غالواي": "Galway", "غدانسك": "Gdańsk", "غراتس": "Graz", "غرناطة": "Granada", "غلاسكو": "Glasgow", "غوادالاخارا": "Guadalajara", "غوانزو": "Guangzhou", "غواياكيل": "Guayaquil", "غوتنبرغ": "Gothenburg", "غولد كوست": "Gold Coast", "غولو": "Gulu", "غوميل": "Gomel", "فارنا": "Varna", "فارو": "Faro", "فاس": "Fez", "فالبارايسو": "Valparaíso", "فالنسيا": "Valencia", "فانكوفر": "Vancouver", "فرانكفورت": "Frankfurt", "فروتسواف": "Wrocław", "فلاديفوستوك": "Vladivostok", "فلورنسا": "Florence", "فورتاليزا": "Fortaleza", "فوكوكا": "Fukuoka", "فيرونا": "Verona", "فيصل آباد": "Faisalabad", "فيلادلفيا": "Philadelphia", "فينيكس": "Phoenix", "قرطاجنة": "Cartagena", "قرطبة": "Córdoba", "قسنطينة": "Constantine", "قم": "Qom", "قندهار": "Kandahar", "قونية": "Konya", "كادونا": "Kaduna", "كارديف": "Cardiff", "كازان": "Kazan", "كالغاري": "Calgary", "كالي": "Cali", "كاندي": "Kandy", "كانكون": "Cancún", "كانو": "Kano", "كاوناس": "Kaunas", "كراتشي": "Karachi", "كراكوف": "Kraków", "كرايستشيرش": "Christchurch", "كرج": "Karaj", "كلوج": "Cluj-Napoca", "كورك": "Cork", "كوريتيبا": "Curitiba", "كوسكو": "Cusco", "كوشيتسه": "Košice", "كولكاتا": "Kolkata", "كولومبو": "Colombo", "كولون": "Colón", "كولونيا": "Cologne", "كوماسي": "Kumasi", "كونسيبسيون": "Concepción", "كوينكا": "Cuenca", "كيب تاون": "Cape Town", "كيبيك": "Quebec City", "كيتزالتينانغو": "Quetzaltenango", "كيتوي": "Kitwe", "كيسومو": "Kisumu", "كيوتو": "Kyoto", "لا بلاتا": "La Plata", "لاباز": "La Paz", "لاس فيغاس": "Las Vegas", "لاغوس": "Lagos", "لاهور": "Lahore", "لاوتوكا": "Lautoka", "لاي": "Lae", "لايبزيغ": "Leipzig", "لفيف": "Lviv", "لكناو": "Lucknow", "لوبومباشي": "Lubumbashi", "لوبيتو": "Lobito", "لودز": "Łódź", "لوس أنجلوس": "Los Angeles", "ليدز": "Leeds", "ليفربول": "Liverpool", "ليل": "Lille", "ليمون": "Limón", "ليون": "Lyon", "مار ديل بلاتا": "Mar del Plata", "ماراكايبو": "Maracaibo", "ماكاسار": "Makassar", "مالقة": "Málaga", "مالمو": "Malmö", "ماندلاي": "Mandalay", "مانشستر": "Manchester", "مانوس": "Manaus", "مراكش": "Marrakesh", "مرسيليا": "Marseille", "مزار الشريف": "Mazar-i-Sharif", "مشهد": "Mashhad", "مصراتة": "Misrata", "مكة المكرمة": "Mecca", "ملبورن": "Melbourne", "ملتان": "Multan", "مندوزا": "Mendoza", "مومباسا": "Mombasa", "مومباي": "Mumbai", "مونتريال": "Montreal", "مونتيري": "Monterrey", "مونتيغو باي": "Montego Bay", "ميامي": "Miami", "ميدان": "Medan", "ميديين": "Medellín", "ميريدا": "Mérida", "ميلانو": "Milan", "ميونخ": "Munich", "نابولي": "Naples", "ناغويا": "Nagoya", "نامبولا": "Nampula", "نانت": "Nantes", "نانجينغ": "Nanjing", "نوفوسيبيرسك": "Novosibirsk", "نوفي ساد": "Novi Sad", "نيجني نوفغورود": "Nizhny Novgorod", "نيس": "Nice", "نيش": "Niš", "نيوكاسل": "Newcastle", "نيويورك": "New York City", "هاليفاكس": "Halifax", "هامبورغ": "Hamburg", "هانغتشو": "Hangzhou", "هانوفر": "Hanover", "هرات": "Herat", "هو تشي منه": "Ho Chi Minh City", "هوبارت": "Hobart", "هونغ كونغ": "Hong Kong", "هيروشيما": "Hiroshima", "هيوستن": "Houston", "وهران": "Oran", "ووهان": "Wuhan", "وينيبيغ": "Winnipeg", "يانغون": "Yangon", "يكاترينبورغ": "Yekaterinburg", "يوغياكرتا": "Yogyakarta", "يوكوهاما": "Yokohama"};
+    const I18N_UI = [["آسيا الوسطى", "Central Asia"], ["أستراليا ونيوزيلندا", "Australia & New Zealand"], ["أمريكا الشمالية", "North America"], ["أمريكا الوسطى", "Central America"], ["أوروبا الجنوبية", "Southern Europe"], ["أوروبا الشرقية", "Eastern Europe"], ["أوروبا الشمالية", "Northern Europe"], ["أوروبا الغربية", "Western Europe"], ["الشرق الأوسط", "Middle East"], ["الكاريبي", "Caribbean"], ["المخروط الجنوبي والبرازيل", "Southern Cone & Brazil"], ["بولينيزيا", "Polynesia"], ["جنوب آسيا", "South Asia"], ["جنوب أفريقيا", "Southern Africa"], ["جنوب شرق آسيا", "Southeast Asia"], ["دول الأنديز", "Andean countries"], ["شرق آسيا", "East Asia"], ["شرق أفريقيا", "East Africa"], ["شمال أفريقيا", "North Africa"], ["شمال أمريكا الجنوبية", "Northern South America"], ["غرب أفريقيا", "West Africa"], ["ميكرونيزيا", "Micronesia"], ["ميلانيزيا", "Melanesia"], ["وسط أفريقيا", "Central Africa"], ["آسيا", "Asia"], ["أفريقيا", "Africa"], ["أمريكا الجنوبية", "South America"], ["أوروبا", "Europe"], ["أوقيانوسيا", "Oceania"], ["أطلس العالم التفاعلي | تعلّم جغرافيا العالم من الصفر", "Interactive World Atlas | Learn world geography from scratch"], ["أطلس العالم التفاعلي", "Interactive World Atlas"], ["تعلّم وإتقان دول العالم الـ 194 من الصفر", "Learn and master all 194 countries from scratch"], ["🗺️ الخريطة والتعلّم", "🗺️ Map & Learning"], ["الخريطة والتعلّم", "Map & Learning"], ["الامتحانات", "Exams"], ["الإحصائيات", "Statistics"], ["المراجعة الذكية", "Smart Review"], ["دليل القارات والدول", "Continents & countries guide"], ["دليل الألوان", "Color guide"], ["دولة", "countries"], ["ابحث باسم الدولة أو العاصمة...", "Search by country or capital..."], ["تصفية القائمة...", "Filter list..."], ["إفراغ مجموعة التعلّم", "Clear study set"], ["استيراد ملف التقدم المحفوظ", "Import saved progress file"], ["تبديل الوضع الفاتح والداكن", "Toggle light / dark mode"], ["تصدير التقدم كملف احتياطي", "Export progress as a backup file"], ["تصغير الخريطة", "Zoom out"], ["تكبير الخريطة", "Zoom in"], ["علم الدولة", "Country flag"], ["فتح قائمة الدول", "Open countries list"], ["خيار علم", "Flag option"], ["إضافة/إزالة من مجموعة التعلّم", "Add / remove from study set"], ["علم", "Flag"], ["إغلاق", "Close"], ["مسح", "Clear"], ["إلغاء", "Cancel"], ["الكل", "All"], ["إعادة المحاولة", "Retry"], ["مجموعة التعلّم الحالية", "Current study set"], ["لمجموعة التعلّم", "to study set"], ["في مجموعة التعلّم", "in study set"], ["مجموعة التعلّم", "study set"], ["تم إفراغ مجموعة التعلّم", "Study set cleared"], ["Learning — قيد التعلّم", "Learning"], ["Saved — محفوظة", "Saved"], ["قيد التعلّم (1 أو 2 من 3)", "Learning (1 or 2 of 3)"], ["لم تُدرس بعد", "Not studied yet"], ["لم تُدرس", "Not studied"], ["تمت دراستها", "Studied"], ["تحتاج إلى مراجعة", "Needs review"], ["تحتاج مراجعة", "Needs review"], ["محفوظة بالكامل (3 من 3)", "Fully saved (3 of 3)"], ["محفوظة بالكامل الآن", "Fully saved now"], ["غير المحفوظة بالكامل", "Not fully saved"], ["محفوظة ✓", "Saved ✓"], ["محفوظة", "Saved"], ["متقنة بالثلاثة", "Mastered in all three"], ["المتقنة بالثلاثة", "Mastered in all three"], ["متقنة (Mastered)", "Mastered"], ["متقنة", "Mastered"], ["بنفسجية", "purple"], ["أعلام + عواصم", "Flags + capitals"], ["أعلام + مناطق", "Flags + regions"], ["أعلام فقط", "Flags only"], ["عواصم + مناطق", "Capitals + regions"], ["عواصم فقط", "Capitals only"], ["مناطق فقط", "Regions only"], ["دول قيد الإتقان (1 أو 2 من 3)", "Countries in progress (1 or 2 of 3)"], ["دول تحتاج مراجعة بسبب الأخطاء", "Countries needing review because of mistakes"], ["مراجعة دورية مستحقة", "Periodic review due"], ["جميع الحالات", "All statuses"], ["تصفية حسب حالة الإتقان", "Filter by mastery status"], ["وضع الخريطة", "Map mode"], ["الاستكشاف (بالأسماء)", "Explore (with names)"], ["الخريطة الصماء", "Blank map"], ["خريطة الإتقان", "Mastery map"], ["التركيز على قارة", "Focus on a continent"], ["اختر القارة", "Choose continent"], ["اختر المنطقة الجغرافية", "Choose region"], ["جميع المناطق الفرعية", "All sub-regions"], ["عزل النطاق المختار فقط", "Isolate selected scope only"], ["إعادة ضبط الخريطة", "Reset map"], ["إعادة تمركز الدولة المظللة", "Re-center highlighted country"], ["انقر على أي دولة أو نقطة جزيرة لاستكشافها", "Click any country or island dot to explore it"], ["جارٍ تحميل حدود الدول… (المربعات مؤقتة)", "Loading country borders… (squares are temporary)"], ["جارٍ تحميل حدود الدول", "Loading country borders"], ["جارٍ تحميل الخريطة بطريقة بديلة", "Loading the map using an alternative method"], ["جاري تهيئة محرك الخريطة", "Initializing the map engine"], ["تعذّر تحميل حدود الدول. افتح الملف في", "Could not load country borders. Open the file in"], ["مباشرة (وليس من المعاينة داخل التطبيق) وتأكد من الإنترنت", "directly (not from the in-app preview) and check your internet connection"], ["العاصمة", "Capital"], ["المنطقة الجغرافية", "Region"], ["منطقة جغرافية محددة", "A specific region"], ["الموقع", "Location"], ["العواصم", "Capitals"], ["الأعلام", "Flags"], ["المناطق", "Regions"], ["اختبر هذه الدولة الآن (3 أسئلة)", "Test this country now (3 questions)"], ["امتحان إتقان لهذه الدولة", "Mastery exam for this country"], ["اختبرها", "Test it"], ["اختبار", "Test"], ["إتقان الأعلام", "Flag mastery"], ["إتقان العواصم", "Capital mastery"], ["إتقان المواقع", "Location mastery"], ["إعداد امتحان مخصص", "Custom exam setup"], ["اختر النطاق، واستبعد الدول المتعلّمة أو الجزرية الصغيرة، وتحكّم فيما يظهر بعد الإجابة", "Choose the scope, exclude learned or tiny island countries, and control what is shown after answering"], ["نطاق الامتحان", "Exam scope"], ["تصفية حسب حالة التعلّم (استثناء المتعلّمة)", "Filter by learning status (exclude learned)"], ["عدد الدول في الامتحان", "Number of countries in the exam"], ["نوع الأسئلة", "Question types"], ["مستوى الصعوبة", "Difficulty level"], ["خياراً", "options"], ["الدول المتاحة للاختبار حالياً", "Countries currently available for the exam"], ["عدد الدول", "Number of countries"], ["متاحة", "available"], ["مختارة", "selected"], ["حدّد الدول المطلوبة", "Select the required countries"], ["جميع الدول في النطاق", "All countries in scope"], ["جميع المتاحة", "All available"], ["العالم كله (194 دولة)", "The whole world (194 countries)"], ["قارة محددة (غير المتقنة)", "A specific continent (not yet mastered)"], ["قارة محددة", "A specific continent"], ["كل الدول", "All countries"], ["اختيار دول بنفسي", "Pick countries myself"], ["الدول التي لم أدرسها بعد", "Countries I haven't studied yet"], ["الدول الجديدة فقط (لم تُدرس بعد)", "New countries only (not studied yet)"], ["الدول المتقنة سابقاً (مراجعة التثبيت)", "Previously mastered countries (retention review)"], ["الدول التي أخطأت فيها سابقاً", "Countries I got wrong before"], ["الدول التي تحتاج مراجعة / أخطاء سابقة فقط", "Countries needing review / past mistakes only"], ["استثناء الدول المتعلّمة بالكامل (غير المتقنة بعد)", "Exclude fully learned countries (not yet mastered)"], ["استبعاد الدول الجزرية الصغيرة", "Exclude tiny island countries"], ["يستبعد 26 دولة جزرية صغيرة جداً من أسئلة وخيارات الامتحان (مع إبقاء اليابان وبريطانيا وكوبا ومدغشقر ونيوزيلندا)", "Excludes 26 very small island countries from exam questions and options (keeping Japan, the UK, Cuba, Madagascar and New Zealand)"], ["امتحان شامل (1. الموقع على الخريطة ← 2. العلم ← 3. العاصمة)", "Comprehensive exam (1. Map location → 2. Flag → 3. Capital)"], ["امتحان المستوى الحالي (اختبار الجوانب الثلاثة لكل دولة)", "Current-level exam (tests all three aspects of each country)"], ["امتحان مختلط (أخطاء + جديدة + محفوظة)", "Mixed exam (mistakes + new + saved)"], ["اختبار تحديد المواقع على الخريطة فقط", "Map location questions only"], ["اختبار الأعلام فقط", "Flags questions only"], ["اختبار العواصم فقط", "Capitals questions only"], ["مكان الدولة", "Country location"], ["أي دولة هذه؟", "Which country is this?"], ["أي دولة لهذا العلم؟", "Which country has this flag?"], ["حدّدها على الخريطة", "Locate it on the map"], ["اختر علم الدولة", "Choose the country's flag"], ["ما عاصمة الدولة؟", "What is the country's capital?"], ["هذه عاصمة أي دولة؟", "Which country is this the capital of?"], ["سهل (4 خيارات)", "Easy (4 options)"], ["متوسط (6 خيارات)", "Medium (6 options)"], ["صعب (8 خيارات)", "Hard (8 options)"], ["كتابة", "Typing"], ["إعدادات إظهار المعلومات بعد الإجابة", "Settings for what is shown after answering"], ["إظهار بعد الإجابة", "Show after answering"], ["إظهار اسم الدولة", "Show country name"], ["إظهار عاصمة الدولة", "Show country capital"], ["إظهار علم الدولة", "Show country flag"], ["للإجابات الصحيحة والخاطئة", "For correct and wrong answers"], ["ابدأ الامتحان الآن", "Start the exam now"], ["امتحان المستوى الحالي مباشرة", "Start the current-level exam directly"], ["امتحان المستوى الحالي", "Current-level exam"], ["امتحان الأخطاء السابقة فقط", "Past-mistakes exam only"], ["مراجعة الدول المستحقة الآن", "Review countries due now"], ["مجالات الإتقان ونوع السؤال (اختر واحداً أو الاثنين تحت كل عنوان)", "Mastery domains and question type (pick one or both under each heading)"], ["مجالات الإتقان", "Mastery domains"], ["امتحان الإتقان بـ", "Mastery exam with"], ["20 خياراً", "20 options"], ["لكل سؤال. تحت كل مجال (مكان الدولة / الأعلام / العواصم) اختر نوع السؤال الذي تريده. تُتقن الدولة المجال إذا أجبت صح على كل أسئلتها فيه، ولكل مجال لون خاص، وإذا أتقنت الثلاثة تصبح", "per question. Under each domain (location / flags / capitals) choose the question type you want. A country's domain is mastered if you answer all of its questions in it correctly. Each domain has its own color, and if you master all three it becomes"], ["أي خطأ لاحق يُفقدك إتقان ذلك المجال فقط", "Any later mistake costs you mastery of that domain only"], ["الدول المشمولة", "Countries included"], ["الدول التي لم تُتقن بعد (في المجالات المختارة)", "Countries not mastered yet (in the chosen domains)"], ["المحفوظة (Saved) وغير المتقنة بعد", "Saved countries that are not mastered yet"], ["المتقنة في المجالات المختارة (لإعادة التثبيت)", "Mastered in the chosen domains (to reinforce)"], ["استثناء الجزر والدول الصغيرة جداً من الامتحان (الأسئلة والخيارات)", "Exclude islands and very small countries from the exam (questions and options)"], ["ابدأ امتحان الإتقان", "Start the mastery exam"], ["امتحان إتقان", "Mastery exam"], ["إتقان", "Mastery"], ["مجالات تم إتقانها", "Domains mastered"], ["ماستري الأعلام", "Flag mastery"], ["ماستري العواصم", "Capital mastery"], ["ماستري المناطق (تحديد على الخريطة)", "Region mastery (locate on the map)"], ["الدول المتقنة", "Mastered countries"], ["لا توجد دول متقنة بعد", "No mastered countries yet"], ["من 194 دولة", "of 194 countries"], ["أعلام", "Flags"], ["عواصم", "Capitals"], ["مناطق", "Regions"], ["السؤال", "Question"], ["من", "of"], ["الدولة", "Country"], ["المرحلة", "Step"], ["خيار", "options"], ["ما اسم هذه الدولة؟", "What is the name of this country?"], ["انظر إلى الدولة المظللة باللون الأزرق على الخريطة", "Look at the country highlighted in blue on the map"], ["اختر الإجابة الصحيحة من الخيارات أدناه", "Choose the correct answer from the options below"], ["اختر العلم الصحيح من الأعلام المعروضة", "Choose the correct flag from the displayed flags"], ["اختر العاصمة الصحيحة من الخيارات أدناه", "Choose the correct capital from the options below"], ["اختر اسم الدولة الصحيح", "Choose the correct country name"], ["اختر الدولة الصحيحة", "Choose the correct country"], ["أي دولة يعود لها هذا العلم؟", "Which country does this flag belong to?"], ["اضغط على الدولة في الخريطة • كبّر بإصبعين للدول الصغيرة (تظهر كدوائر صغيرة)", "Tap the country on the map • Pinch to zoom for small countries (shown as small circles)"], ["اكتب اسم الدولة صاحبة هذا العلم", "Type the name of the country that owns this flag"], ["اكتب اسم هذه الدولة", "Type the name of this country"], ["اكتب اسم العاصمة بالعربية", "Type the capital's name"], ["اكتب اسم الدولة بالعربية", "Type the country's name"], ["اكتب الاسم بالعربية", "Type the name"], ["اكتب الإجابة هنا", "Type your answer here"], ["تأكيد", "Confirm"], ["لا أعرف", "I don't know"], ["لم تُجب", "No answer"], ["إجابة صحيحة!", "Correct answer!"], ["إجابة خاطئة", "Wrong answer"], ["أحسنت! راجع علم الدولة المعروض أدناه", "Well done! Check the country's flag shown below"], ["أحسنت", "Well done"], ["راجع علم الدولة الصحيح المعروض أدناه", "Check the correct country's flag shown below"], ["تم تسجيل الإجابة وتحديث مستوى الإتقان", "Answer recorded and mastery level updated"], ["اخترت", "You chose"], ["الإجابة الصحيحة", "Correct answer"], ["الصحيحة ✓", "Correct ✓"], ["اختيارك ✕", "Your choice ✕"], ["اختيارك", "Your choice"], ["التالي ⬅", "Next ➡"], ["التالي", "Next"], ["إنهاء الامتحان", "End exam"], ["الدولة المستهدفة", "Target country"], ["اسم الدولة", "Country name"], ["عاصمة الدولة", "Country capital"], ["مقارنة الخيارات الأربعة", "Comparison of the 4 options"], ["مقارنة الخيارات الستة", "Comparison of the 6 options"], ["مقارنة الخيارات الثمانية", "Comparison of the 8 options"], ["مقارنة الخيارات", "Options comparison"], ["المدينة", "City"], ["وليست العاصمة", "not the capital"], ["مدينة في", "City in"], ["الجزائر / تونس / سنغافورة ...", "Algeria / Tunisia / Singapore ..."], ["نتيجة الامتحان", "Exam result"], ["نسبة النجاح", "Success rate"], ["إجابات صحيحة", "Correct answers"], ["إجابات خاطئة", "Wrong answers"], ["صحيح", "Correct"], ["خطأ", "Wrong"], ["إعادة نفس الامتحان", "Retake the same exam"], ["العودة لإعداد الامتحانات", "Back to exam setup"], ["سجل الامتحانات الأخيرة", "Recent exam history"], ["لم تُجرِ أي امتحان بعد", "You haven't taken any exam yet"], ["تم إتقان", "Mastered"], ["مجال", "domain(s)"], ["فقدت إتقان", "You lost mastery of"], ["اجتز امتحان الإتقان لاستعادته", "pass the mastery exam to regain it"], ["نسبة إتقان العالم", "World mastery percentage"], ["نسبة الإتقان حسب القارة", "Mastery percentage by continent"], ["أكثر الدول التي أخطأت فيها", "Countries you missed the most"], ["لا توجد أخطاء مسجلة بعد", "No mistakes recorded yet"], ["المراجعة الذكية والتكرار المتباعد", "Smart review & spaced repetition"], ["جدولة تلقائية (1، 3، 7، 14 يوماً) لتثبيت الدول التي أخطأت فيها أو لم تُتقن جوانبها الثلاثة بعد", "Automatic scheduling (1, 3, 7, 14 days) to reinforce countries you missed or haven't mastered in all three aspects yet"], ["المراجعة الدورية", "Periodic review"], ["الأخطاء السابقة", "Past mistakes"], ["مراجعة", "Review"], ["المتوسط", "Average"], ["أخطاء", "mistakes"], ["لا توجد مراجعات مستحقة حالياً", "No reviews due right now"], ["لا توجد أخطاء مسجلة للمراجعة ضمن النطاق المفعّل", "No recorded mistakes to review within the active scope"], ["النسخ الاحتياطي وإدارة البيانات", "Backup & data management"], ["احفظ تقدمك كملف JSON أو استرجعه في أي وقت", "Save your progress as a JSON file or restore it any time"], ["تصدير التقدم", "Export progress"], ["استيراد ملف", "Import file"], ["تصدير", "Export"], ["استيراد", "Import"], ["تصفير التقدم", "Reset progress"], ["تأكيد تصفير التقدم", "Confirm progress reset"], ["هل أنت متأكد من رغبتك في مسح جميع بيانات التعلّم والإحصائيات المحفوظة؟ يُنصح بتصدير نسخة احتياطية أولاً", "Are you sure you want to erase all saved learning data and statistics? Exporting a backup first is recommended"], ["نعم، تصفير البيانات", "Yes, reset data"], ["تم تصدير ملف التقدم بنجاح", "Progress file exported successfully"], ["تعذر تصدير الملف في هذا المتصفح", "Could not export the file in this browser"], ["تم استيراد بيانات التقدم واستعادتها بنجاح", "Progress data imported and restored successfully"], ["صيغة الملف غير صالحة", "Invalid file format"], ["حدث خطأ أثناء قراءة الملف", "An error occurred while reading the file"], ["تم تصفير جميع بيانات التقدم", "All progress data has been reset"], ["اختر نوع سؤال واحداً على الأقل", "Choose at least one question type"], ["لا توجد دول ضمن هذا النطاق", "No countries in this scope"], ["لا توجد دول تحتاج إتقاناً ضمن هذا النطاق", "No countries need mastery in this scope"], ["لا توجد دول متاحة ضمن النطاق والتصفية المحددة", "No countries available within the selected scope and filter"], ["لا توجد دول متاحة وفق إعدادات التصفية الحالية", "No countries available with the current filter settings"], ["لا توجد دول متاحة وفق خيارات النطاق والتصفية الحالية", "No countries available with the current scope and filter options"], ["لا توجد دول في هذه القائمة حالياً", "No countries in this list right now"], ["جميع دول مجموعة التعلّم مستبعدة بسبب تفعيل فلتر الدول الجزرية الصغيرة", "All study-set countries are excluded because the small-island filter is on"], ["لا توجد نتائج مطابقة لـ", "No results matching"], ["لا يوجد", "None"], ["العلم", "Flag"], ["امتحان مخصص", "Custom exam"], ["راجع علم الدولة المعروض أدناه", "check the country's flag shown below"], ["التالية", "Next"], ["اختر دولاً بحرية لدراستها واختبارها", "Pick any countries freely to study and test"], ["احفظ تقدمك كملف", "Save your progress as a"], ["أو استرجعه في أي وقت", "file, or restore it any time"], ["إجابة صحيحة", "Correct answer"], ["تصفية القائمة", "Filter list"], ["قيد التعلّم", "Learning"], ["المحفوظة", "Saved"], ["تمت دراستها ⬅ التالية", "Studied ➡ Next"]];
+    const I18N_PATTERNS = [["ما عاصمة (.+?)؟", "What is the capital of $1?"], ["ما علم (.+?)؟", "What is the flag of $1?"], ["حدّد (.+?) على الخريطة", "Locate $1 on the map"], ["(.+?) هي عاصمة أي دولة؟", "$1 is the capital of which country?"], ["(.+?) عاصمة أي دولة؟ \\(اكتب اسمها\\)", "$1 is the capital of which country? (type its name)"], ["السؤال (\\d+) من (\\d+)", "Question $1 of $2"], ["الدولة (\\d+)\\/(\\d+) • المرحلة (\\d+)\\/(\\d+)", "Country $1/$2 • Step $3/$4"], ["(.+?) \\(مدينة في (.+?) وليست العاصمة\\)", "$1 (a city in $2, not the capital)"], ["مدينة في (.+)", "City in $1"], ["فقدت إتقان (\\S+) لـ(.+?) — اجتز امتحان الإتقان لاستعادته", "You lost $1 mastery for $2 — pass the mastery exam to regain it"], ["🏅 تم إتقان (\\d+) مجال", "🏅 Mastered $1 domain(s)"], ["🟣 إتقان: (.+)", "🟣 Mastery: $1"], ["إتقان: (.+)", "Mastery: $1"], ["اختبار: (.+)", "Test: $1"], ["مراجعة: (.+)", "Review: $1"], ["(.+?) • (\\d+) دولة", "$1 • $2 countries"], ["أحسنت! (.+)", "Well done! $1"], ["لا توجد نتائج مطابقة لـ \\\"(.*)\\\"", "No results matching \"$1\""], ["🏳️ أعلام: (\\d+) • 🏛️ عواصم: (\\d+) • 🗺️ مناطق: (\\d+)", "🏳️ Flags: $1 • 🏛️ Capitals: $2 • 🗺️ Regions: $3"], ["اخترت: (.+?) • الإجابة الصحيحة: (.+)", "You chose: $1 • Correct answer: $2"]].map(p => [new RegExp(p[0], "g"), p[1]]);
+    const AR_RE = /[\u0600-\u06FF]/;
+    const I18N_MAP = new Map(I18N_UI);
+    const I18N_RE = new RegExp("(^|[^\\u0600-\\u06FF])(" + Array.from(I18N_MAP.keys()).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![\\u0600-\\u06FF])", "g");
+
+    function translateString(str) {
+      if (LANG !== "en" || !AR_RE.test(str)) return str;
+      let out = str;
+      I18N_PATTERNS.forEach(([re, rep]) => { out = out.replace(re, rep); });
+      for (let i = 0; i < 2; i++) out = out.replace(I18N_RE, (m, pre, key) => pre + I18N_MAP.get(key));
+      return out.replace(/⬅/g, "➡").replace(/؟/g, "?").replace(/،/g, ",").replace(/؛/g, ";");
+    }
+
+    function translateAttrs(el) {
+      ["placeholder", "title", "aria-label", "alt"].forEach(a => {
+        const v = el.getAttribute && el.getAttribute(a);
+        if (v && AR_RE.test(v)) { const t = translateString(v); if (t !== v) el.setAttribute(a, t); }
+      });
+    }
+
+    function translateNode(root) {
+      if (!root) return;
+      if (root.nodeType === 3) {
+        const p = root.parentElement;
+        if (p && p.closest("[data-no-translate],script,style")) return;
+        const v = root.nodeValue;
+        if (AR_RE.test(v)) { const t = translateString(v); if (t !== v) root.nodeValue = t; }
+        return;
+      }
+      if (root.nodeType !== 1 || root.closest("[data-no-translate]")) return;
+      translateAttrs(root);
+      root.querySelectorAll("[placeholder],[title],[aria-label],[alt]").forEach(translateAttrs);
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let n;
+      const nodes = [];
+      while ((n = walker.nextNode())) nodes.push(n);
+      nodes.forEach(translateNode);
+    }
+
+    // English mode: country / capital / city names become English (Arabic kept as nameAr / capitalAr)
+    if (LANG === "en") {
+      COUNTRIES_DATA.forEach(c => {
+        const e = COUNTRY_EN[c.id];
+        if (e) { c.nameAr = c.name; c.capitalAr = c.capital; c.name = e[0]; c.capital = e[1]; }
+      });
+      Object.keys(CITY_DECOYS).forEach(k => { CITY_DECOYS[k] = CITY_DECOYS[k].map(n => CITY_EN[n] || n); });
+    }
+
+    function initLanguage() {
+      const btn = document.getElementById("lang-toggle-btn");
+      if (btn) {
+        btn.textContent = LANG === "en" ? "العربية" : "EN";
+        btn.addEventListener("click", () => {
+          try { localStorage.setItem("atlas_lang", LANG === "en" ? "ar" : "en"); } catch (e) {}
+          location.reload();
+        });
+      }
+      if (LANG !== "en") return;
+      document.documentElement.lang = "en";
+      document.documentElement.dir = "ltr";
+      document.title = translateString(document.title);
+      translateNode(document.body);
+      new MutationObserver(muts => {
+        muts.forEach(m => {
+          if (m.type === "childList") m.addedNodes.forEach(translateNode);
+          else if (m.type === "characterData") translateNode(m.target);
+          else if (m.type === "attributes") translateAttrs(m.target);
+        });
+      }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "title", "aria-label", "alt"] });
+    }
+
+    function ansTarget(c, field) {
+      return LANG === "en" ? `${c[field]} / ${(field === "capital" ? c.capitalAr : c.nameAr) || ""}` : c[field];
+    }
+    function countryMatchesQuery(c, q) {
+      const ql = q.toLowerCase();
+      return [c.name, c.capital, c.nameAr, c.capitalAr].some(x => x && String(x).toLowerCase().includes(ql));
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
+      initLanguage();
       try {
         verifyCountriesDataset();
         loadAppState();

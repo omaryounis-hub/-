@@ -183,10 +183,7 @@
     /* ===== Mastery exam: compact layout so question + 6 options fit on iPad ===== */
     .mastery-mode main{padding-top:.5rem!important;padding-bottom:.5rem!important}
     .mastery-mode #exam-active-view{padding:.6rem!important}
-    .mastery-mode #exam-active-view>*+*{margin-top:.4rem!important}
     .mastery-mode #exam-display-toggles-bar{padding:.2rem .6rem!important}
-    .mastery-mode #exam-top-feedback-bar{padding:.35rem .75rem!important}
-    .mastery-mode #exam-map-container{height:27vh!important;min-height:140px!important;max-height:300px!important}
     .mastery-mode #exam-question-prompt{font-size:1.05rem!important;line-height:1.3!important}
     .mastery-mode #exam-question-hint{display:none}
     .mastery-mode .exam-opt-btn{padding:.4rem .5rem!important;min-height:3rem;font-size:.95rem!important}
@@ -201,10 +198,10 @@
     #exam-top-feedback-bar{flex-wrap:nowrap!important}
     #exam-top-feedback-bar>div:first-child{flex:1 1 auto;min-width:0}
     /* ===== Larger, touch-friendly answer interface (iPad / iPhone / desktop) ===== */
-    #exam-options-grid{--opt-fs:1.6rem;--opt-padY:1.3rem;--opt-padX:1.3rem;--opt-min:5.75rem;--opt-flag:220px;--opt-emoji:3.4rem;--opt-extra:1.15rem;gap:1rem!important}
-    .mastery-mode #exam-options-grid{--opt-fs:1.4rem;--opt-padY:1.1rem;--opt-padX:1rem;--opt-min:5rem;--opt-flag:200px}
+    #exam-options-grid{--opt-fs:1.6rem;--opt-padY:1.2rem;--opt-padX:1.2rem;--opt-min:5.3rem;--opt-flag:220px;--opt-emoji:3.4rem;--opt-extra:1.15rem;gap:.9rem!important}
+    .mastery-mode #exam-options-grid{--opt-fs:1.4rem;--opt-padY:1rem;--opt-padX:.9rem;--opt-min:4.6rem;--opt-flag:200px}
     .many-opts #exam-options-grid{--opt-flag:170px}
-    .opts-20 #exam-options-grid{--opt-fs:1.2rem;--opt-padY:.85rem;--opt-padX:.7rem;--opt-min:4.4rem;--opt-flag:150px;--opt-emoji:2.6rem;--opt-extra:.95rem;gap:.7rem!important}
+    .opts-20 #exam-options-grid{--opt-fs:1.2rem;--opt-padY:.78rem;--opt-padX:.64rem;--opt-min:4.05rem;--opt-flag:150px;--opt-emoji:2.6rem;--opt-extra:.95rem;gap:.6rem!important}
     #exam-options-grid .exam-opt-btn{min-height:var(--opt-min);padding:var(--opt-padY) var(--opt-padX)!important;font-size:var(--opt-fs)!important;font-weight:800;line-height:1.3;border-radius:1.25rem;touch-action:manipulation;overflow-wrap:anywhere;word-break:normal;hyphens:auto;text-wrap:balance;min-width:0;max-width:100%}
     /* long country / capital names step down in size (class added by fitOptionText) so they always fit */
     #exam-options-grid .exam-opt-btn.opt-long{font-size:max(.85rem,calc(var(--opt-fs)*.8))!important}
@@ -220,12 +217,11 @@
     .mastery-mode #exam-question-prompt{font-size:1.4rem!important}
     #exam-feedback-title{font-size:1.15rem!important}
     #exam-feedback-subtitle{font-size:.95rem!important}
-    .mastery-mode #exam-top-feedback-bar{padding:.6rem .85rem!important}
     @media (min-width:641px) and (max-width:960px){ .opts-20 #exam-options-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important} }
     @media (max-width:640px){
-      #exam-options-grid{--opt-fs:1.35rem;--opt-padY:1.1rem;--opt-padX:.8rem;--opt-min:5rem;--opt-emoji:3rem;--opt-extra:1.05rem;gap:.7rem!important}
-      .mastery-mode #exam-options-grid{--opt-fs:1.25rem;--opt-padY:.95rem;--opt-min:4.5rem}
-      .opts-20 #exam-options-grid{--opt-fs:1.05rem;--opt-padY:.7rem;--opt-padX:.5rem;--opt-min:3.9rem;--opt-emoji:2.6rem;--opt-extra:.85rem}
+      #exam-options-grid{--opt-fs:1.35rem;--opt-padY:1rem;--opt-padX:.74rem;--opt-min:4.6rem;--opt-emoji:3rem;--opt-extra:1.05rem;gap:.6rem!important}
+      .mastery-mode #exam-options-grid{--opt-fs:1.25rem;--opt-padY:.88rem;--opt-min:4.15rem}
+      .opts-20 #exam-options-grid{--opt-fs:1.05rem;--opt-padY:.64rem;--opt-padX:.46rem;--opt-min:3.6rem;--opt-emoji:2.6rem;--opt-extra:.85rem}
       #exam-question-prompt{font-size:1.35rem!important}
     }
     /* ===== Daily learning streak ===== */
@@ -234,7 +230,6 @@
     .streak-flame.is-on{animation:flameFlicker 2.4s ease-in-out infinite}
     @keyframes flameFlicker{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.08) rotate(2deg)}}
     @media (prefers-reduced-motion:reduce){.streak-flame.is-on{animation:none}}
-    #view-exams.locate-mode #exam-map-container{height:58vh!important;min-height:300px!important;max-height:620px!important}
 
     /* ===== Small-country shapes + external callout labels ===== */
     .country-shape.tiny-shape{stroke:#475569;stroke-width:.9px;vector-effect:non-scaling-stroke}
@@ -246,19 +241,93 @@
     .callout-cap{font-size:8px;font-weight:600;fill:#475569;text-anchor:middle;paint-order:stroke;stroke:rgba(255,255,255,.92);stroke-width:2.2px;stroke-linejoin:round}
     html.dark .callout-name{fill:#f8fafc;stroke:rgba(15,23,42,.92)}
     html.dark .callout-cap{fill:#cbd5e1;stroke:rgba(15,23,42,.92)}
-    /* ===== Part 2: bottom action row (Next left / Next – Not Sure right, in Arabic RTL and English LTR) ===== */
-    #exam-next-actions{display:flex;flex-direction:row;direction:ltr;align-items:center;justify-content:space-between;gap:1.5rem;margin-top:1.25rem;padding:.5rem .15rem calc(.5rem + env(safe-area-inset-bottom,0px))}
-    #exam-next-actions.hidden{display:none}
-    #exam-next-actions>button{min-width:0;text-align:center;line-height:1.2;border-radius:1.1rem!important;touch-action:manipulation}
+    /* ===== Exam layout v2: whole exam fits one screen (fitExamLayout() in the script sizes it) =====
+       Row 1 : feedback box (physical LEFT, narrow)  |  question (physical RIGHT)
+       Row 2 : map / flag (flexible height - it absorbs whatever the viewport leaves over)
+       Row 3 : [ Next = full-height LEFT button | answer cards | Next - Not Sure = full-height RIGHT button ]
+       Left/right are physical in both RTL and LTR; text direction inside every box follows <html dir>. */
+    #exam-active-view{display:flex;flex-direction:column;gap:.5rem;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+    #exam-active-view.hidden{display:none}
+    #exam-active-view>*{margin:0!important;flex:0 0 auto;min-width:0}
+    #exam-display-toggles-bar{padding:.3rem .65rem!important}
+    #exam-qf-row{display:flex;flex-direction:row;direction:ltr;align-items:stretch;gap:.7rem;min-height:4.6rem}
+    html[dir="rtl"] #exam-qf-row>*,html[dir="rtl"] #exam-options-grid{direction:rtl}
+    html[dir="ltr"] #exam-qf-row>*,html[dir="ltr"] #exam-options-grid{direction:ltr}
+    #exam-top-feedback-bar{flex:0 0 clamp(10.5rem,34%,21rem)!important;box-sizing:border-box;padding:.45rem .7rem!important;align-items:center!important;overflow:hidden}
+    #exam-top-feedback-bar.hidden{display:flex;visibility:hidden}
+    #exam-feedback-title{font-size:1.05rem!important;line-height:1.25}
+    #exam-feedback-subtitle{font-size:.88rem!important;line-height:1.25}
+    #exam-question-box{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0!important}
+    #exam-question-prompt{margin:0}
+    /* map: the wrapper is the flexible item; the map container simply fills it */
+    #exam-map-wrapper{flex:1 1 auto;height:42vh;min-height:150px;max-height:420px}
+    #exam-map-container{position:absolute!important;inset:0;width:100%;height:100%!important;min-height:0!important;max-height:none!important}
+    .mastery-mode #exam-map-wrapper{height:27vh;min-height:130px;max-height:300px}
+    #view-exams.locate-mode #exam-map-wrapper{height:58vh;min-height:220px;max-height:620px}
+    #exam-flag-display{align-self:center}
+    /* answer row */
+    #exam-answer-area{--side-w:clamp(4.4rem,8.5vw,8rem);display:grid;direction:ltr;grid-template-columns:var(--side-w) minmax(0,1fr) var(--side-w);column-gap:.6rem;align-items:stretch;width:100%;max-width:1700px;align-self:center}
+    #exam-answer-area>#exam-options-grid{grid-column:2;grid-row:1}
+    /* keep the card widths the old per-mode max-widths gave (the side buttons sit OUTSIDE that width) */
+    #exam-answer-area:has(>#exam-options-grid.max-w-3xl){max-width:calc(48rem + 2*var(--side-w) + 1.2rem)}
+    #exam-answer-area:has(>#exam-options-grid.max-w-4xl){max-width:calc(56rem + 2*var(--side-w) + 1.2rem)}
+    #exam-answer-area:has(>#exam-options-grid.max-w-5xl){max-width:calc(64rem + 2*var(--side-w) + 1.2rem)}
+    #exam-answer-area:has(>#exam-options-grid.max-w-6xl){max-width:calc(72rem + 2*var(--side-w) + 1.2rem)}
+    #exam-answer-area>#exam-options-grid.grid{max-width:none!important;margin-inline:0!important}
+    #exam-next-actions,#exam-next-actions.hidden{display:contents}
+    /* the two buttons keep their space (so nothing jumps) but are invisible/unclickable until they apply */
+    #exam-next-actions.hidden>button{visibility:hidden;pointer-events:none}
+    #exam-next-actions:not(.hidden)>#exam-next-unsure-btn.hidden{opacity:.3;filter:grayscale(.5);pointer-events:none;box-shadow:none}
+    #exam-next-unsure-btn:disabled{cursor:default}
+    #exam-next-actions>button{grid-row:1;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:.5rem .35rem!important;text-align:center;line-height:1.25;font-weight:800;border-radius:1.1rem!important;touch-action:manipulation;overflow-wrap:anywhere;text-wrap:balance}
     html[dir="rtl"] #exam-next-actions>button{direction:rtl}
     html[dir="ltr"] #exam-next-actions>button{direction:ltr}
-    #exam-next-btn{flex:0 1 57%;min-height:4.4rem;padding:1rem 1.25rem!important;font-size:1.5rem!important;box-shadow:0 10px 20px -8px rgba(2,132,199,.6)}
-    #exam-next-unsure-btn{flex:0 1 36%;min-height:3.6rem;padding:.8rem .7rem!important;font-size:1.05rem!important;box-shadow:0 6px 14px -8px rgba(217,119,6,.6)}
+    #exam-next-btn{grid-column:1;font-size:clamp(1rem,1.9vw,1.5rem)!important;box-shadow:0 10px 20px -8px rgba(2,132,199,.6)}
+    #exam-next-unsure-btn{grid-column:3;font-size:clamp(.85rem,1.5vw,1.15rem)!important;box-shadow:0 6px 14px -8px rgba(217,119,6,.6)}
+    /* "locate on the map" questions have no answer cards: the two buttons share one row under the map */
+    #view-exams.locate-mode #exam-answer-area{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:1rem}
+    #view-exams.locate-mode #exam-next-btn{grid-column:1;min-height:4rem}
+    #view-exams.locate-mode #exam-next-unsure-btn{grid-column:2;min-height:4rem}
     @media (max-width:640px){
-      #exam-next-actions{gap:1.1rem}
-      #exam-next-btn{flex-basis:56%;min-height:4.2rem;font-size:1.35rem!important}
-      #exam-next-unsure-btn{flex-basis:37%;font-size:.95rem!important}
+      #exam-answer-area{--side-w:3.6rem;column-gap:.4rem}
+      #exam-next-btn{font-size:.95rem!important}
+      #exam-next-unsure-btn{font-size:.78rem!important}
+      #exam-qf-row{gap:.45rem}
+      #exam-top-feedback-bar{flex-basis:clamp(9rem,46%,15rem)!important;padding:.35rem .5rem!important}
+      #exam-feedback-title{font-size:.95rem!important}
+      #exam-feedback-subtitle{font-size:.78rem!important}
+      #exam-display-toggles-bar{flex-wrap:nowrap!important;overflow-x:auto;white-space:nowrap;gap:.6rem!important}
+      #exam-display-toggles-bar>div{flex-wrap:nowrap!important;gap:.7rem!important}
+      #exam-display-toggles-bar>span{flex:0 0 auto}
     }
+    /* Progressive tightening, added by fitExamLayout() ONLY when the screen is too short for the normal spacing.
+       Steps 1-2 touch spacing / media only; step 3 (very small phones) is the last resort and is the only one that scales card content. */
+    #exam-active-view.fit-1{gap:.3rem;padding:.5rem!important}
+    #exam-active-view.fit-1 #exam-qf-row{min-height:3.4rem}
+    #exam-active-view.fit-1>div:first-child{padding-bottom:.35rem!important}
+    #exam-active-view.fit-1 #exam-question-hint{display:none}
+    #exam-active-view.fit-1 #exam-options-grid{gap:.4rem!important}
+    #exam-active-view.fit-1 #exam-options-grid .exam-opt-btn{min-height:calc(var(--opt-min)*.85)}
+    #exam-active-view.fit-1 #exam-flag-display{width:min(250px,56vw)!important}
+    #exam-active-view.fit-1 #exam-map-wrapper{min-height:110px}
+    #exam-active-view.fit-2 #exam-display-toggles-bar{padding:.15rem .5rem!important}
+    #exam-active-view.fit-2>div:first-child{padding-bottom:.25rem!important}
+    #exam-active-view.fit-2 #exam-options-grid{gap:.3rem!important}
+    #exam-active-view.fit-2{padding:.35rem!important}
+    #exam-active-view.fit-2 #exam-qf-row{min-height:2.8rem}
+    #exam-active-view.fit-2 #exam-question-prompt{font-size:1.15rem!important}
+    #exam-active-view.fit-2 #exam-options-grid .exam-opt-btn{padding-top:calc(var(--opt-padY)*.4)!important;padding-bottom:calc(var(--opt-padY)*.4)!important;min-height:0}
+    #exam-active-view.fit-2 #exam-options-grid .opt-extra{margin-top:.1rem}
+    #exam-active-view.fit-2 #exam-flag-display{width:min(185px,48vw)!important}
+    #exam-active-view.fit-2 #exam-map-wrapper{min-height:90px}
+    #exam-active-view.fit-3 #exam-options-grid{gap:.2rem!important}
+    #exam-active-view.fit-3 #exam-options-grid .exam-opt-btn{font-size:calc(var(--opt-fs)*.9)!important;padding-top:calc(var(--opt-padY)*.2)!important;padding-bottom:calc(var(--opt-padY)*.2)!important}
+    #exam-active-view.fit-3 #exam-options-grid .exam-opt-btn.opt-long{font-size:calc(var(--opt-fs)*.74)!important}
+    #exam-active-view.fit-3 #exam-options-grid .exam-opt-btn.opt-xlong{font-size:calc(var(--opt-fs)*.6)!important}
+    #exam-active-view.fit-3 #exam-options-grid .exam-opt-btn>div{width:min(calc(var(--opt-flag)*.8),100%)!important}
+    #exam-active-view.fit-3 #exam-options-grid .opt-flag-emoji{font-size:calc(var(--opt-emoji)*.85)}
+    #exam-active-view.fit-3 #exam-options-grid .opt-extra-text{font-size:calc(var(--opt-extra)*.9)}
+    #exam-active-view.fit-3 #exam-flag-display{width:min(140px,40vw)!important}
     /* ===== Part 2: country name + capital labels drawn on the exam map after answering ===== */
     .exam-map-label-name{font-size:15px;font-weight:800;text-anchor:middle;paint-order:stroke;stroke:rgba(255,255,255,.95);stroke-width:3.4px;stroke-linejoin:round}
     .exam-map-label-cap{font-size:12.5px;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:rgba(255,255,255,.95);stroke-width:3px;stroke-linejoin:round}
@@ -968,7 +1037,8 @@
             </div>
           </div>
 
-          <!-- TOP FEEDBACK BAR & MANUAL "التالي ⬅" BUTTON (Zero Scrolling Needed) -->
+          <!-- Question row: feedback box on the LEFT (narrow), question on the RIGHT (both RTL and LTR) -->
+          <div id="exam-qf-row">
           <div id="exam-top-feedback-bar" class="hidden p-3 rounded-2xl border-2 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
               <span id="exam-feedback-icon" class="text-xl shrink-0">✅</span>
@@ -980,9 +1050,10 @@
           </div>
 
           <!-- Question Prompt -->
-          <div class="text-center py-1">
+          <div id="exam-question-box" class="text-center py-1">
             <h3 id="exam-question-prompt" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">ما اسم هذه الدولة؟</h3>
             <p id="exam-question-hint" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">اختر الإجابة الصحيحة من الخيارات أدناه</p>
+          </div>
           </div>
 
           <!-- Exam Map Viewport (Shown for Question 1: Blue-Highlighted Country Location) -->
@@ -993,10 +1064,10 @@
             </button>
           </div>
 
-          <!-- 4 Multiple Choice Options Grid -->
+          <!-- Answer row: [ Next (full-height, left) | option cards | Next – Not Sure (full-height, right) ] -->
+          <div id="exam-answer-area">
           <div id="exam-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-3xl mx-auto"></div>
 
-          <!-- Bottom action row: Next (bottom-left, larger) | Next – Not Sure (bottom-right) -->
           <div id="exam-next-actions" class="hidden">
             <button id="exam-next-btn" type="button" class="rounded-xl bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-extrabold transition">
               التالي ⬅
@@ -1004,6 +1075,7 @@
             <button id="exam-next-unsure-btn" type="button" class="hidden rounded-xl bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-extrabold transition">
               التالي – غير متأكد ⬅
             </button>
+          </div>
           </div>
 
         </div>
@@ -2116,7 +2188,7 @@
       container.innerHTML = "";
       const rect = container.getBoundingClientRect();
       const width = Math.max(320, rect.width || 800);
-      const height = Math.max(250, rect.height || 460);
+      const height = Math.max(options.isExamMap ? 110 : 250, rect.height || 460);
 
       const svg = d3.select(container)
         .append("svg")
@@ -3801,7 +3873,76 @@
       updateExamAvailableCount();
     }
 
-    function renderCurrentExamQuestion() {
+    // ===== Exam: fit the whole interface into the visible screen (no page scrolling) =====
+    // The map is the flexible element of the layout; everything else keeps its natural size.
+    // If that is still too tall (short iPad / iPhone), spacing is tightened step by step (.fit-1 .. .fit-3, see CSS).
+    var examPendingMap = null, examMapLast = null, examMapSize = null, examFitRaf = 0;
+    function examSafeBottom() {
+      if (examSafeBottom.v != null) return examSafeBottom.v;
+      const d = document.createElement("div");
+      d.style.cssText = "position:fixed;left:0;top:0;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px)";
+      document.body.appendChild(d);
+      const v = parseFloat(getComputedStyle(d).paddingBottom) || 0;
+      d.remove();
+      examSafeBottom.v = v;
+      return v;
+    }
+    function fitExamLayout() {
+      const view = document.getElementById("exam-active-view");
+      if (!view || view.classList.contains("hidden")) return;
+      view.classList.remove("fit-1", "fit-2", "fit-3");
+      view.style.maxHeight = "none";
+      const main = view.closest("main");
+      const top = view.getBoundingClientRect().top + window.scrollY;
+      const below = (main ? parseFloat(getComputedStyle(main).paddingBottom) || 0 : 0) + examSafeBottom();
+      const avail = Math.max(240, Math.floor(window.innerHeight - top - below));
+      view.style.maxHeight = avail + "px";
+      // anything else that still pushes the page taller than the screen (margins, other blocks) is subtracted too
+      const extra = document.documentElement.scrollHeight - window.innerHeight;
+      if (extra > 0) view.style.maxHeight = Math.max(240, Math.min(avail, view.offsetHeight) - extra) + "px";
+      for (let lvl = 1; lvl <= 3 && view.scrollHeight > view.clientHeight + 1; lvl++) view.classList.add("fit-" + lvl);
+      if (window.scrollY && document.documentElement.scrollHeight <= window.innerHeight + 1) window.scrollTo(0, 0);
+    }
+    function examMapNeedsRedraw() {
+      const c = document.getElementById("exam-map-container");
+      const w = document.getElementById("exam-map-wrapper");
+      if (!c || !w || w.classList.contains("hidden") || !examMapLast || !examMapSize) return false;
+      const r = c.getBoundingClientRect();
+      return Math.abs(r.width - examMapSize.w) > 3 || Math.abs(r.height - examMapSize.h) > 3;
+    }
+    function scheduleExamFit() {
+      if (examFitRaf) return;
+      examFitRaf = requestAnimationFrame(() => {
+        examFitRaf = 0;
+        fitExamLayout();
+        if (examPendingMap || examMapNeedsRedraw()) {
+          const opts = examPendingMap || examMapLast;
+          examPendingMap = null;
+          examMapLast = opts;
+          renderVectorMap("exam-map-container", opts);
+          const r = document.getElementById("exam-map-container").getBoundingClientRect();
+          examMapSize = { w: r.width, h: r.height };
+        }
+      });
+    }
+    // The exam map is always drawn after the layout has been fitted, so it gets its final size in one go.
+    function drawExamMap(opts) { examPendingMap = opts; scheduleExamFit(); }
+    window.addEventListener("resize", scheduleExamFit);
+    window.addEventListener("orientationchange", scheduleExamFit);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", scheduleExamFit);
+    (function () {
+      const hd = document.querySelector("body > header");
+      if (hd && window.ResizeObserver) new ResizeObserver(scheduleExamFit).observe(hd);
+      // late size changes (flag images loading, text wrapping) re-run the fit
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(scheduleExamFit);
+        ["exam-options-grid", "exam-top-feedback-bar", "exam-question-box"].forEach(id => { const e = document.getElementById(id); if (e) ro.observe(e); });
+      }
+    })();
+    function renderCurrentExamQuestion() { renderCurrentExamQuestionCore(); scheduleExamFit(); }
+    function renderPostAnswerDetails() { renderPostAnswerDetailsCore(); scheduleExamFit(); }
+
+    function renderCurrentExamQuestionCore() {
       if (!activeExam) return;
       const q = activeExam.queue[activeExam.currentIndex];
       if (!q) {
@@ -3816,6 +3957,7 @@
       document.getElementById("exam-top-feedback-bar").classList.add("hidden");
       document.getElementById("exam-next-actions").classList.add("hidden");
       document.getElementById("exam-next-unsure-btn").classList.add("hidden");
+      document.getElementById("exam-next-unsure-btn").disabled = true;
 
       document.getElementById("exam-progress-pill").textContent = `السؤال ${activeExam.currentIndex + 1} من ${activeExam.queue.length}`;
       document.getElementById("exam-country-step-badge").textContent = q.mixed
@@ -3868,7 +4010,7 @@
         promptEl.textContent = "أي دولة هذه؟";
         hintEl.textContent = "انظر إلى الدولة المظللة باللون الأزرق على الخريطة";
         mapWrap.classList.remove("hidden");
-        renderVectorMap("exam-map-container", {
+        drawExamMap({
           isExamMap: true,
           blueHighlightId: q.country.id,
           focusCountry: q.country
@@ -3877,7 +4019,7 @@
         promptEl.textContent = `حدّد ${q.country.name} على الخريطة`;
         hintEl.textContent = "اضغط على الدولة في الخريطة • كبّر بإصبعين للدول الصغيرة (تظهر كدوائر صغيرة)";
         mapWrap.classList.remove("hidden");
-        renderVectorMap("exam-map-container", {
+        drawExamMap({
           isExamMap: true,
           onPick: (c) => handleExamOptionSelect(c, null)
         });
@@ -3892,8 +4034,8 @@
         const fd = document.createElement("div");
         fd.id = "exam-flag-display";
         fd.innerHTML = `<img src="${getFlagUrl(q.country.iso2)}" alt="علم" />`;
-        // Flag first, then the question
-        promptEl.parentNode.parentNode.insertBefore(fd, promptEl.parentNode);
+        // Flag sits right under the feedback/question row
+        document.getElementById("exam-qf-row").insertAdjacentElement("afterend", fd);
       } else if (q.stepType === "capital") {
         mapWrap.classList.add("hidden");
         promptEl.textContent = `ما عاصمة ${q.country.name}؟`;
@@ -3981,7 +4123,7 @@
         labels.push({ c: q.country, role: "target" });
         if (!isCorrect && chosenCountry && COUNTRY_BY_ID.has(chosenCountry.id) && chosenCountry.id !== q.country.id) labels.push({ c: chosenCountry, role: "wrong" });
       }
-      renderVectorMap("exam-map-container", {
+      drawExamMap({
         isExamMap: true,
         greenHighlightId: q.country.id,
         redHighlightId: isCorrect ? null : chosenCountry.id,
@@ -4055,13 +4197,14 @@
       return true;
     }
 
-    function renderPostAnswerDetails() {
+    function renderPostAnswerDetailsCore() {
       if (!activeExam || !activeExam.answeredCurrent || !activeExam.lastAnswerContext) return;
 
       const { isCorrect, chosenCountry, targetCountry, fourCountries } = activeExam.lastAnswerContext;
       // "Next – Not Sure" exists only for correct answers
       document.getElementById("exam-next-actions").classList.remove("hidden");
       document.getElementById("exam-next-unsure-btn").classList.toggle("hidden", !isCorrect);
+      document.getElementById("exam-next-unsure-btn").disabled = !isCorrect;
       const { showName, showFlag, showCapital } = appState.answerDisplay;
 
       // 1. Top Feedback Bar with manual "التالي ⬅" button
@@ -4970,14 +5113,14 @@
         if (q && (q.stepType === "location" || q.stepType === "locate") && activeExam.answeredCurrent && ctx) {
           renderExamAnswerMap(q, ctx.isCorrect, ctx.chosenCountry); // keep the answer colours + labels
         } else if (q && q.stepType === "location") {
-          renderVectorMap("exam-map-container", {
+          drawExamMap({
             isExamMap: true,
             blueHighlightId: q.country.id,
             focusCountry: q.country
           });
         } else if (q && q.stepType === "locate") {
           const done = activeExam.answeredCurrent;
-          renderVectorMap("exam-map-container", {
+          drawExamMap({
             isExamMap: true,
             onPick: done ? null : (c) => handleExamOptionSelect(c, null),
             greenHighlightId: done ? q.country.id : null,

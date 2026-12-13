@@ -809,72 +809,126 @@ html.dark .dsp-btn{background:#1e293b;border-color:#334155;color:#e2e8f0}
 .dsp-btn.teal{background:#0d9488;color:#fff;border-color:transparent}
 .dsp-btn.rose{background:#fff1f2;color:#be123c;border-color:#fecdd3}html.dark .dsp-btn.rose{background:rgba(136,19,55,.35);color:#fda4af;border-color:#9f1239}
 .dsp-btn.on{background:#ecfdf5;color:#047857;border-color:#6ee7b7}html.dark .dsp-btn.on{background:rgba(6,78,59,.4);color:#6ee7b7;border-color:#065f46}
-/* active + summary screens */
-#disputed-active-view,#disputed-summary-view{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:.7rem .8rem;min-width:0}
+/* ===== Active + summary screens: same interface as the Learning / Mastery exams =====
+   status bar on top | question + flag (centred) | answer strip pinned to the bottom | info box on the physical RIGHT.
+   Left/right are physical in both RTL and LTR (like the other exams); text direction inside every box follows <html dir>. */
+#disputed-active-view,#disputed-summary-view{min-width:0}
 #disputed-active-view.hidden,#disputed-summary-view.hidden{display:none}
-.dsp-wrap{display:flex;flex-direction:column;gap:.7rem;max-width:62rem;margin-inline:auto;width:100%}
-.dsp-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;padding-bottom:.55rem;border-bottom:1px solid #e2e8f0}
-html.dark .dsp-bar{border-color:#334155}
-.dsp-pill{padding:.3rem .7rem;border-radius:.8rem;background:#ccfbf1;color:#115e59;font-size:.76rem;font-weight:800}
-html.dark .dsp-pill{background:rgba(13,148,136,.3);color:#99f6e4}
-.dsp-badge{padding:.3rem .6rem;border-radius:.8rem;background:#f1f5f9;color:#475569;font-size:.7rem;font-weight:800}
-html.dark .dsp-badge{background:#1e293b;color:#cbd5e1}
-.dsp-score{font-size:.76rem;font-weight:800}.dsp-score.ok{color:#059669}.dsp-score.bad{color:#e11d48}
-.dsp-fb{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.55rem .75rem;border-radius:1rem;border:2px solid}
-.dsp-fb.hidden{display:none}
+#disputed-active-view{display:flex;flex-direction:column;gap:.5rem;padding:.45rem .6rem;overflow:hidden;overscroll-behavior:contain;min-height:0}
+#disputed-active-view>*{margin:0;flex:0 0 auto;min-width:0}
+#disputed-active-view>.dsp-body{flex:1 1 0;min-height:0}
+#disputed-summary-view{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:.9rem 1rem}
+.dsp-row{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.dsp-sub{font-size:.68rem;font-weight:600;color:#64748b;line-height:1.5}html.dark .dsp-sub{color:#94a3b8}
+.dsp-lbl{font-size:.76rem;font-weight:800;color:#334155}html.dark .dsp-lbl{color:#e2e8f0}
+.dsp-auto-btn.on{background:#ecfdf5!important;color:#047857!important;border-color:#6ee7b7!important}
+html.dark .dsp-auto-btn.on{background:rgba(6,78,59,.4)!important;color:#6ee7b7!important;border-color:#065f46!important}
+
+/* body: [ question + flag | info box ] / [ answer strip | info box ] */
+.dsp-body{--ex-gap:.5rem;--ans-h:clamp(12.5rem,31vh,22rem);--ans-h:clamp(12.5rem,31dvh,22rem);display:grid;direction:ltr;gap:var(--ex-gap) .8rem;
+  grid-template-columns:minmax(0,1fr) clamp(17rem,31%,25rem);grid-template-rows:minmax(0,1fr) var(--ans-h);
+  grid-template-areas:"q side" "strip side"}
+@media (orientation:portrait){.dsp-body{--ans-h:clamp(14rem,27vh,24rem);--ans-h:clamp(14rem,27dvh,24rem)}}
+.dsp-body.no-info{grid-template-columns:minmax(0,1fr);grid-template-areas:"q" "strip"}
+.dsp-body.no-info .dsp-side{display:none}
+.dsp-body>*{min-width:0;min-height:0}
+html[dir="rtl"] .dsp-body>*{direction:rtl}
+html[dir="ltr"] .dsp-body>*{direction:ltr}
+
+/* question row */
+.dsp-qrow{grid-area:q;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;overflow:hidden}
+.dsp-q{flex:0 0 auto;order:1;width:100%;max-width:62rem;text-align:center}
+.dsp-q h3{margin:0;font-size:clamp(1.45rem,3.6vw,2.6rem);font-weight:800;color:#0f172a;line-height:1.25}html.dark .dsp-q h3{color:#fff}
+.dsp-q p{margin:.3rem 0 0;font-size:clamp(.85rem,1.6vw,1.05rem);font-weight:500;color:#64748b}html.dark .dsp-q p{color:#94a3b8}
+.dsp-flagbox{width:min(21rem,80%);aspect-ratio:8/5;margin:0;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid rgba(100,116,139,.45);border-radius:.75rem;padding:.25rem;overflow:hidden}
+.dsp-flagbox img{width:100%;height:100%;object-fit:contain;display:block}
+#dsp-qflag{display:contents}
+#dsp-qflag .dsp-flagbox{order:2;width:auto;height:clamp(6rem,30vh,15rem);height:clamp(6rem,30dvh,15rem);flex:0 1 auto;min-height:0;max-width:100%;margin:0}
+.dsp-fb{order:3;flex:0 0 auto;width:min(36rem,96%);min-height:3.2rem;display:flex;align-items:center;justify-content:center;gap:.6rem;padding:.4rem .7rem;border-radius:1rem;border:2px solid;box-sizing:border-box}
+.dsp-fb.hidden{display:flex;visibility:hidden}
 .dsp-fb.ok{background:#ecfdf5;border-color:#34d399;color:#065f46}.dsp-fb.bad{background:#fff1f2;border-color:#fb7185;color:#9f1239}
 html.dark .dsp-fb.ok{background:#052e22;color:#a7f3d0;border-color:#059669}html.dark .dsp-fb.bad{background:#3b0a1a;color:#fecdd3;border-color:#be123c}
-.dsp-fb .ic{font-size:1.3rem}.dsp-fb .tx{flex:1 1 10rem;min-width:0}
-.dsp-fb .t{font-size:.9rem;font-weight:800}.dsp-fb .s{font-size:.75rem;font-weight:700;opacity:.92;overflow-wrap:anywhere}
-.dsp-q{text-align:center}
-.dsp-q h3{margin:0;font-size:clamp(1.1rem,2.6vw,1.5rem);font-weight:800;color:#0f172a;line-height:1.3}html.dark .dsp-q h3{color:#fff}
-.dsp-q p{margin:.15rem 0 0;font-size:.76rem;font-weight:600;color:#64748b}html.dark .dsp-q p{color:#94a3b8}
-.dsp-flagbox{width:min(21rem,80%);aspect-ratio:8/5;margin:.55rem auto 0;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #cbd5e1;border-radius:.8rem;padding:.4rem;overflow:hidden}
-html.dark .dsp-flagbox{border-color:#475569}
-.dsp-grid{display:grid;gap:.6rem;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:56rem;margin-inline:auto}
-.dsp-grid[data-n="4"]{max-width:40rem}
-@media (min-width:640px){.dsp-grid[data-n="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}.dsp-grid[data-n="8"]{grid-template-columns:repeat(4,minmax(0,1fr))}.dsp-grid.names[data-n="8"]{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.dsp-opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;padding:.55rem;border-radius:1rem;border:2px solid #e2e8f0;background:#f8fafc;color:#1e293b;font-weight:800;font-size:clamp(.82rem,2.4vw,1.1rem);line-height:1.25;cursor:pointer;transition:.15s;text-align:center;min-height:3.4rem}
+.dsp-fb .ic{font-size:1.3rem;flex:0 0 auto}.dsp-fb .tx{flex:1 1 auto;min-width:0}
+.dsp-fb .t{font-size:1.05rem;font-weight:800;line-height:1.25}
+.dsp-fb .s{font-size:.88rem;font-weight:700;opacity:.92;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* answer strip */
+.dsp-strip{grid-area:strip;display:grid;--side-w:clamp(4rem,8vw,7.5rem);grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);column-gap:var(--ex-gap);align-items:stretch;min-height:0}
+.dsp-strip.flash{max-width:56rem;width:100%;margin-inline:auto}
+.dsp-strip.mcq{grid-template-columns:var(--side-w) minmax(0,1fr)}
+.dsp-fcpanel{display:flex;flex-direction:column;gap:var(--ex-gap);min-height:0;height:100%;width:100%}
+.dsp-fc-show{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:.6rem;border:0;border-radius:1.2rem;background:#0d9488;color:#fff;font-weight:800;font-size:clamp(1.4rem,3.6vw,2.4rem);line-height:1.2;cursor:pointer;box-shadow:0 12px 24px -10px rgba(13,148,136,.65);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.dsp-fc-show:hover{background:#0f766e}.dsp-fc-show:active{background:#115e59}
+.dsp-fc-answer{flex:0 1 auto;max-height:42%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;overflow:hidden;padding:.3rem .7rem;text-align:center;border:2px solid #34d399;background:#ecfdf5;border-radius:1.1rem}
+html.dark .dsp-fc-answer{background:rgba(2,44,34,.55);border-color:#059669}
+.dsp-fc-main{max-width:100%;font-weight:800;font-size:clamp(1.2rem,3vw,2rem);line-height:1.15;color:#065f46;overflow-wrap:anywhere}
+.dsp-fc-main.long{font-size:clamp(1rem,2.4vw,1.5rem)}
+html.dark .dsp-fc-main{color:#a7f3d0}
+.dsp-fc-extra{max-width:100%;font-weight:700;font-size:clamp(.75rem,1.6vw,1rem);line-height:1.2;color:#047857}html.dark .dsp-fc-extra{color:#6ee7b7}
+.dsp-fc-flagbox{flex:0 1 auto;height:clamp(2.6rem,9vh,4.5rem);height:clamp(2.6rem,9dvh,4.5rem);min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.dsp-fc-flagbox img{max-height:100%;max-width:100%;object-fit:contain;border-radius:.35rem;box-shadow:0 0 0 1px rgba(100,116,139,.45)}
+.dsp-fc-rate{flex:1 1 0;min-height:3.6rem;display:grid;direction:ltr;grid-template-columns:1fr 1fr;gap:var(--ex-gap)}
+.dsp-fc-rate button{display:flex;align-items:center;justify-content:center;min-width:0;padding:.2rem .4rem;border:0;border-radius:1.1rem;color:#fff;font-weight:800;font-size:clamp(1.3rem,3.6vw,2.2rem);line-height:1.2;text-align:center;overflow-wrap:anywhere;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.dsp-fc-knew{background:#059669;box-shadow:0 8px 16px -8px rgba(5,150,105,.7)}.dsp-fc-knew:active{background:#047857}
+.dsp-fc-didnt{background:#e11d48;box-shadow:0 8px 16px -8px rgba(225,29,72,.7)}.dsp-fc-didnt:active{background:#be123c}
+
+/* multiple-choice strip (4 / 6 / 8 options): cards fill the strip exactly like the exam answer cards */
+.dsp-grid{--cols:2;display:grid;gap:var(--ex-gap);grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);height:100%;min-height:0;grid-column:2;grid-row:1}
+.dsp-grid[data-n="6"]{--cols:3}.dsp-grid[data-n="8"]{--cols:4}
+@media (max-width:640px){.dsp-grid[data-n="8"]{--cols:2}}
+.dsp-opt{container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;min-height:0;min-width:0;padding:.15rem .35rem;border-radius:.9rem;border:2px solid #e2e8f0;background:#f8fafc;color:#1e293b;font-weight:800;font-size:1.3rem;line-height:1.2;text-align:center;text-wrap:balance;overflow-wrap:anywhere;cursor:pointer;transition:.15s;touch-action:manipulation}
 html.dark .dsp-opt{background:#1e293b;border-color:#334155;color:#f1f5f9}
+.dsp-opt.long{font-size:1.05rem}.dsp-opt.xlong{font-size:.9rem}
 .dsp-opt:not(:disabled):hover{border-color:#14b8a6;background:#f0fdfa}html.dark .dsp-opt:not(:disabled):hover{background:rgba(13,148,136,.2)}
 .dsp-opt:disabled{cursor:default}
 .dsp-opt.ok{border-color:#10b981;background:#d1fae5;color:#064e3b}.dsp-opt.bad{border-color:#f43f5e;background:#ffe4e6;color:#881337}
 html.dark .dsp-opt.ok{background:rgba(5,150,105,.3);color:#d1fae5}html.dark .dsp-opt.bad{background:rgba(190,18,60,.3);color:#ffe4e6}
 .dsp-opt.dim{opacity:.55}
-.dsp-opt .dsp-flagbox{width:100%;margin:0}
-.dsp-flash{display:flex;flex-direction:column;align-items:center;gap:.6rem}
-.dsp-flash.hidden{display:none}
-.dsp-info{border-radius:1rem;border:1px solid #99f6e4;background:#f0fdfa;padding:.75rem .85rem;display:flex;flex-direction:column;gap:.6rem;text-align:start}
-html.dark .dsp-info{background:rgba(13,148,136,.12);border-color:#115e59}
-.dsp-info.hidden{display:none}
-.dsp-ihead{display:flex;gap:.75rem;align-items:center}
-.dsp-ihead .dsp-flagbox{width:min(9rem,38%);margin:0;flex:0 0 auto}
-.dsp-ihead h3{margin:0;font-size:1.05rem;font-weight:800;color:#0f172a}html.dark .dsp-ihead h3{color:#fff}
-.dsp-ihead .alt{font-size:.78rem;font-weight:700;color:#64748b}
-.dsp-tag{display:inline-block;margin-top:.25rem;padding:.2rem .55rem;border-radius:999px;background:#0d9488;color:#fff;font-size:.68rem;font-weight:800;line-height:1.3}
-.dsp-info dl{margin:0;display:flex;flex-direction:column;gap:.45rem}
-.dsp-info dt{font-size:.72rem;font-weight:800;color:#0f766e}html.dark .dsp-info dt{color:#5eead4}
-.dsp-info dd{margin:.05rem 0 0;font-size:.78rem;font-weight:600;line-height:1.65;color:#1e293b}html.dark .dsp-info dd{color:#e2e8f0}
+.dsp-opt .dsp-flagbox{width:auto;height:min(calc(100cqh - .3rem),calc(100cqw * .625));max-width:none;padding:.15rem;flex:0 0 auto}
+.dsp-next{grid-column:1;grid-row:1;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:.5rem .35rem;border:0;border-radius:1.1rem;background:#0d9488;color:#fff;font-weight:800;font-size:clamp(1rem,1.9vw,1.5rem);line-height:1.25;text-align:center;overflow-wrap:anywhere;text-wrap:balance;cursor:pointer;box-shadow:0 10px 20px -8px rgba(13,148,136,.6);touch-action:manipulation}
+.dsp-next:hover{background:#0f766e}
+.dsp-next.hidden{display:flex;visibility:hidden;pointer-events:none}
+
+/* info box: physical RIGHT, bounded height, scrolls inside itself */
+.dsp-side{grid-area:side;display:flex;flex-direction:column;gap:.55rem;overflow-y:auto;overscroll-behavior:contain;padding:.75rem .85rem;border-radius:1rem;border:2px solid #5eead4;background:#f0fdfa;text-align:start}
+html.dark .dsp-side{background:rgba(13,148,136,.12);border-color:#0f766e}
+.dsp-side.idle{border-style:dashed;border-color:#99f6e4;background:rgba(240,253,250,.55);align-items:center;justify-content:center;text-align:center;color:#0f766e;font-size:.85rem;font-weight:700;line-height:1.6}
+html.dark .dsp-side.idle{border-color:#115e59;background:rgba(13,148,136,.06);color:#5eead4}
+.dsp-side .dsp-idle-ic{font-size:2rem;line-height:1;margin-bottom:.35rem}
+.dsp-ihead{display:flex;flex-direction:column;align-items:center;gap:.55rem;text-align:center}
+.dsp-ihead .dsp-flagbox{width:min(100%,14rem);margin:0}
+.dsp-ihead h3{margin:0;font-size:1.2rem;font-weight:800;color:#0f172a;line-height:1.3}html.dark .dsp-ihead h3{color:#fff}
+.dsp-ihead .alt{font-size:.8rem;font-weight:700;color:#64748b}html.dark .dsp-ihead .alt{color:#94a3b8}
+.dsp-side dl{margin:0;display:flex;flex-direction:column;gap:.5rem}
+.dsp-side dt{font-size:.74rem;font-weight:800;color:#0f766e;padding-top:.45rem;border-top:1px solid rgba(20,184,166,.3)}html.dark .dsp-side dt{color:#5eead4}
+.dsp-side dd{margin:.1rem 0 0;font-size:.82rem;font-weight:600;line-height:1.7;color:#1e293b}html.dark .dsp-side dd{color:#e2e8f0}
 .dsp-foot{font-size:.66rem;font-weight:600;color:#64748b;line-height:1.5}html.dark .dsp-foot{color:#94a3b8}
-.dsp-sum-head{text-align:center;display:flex;flex-direction:column;gap:.2rem}
-.dsp-sum-head h2{margin:0;font-size:1.25rem;font-weight:800;color:#0f172a}html.dark .dsp-sum-head h2{color:#fff}
-.dsp-stats{display:grid;gap:.5rem;grid-template-columns:repeat(3,minmax(0,1fr))}
-.dsp-stat{padding:.6rem;border-radius:1rem;border:1px solid #e2e8f0;background:#f8fafc;text-align:center;font-size:.7rem;font-weight:800;color:#64748b}
-html.dark .dsp-stat{background:#1e293b;border-color:#334155}
-.dsp-stat b{display:block;font-size:1.4rem;color:#0f172a}html.dark .dsp-stat b{color:#fff}
-.dsp-stat.ok b{color:#059669}.dsp-stat.bad b{color:#e11d48}
-.dsp-list{display:grid;gap:.5rem;grid-template-columns:repeat(1,minmax(0,1fr))}
-@media (min-width:700px){.dsp-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.dsp-item{border:1px solid #e2e8f0;border-radius:1rem;background:#fff;padding:.5rem .65rem}
+@media (max-width:760px){
+  #disputed-active-view{overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #disputed-active-view>.dsp-body{flex:0 0 auto}
+  .dsp-body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto var(--ans-h) auto;grid-template-areas:"q" "strip" "side"}
+  .dsp-qrow{overflow:visible;padding-block:.3rem}
+  .dsp-side{max-height:none;overflow:visible}
+  .dsp-ihead{flex-direction:row;text-align:start}
+  .dsp-ihead .dsp-flagbox{width:min(9rem,38%);flex:0 0 auto}
+  .dsp-strip{--side-w:3.6rem}
+}
+
+/* summary */
+.dsp-wrap{display:flex;flex-direction:column;gap:1rem;max-width:62rem;margin-inline:auto;width:100%}
+.dsp-list{display:grid;gap:.5rem;grid-template-columns:repeat(1,minmax(0,1fr));max-height:34vh;max-height:34dvh;overflow-y:auto;padding:.25rem}
+@media (min-width:640px){.dsp-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1000px){.dsp-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dsp-item{border:1px solid #e2e8f0;border-radius:1rem;background:#fff;padding:.5rem .65rem;align-self:start}
 html.dark .dsp-item{background:#0f172a;border-color:#334155}
 .dsp-item.fail{border-color:#fda4af}.dsp-item summary{display:flex;align-items:center;gap:.6rem;cursor:pointer;list-style:none}
 .dsp-item summary::-webkit-details-marker{display:none}
-.dsp-item .dsp-flagbox{width:5rem;margin:0;flex:0 0 auto;padding:.2rem}
+.dsp-item .dsp-flagbox{width:4.5rem;margin:0;flex:0 0 auto;padding:.2rem}
 .dsp-item .nm{flex:1;min-width:0;font-size:.82rem;font-weight:800;color:#0f172a}html.dark .dsp-item .nm{color:#fff}
 .dsp-item .nm small{display:block;font-size:.66rem;font-weight:600;color:#64748b}
 .dsp-item .mk{font-size:1rem;white-space:nowrap}
 .dsp-item .body{margin-top:.5rem;font-size:.76rem;font-weight:600;line-height:1.65;color:#334155}html.dark .dsp-item .body{color:#cbd5e1}
-.dsp-actions{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+.dsp-actions{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;padding-top:.25rem}
 .dsp-chips h4{grid-column:1/-1;margin:.35rem 0 0;font-size:.74rem;font-weight:800;color:#0f766e}html.dark .dsp-chips h4{color:#5eead4}
 .dsp-chips.scroll{max-height:24rem;overflow-y:auto;padding:.2rem;border:1px solid #e2e8f0;border-radius:.8rem}html.dark .dsp-chips.scroll{border-color:#334155}
 .dsp-cats{display:grid;gap:.4rem;grid-template-columns:repeat(1,minmax(0,1fr))}
@@ -882,7 +936,9 @@ html.dark .dsp-item{background:#0f172a;border-color:#334155}
 .dsp-cats .dsp-pillbtn{text-align:start;display:flex;justify-content:space-between;gap:.5rem}
 .dsp-cat{display:inline-block;margin-top:.25rem;margin-inline-end:.3rem;padding:.2rem .55rem;border-radius:999px;background:#e0f2fe;color:#075985;font-size:.68rem;font-weight:800;line-height:1.3}
 html.dark .dsp-cat{background:rgba(14,116,144,.35);color:#bae6fd}
-.dsp-tag{background:#0d9488}
+.dsp-tag{display:inline-block;padding:.2rem .6rem;border-radius:.8rem;background:#0d9488;color:#fff;font-size:.68rem;font-weight:800;line-height:1.35}
+.dsp-ihead .dsp-tag,.dsp-ihead .dsp-cat{display:block;width:fit-content;max-width:100%;margin:.3rem auto 0}
+@media (max-width:760px){.dsp-ihead .dsp-tag,.dsp-ihead .dsp-cat{margin-inline:0}}
 .dsp-pillbtn.on,html.dark .dsp-pillbtn.on{background:#0d9488;border-color:#0f766e;color:#fff}
 .dsp-cats .dsp-pillbtn.on{box-shadow:inset 0 0 0 2px #99f6e4}
 .dsp-cats .dsp-pillbtn{border-width:2px}
@@ -6366,16 +6422,19 @@ html.dark .dsp-cat{background:rgba(14,116,144,.35);color:#bae6fd}
   /* ---------- own settings (separate localStorage key) ---------- */
   var SKEY = "atlas_disputed_flags_v1", RKEY = "atlas_disputed_resume_v1", AKEY = "atlas_disputed_auto_next";
   var DIFFS = { easy: 4, medium: 6, hard: 8 };
-  function defaults() { return { which: true, identify: false, sequential: true, diff: "medium", scope: "all", custom: [], cats: [], count: ENT.length, showInfo: true, last: null }; }
+  /* same two flag questions as the Learning exam: "whose flag is this?" (identify) and "which flag belongs to ...?" (which) */
+  function defaults() { return { which: false, identify: true, sequential: true, diff: "flashcards", scope: "all", custom: [], cats: [], count: ENT.length, showInfo: true, last: null }; }
   function loadS() {
     var d = defaults();
     try {
       var r = JSON.parse(localStorage.getItem(SKEY) || "null");
       if (r && typeof r === "object") {
-        d.which = r.which !== false; d.identify = r.identify === true;
-        if (!d.which && !d.identify) d.which = true;
+        if (r.v3) {
+          d.which = r.which === true; d.identify = r.identify !== false;
+          if (!d.which && !d.identify) d.identify = true;
+          d.diff = (r.diff in DIFFS || r.diff === "flashcards") ? r.diff : "flashcards";
+        }
         d.sequential = r.sequential !== false;
-        d.diff = (r.diff in DIFFS || r.diff === "flashcards") ? r.diff : "medium";
         d.scope = (r.scope === "custom" || r.scope === "cats") ? r.scope : "all";
         d.cats = Array.isArray(r.cats) ? r.cats.filter(function (x) { return CATBY[x]; }) : [];
         d.custom = Array.isArray(r.custom) ? r.custom.filter(function (x) { return BY[x]; }) : [];
@@ -6387,7 +6446,7 @@ html.dark .dsp-cat{background:rgba(14,116,144,.35);color:#bae6fd}
     return d;
   }
   var S = loadS();
-  function saveS() { try { S.v2 = true; localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} }
+  function saveS() { try { S.v2 = true; S.v3 = true; localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} }
   var autoNext = false; try { autoNext = localStorage.getItem(AKEY) === "1"; } catch (e) {}
   function loadResume() { try { var r = JSON.parse(localStorage.getItem(RKEY) || "null"); return r && Array.isArray(r.queue) && r.queue.length && r.index < r.queue.length ? r : null; } catch (e) { return null; } }
   function clearResume() { try { localStorage.removeItem(RKEY); } catch (e) {} }
@@ -6395,41 +6454,50 @@ html.dark .dsp-cat{background:rgba(14,116,144,.35);color:#bae6fd}
   var ex = null, autoTimer = null, built = false;
   function pool() { var ids = S.scope === "custom" ? S.custom.slice() : (S.scope === "cats" ? ENT.filter(function (e) { return S.cats.indexOf(e.cat) >= 0; }).map(function (e) { return e.id; }) : ENT.map(function (e) { return e.id; })); return ids.sort(function (a, b) { return BY[a].idx - BY[b].idx; }); }
 
-  /* ---------- setup panel ---------- */
+  /* ---------- setup panel (same layout and classes as the Learning exam setup) ---------- */
+  var LBL = "block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5";
+  var CBX = "p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/60 flex items-center gap-2 cursor-pointer text-xs font-bold";
+  var BOX = "p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700";
+  var KNOB = "w-11 h-6 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-teal-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:right-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:-translate-x-5 shadow-xs";
+  var KNOB_S = "w-9 h-5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-teal-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:right-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:-translate-x-4";
+  function pill(on, attrs, html) { return '<button type="button" ' + attrs + ' aria-pressed="' + on + '" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ' + (on ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700') + '">' + html + '</button>'; }
   function renderSetup() {
     var p = $("disputed-setup-panel"); if (!p) return;
     var n = pool().length, cnt = Math.max(1, Math.min(S.count, Math.max(1, n)));
     var rs = loadResume();
     function chipOf(e) { var on = S.custom.indexOf(e.id) >= 0; return '<button type="button" class="dsp-chip' + (on ? " on" : "") + '" data-chip="' + e.id + '" aria-pressed="' + on + '"><span class="dsp-mini"><img src="' + flag(e.id) + '" alt="" draggable="false"></span><span>' + esc(L(e.name)) + '</span></button>'; }
     var chips = CATS.map(function (c) { var es = ENT.filter(function (e) { return e.cat === c.k; }); return es.length ? '<h4>' + c.ic + ' ' + esc(L(c)) + ' (' + es.length + ')</h4>' + es.map(chipOf).join("") : ""; }).join("");
-    var catBtns = CATS.map(function (c) { var n = ENT.filter(function (e) { return e.cat === c.k; }).length, on = S.cats.indexOf(c.k) >= 0; return '<button type="button" class="dsp-pillbtn' + (on ? " on" : "") + '" data-cat="' + c.k + '" aria-pressed="' + on + '"><span>' + (on ? '✓ ' : '') + c.ic + ' ' + esc(L(c)) + '</span><span>' + n + '</span></button>'; }).join("");
-    function diffRadio(v, label) { return '<label class="dsp-check"><input type="radio" name="dsp-diff" value="' + v + '"' + (S.diff === v ? " checked" : "") + '><span>' + label + '</span></label>'; }
+    var catBtns = CATS.map(function (c) { var m = ENT.filter(function (e) { return e.cat === c.k; }).length, on = S.cats.indexOf(c.k) >= 0; return '<button type="button" class="dsp-pillbtn' + (on ? " on" : "") + '" data-cat="' + c.k + '" aria-pressed="' + on + '"><span>' + (on ? '✓ ' : '') + c.ic + ' ' + esc(L(c)) + '</span><span>' + m + '</span></button>'; }).join("");
+    function diffRadio(v, label) { return '<label class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70 flex items-center justify-center gap-1.5 cursor-pointer"><input type="radio" name="dsp-diff" value="' + v + '"' + (S.diff === v ? " checked" : "") + ' class="text-teal-600"><span>' + label + '</span></label>'; }
+    function checkbox(id, on, label) { return '<label class="' + CBX + '"><input type="checkbox" id="' + id + '"' + (on ? " checked" : "") + ' class="w-4 h-4 shrink-0"><span>' + label + '</span></label>'; }
     p.innerHTML =
-      '<h3 class="dsp-title">' + (EN ? 'Unofficial & Regional Flags Collection<small>مجموعة الأعلام غير الرسمية والإقليمية</small>' : 'مجموعة الأعلام غير الرسمية والإقليمية<small>Unofficial & Regional Flags Collection</small>') + '</h3>' +
-      '<div class="dsp-note">' + T('امتحان مستقل بمجموعة خاصة من ' + ENT.length + ' كياناً في سبع فئات: دول ذات اعتراف جزئي، أقاليم متنازع عليها، مناطق ذاتية الحكم، حركات انفصالية، كيانات تاريخية، أعلام إقليمية وللشعوب الأصلية، ودول مصغّرة. لا يرتبط بدول العالم الـ 194 ولا بامتحانات التعلّم والإتقان، ولا يغيّر تقدّمك أو إتقانك. الكيانات هنا ليست كلها دولاً مستقلة؛ تعرض بطاقات المعلومات وضع كل كيان السياسي ومدى الاعتراف به بصورة محايدة.', 'A standalone exam on its own set of ' + ENT.length + ' entities in seven categories: partially recognized states, disputed territories, autonomous regions, separatist movements, historical states, regional and indigenous flags, and micronations. It is not linked to the 194 countries or to the Learning and Mastery exams and never changes your progress or mastery. The entities are not all independent countries; the information cards describe each one’s political status and level of recognition neutrally.') + '</div>' +
+      '<div class="p-3 rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 text-xs font-semibold text-teal-900 dark:text-teal-200 leading-relaxed">' + T('امتحان مستقل بمجموعة خاصة من ' + ENT.length + ' كياناً في سبع فئات: دول ذات اعتراف جزئي، أقاليم متنازع عليها، مناطق ذاتية الحكم، حركات انفصالية، كيانات تاريخية، أعلام إقليمية وللشعوب الأصلية، ودول مصغّرة. لا يرتبط بدول العالم الـ 194 ولا بامتحانات التعلّم والإتقان، ولا يغيّر تقدّمك أو إتقانك. الكيانات هنا ليست كلها دولاً مستقلة؛ تعرض بطاقات المعلومات وضع كل كيان السياسي ومدى الاعتراف به بصورة محايدة.', 'A standalone exam on its own set of ' + ENT.length + ' entities in seven categories: partially recognized states, disputed territories, autonomous regions, separatist movements, historical states, regional and indigenous flags, and micronations. It is not linked to the 194 countries or to the Learning and Mastery exams and never changes your progress or mastery. The entities are not all independent countries; the information cards describe each one’s political status and level of recognition neutrally.') + '</div>' +
       (rs ? '<div class="dsp-resume"><div>⏸️ ' + T('لديك امتحان غير مكتمل (', 'You have an unfinished exam (') + (rs.index + 1) + '/' + rs.queue.length + ')</div><div class="dsp-row"><button type="button" class="dsp-btn amber" data-act="resume">▶ ' + T('متابعة الامتحان', 'Resume exam') + '</button><button type="button" class="dsp-btn" data-act="discard">🗑 ' + T('حذف المحفوظ', 'Delete saved') + '</button></div><div class="dsp-sub">' + T('بدء امتحان جديد يستبدل الامتحان المحفوظ.', 'Starting a new exam replaces the saved exam.') + '</div></div>' : '') +
-      '<div class="dsp-cols"><div class="dsp-sec">' +
-        '<div class="dsp-lbl">1. ' + T('نطاق الكيانات', 'Entity scope') + '</div>' +
-        '<div class="dsp-row"><button type="button" class="dsp-pillbtn' + (S.scope === "all" ? " on" : "") + '" data-scope="all">🏴 ' + T('كل الكيانات (' + ENT.length + ')', 'All entities (' + ENT.length + ')') + '</button><button type="button" class="dsp-pillbtn' + (S.scope === "cats" ? " on" : "") + '" data-scope="cats">🗂️ ' + T('حسب الفئة', 'By category') + '</button><button type="button" class="dsp-pillbtn' + (S.scope === "custom" ? " on" : "") + '" data-scope="custom">✅ ' + T('كيانات أختارها بنفسي', 'Entities I choose') + '</button></div>' +
-        (S.scope === "cats" ? '<div class="dsp-sub">' + T('اختر فئة واحدة أو أكثر', 'Pick one or more categories') + ' (' + S.cats.length + ' ' + T('مختارة', 'selected') + ')</div><div class="dsp-cats">' + catBtns + '</div><div class="dsp-row"><button type="button" class="dsp-btn" data-act="catall">' + T('تحديد كل الفئات', 'Select all categories') + '</button><button type="button" class="dsp-btn" data-act="catnone">' + T('مسح الاختيار', 'Clear selection') + '</button></div>' : '') +
-        (S.scope === "custom" ? '<div class="dsp-sub">' + T('حدّد أي كيانات بأي ترتيب', 'Pick any entities in any order') + ' (' + S.custom.length + ' ' + T('مختارة', 'selected') + ')</div><div class="dsp-chips scroll">' + chips + '</div><div class="dsp-row"><button type="button" class="dsp-btn" data-act="selall">' + T('تحديد الكل', 'Select all') + '</button><button type="button" class="dsp-btn" data-act="selnone">' + T('مسح الاختيار', 'Clear selection') + '</button></div>' : '') +
-        '<div class="dsp-lbl">2. ' + T('عدد الكيانات', 'Number of entities') + ' (' + n + ' ' + T('متاحة', 'available') + ')</div>' +
-        '<div class="dsp-row"><input id="dsp-count" class="dsp-field" type="number" min="1" max="' + Math.max(1, n) + '" value="' + cnt + '"><button type="button" class="dsp-pillbtn" data-act="countall">' + T('الكل', 'All') + '</button></div>' +
-        '<div class="dsp-switch"><div><div class="dsp-lbl">' + T('ترتيب متسلسل للأسئلة', 'Sequential question order') + '</div><div class="dsp-sub" id="dsp-order-hint"></div></div><label style="display:flex"><input id="dsp-seq" type="checkbox"' + (S.sequential ? " checked" : "") + '><span class="dsp-knob"></span></label></div>' +
-      '</div><div class="dsp-sec">' +
-        '<div class="dsp-lbl">3. ' + T('مستوى الصعوبة', 'Difficulty level') + '</div>' +
-        '<div class="dsp-diff">' + diffRadio("easy", T('سهل (4 خيارات)', 'Easy (4 options)')) + diffRadio("medium", T('متوسط (6 خيارات)', 'Medium (6 options)')) + diffRadio("hard", T('صعب (8 خيارات)', 'Hard (8 options)')) + diffRadio("flashcards", T('بطاقات تعليمية 🃏', 'Flashcards 🃏')) + '</div>' +
-        '<div class="dsp-lbl">4. ' + T('إعدادات إظهار المعلومات بعد الإجابة', 'Post-answer information') + '</div>' +
-        '<div class="dsp-switch"><div><div class="dsp-lbl">' + T('إظهار بطاقة المعلومات (العلم والاسم والاعتراف)', 'Show the information card (flag, name, recognition)') + '</div><div class="dsp-sub">' + T('للإجابات الصحيحة والخاطئة', 'For correct and wrong answers') + '</div></div><label style="display:flex"><input id="dsp-info" type="checkbox"' + (S.showInfo ? " checked" : "") + '><span class="dsp-knob"></span></label></div>' +
-      '</div></div>' +
-      '<button type="button" class="dsp-start" data-act="start">▶ ' + T('ابدأ الامتحان', 'Start exam') + '</button>' +
+      '<div><label class="' + LBL + '">1. ' + T('نطاق الكيانات', 'Entity scope') + '</label><div data-role="scope-btns" class="flex flex-wrap items-center gap-1.5">' +
+        pill(S.scope === "all", 'data-scope="all"', '🏴 ' + T('كل الكيانات (' + ENT.length + ')', 'All entities (' + ENT.length + ')')) +
+        pill(S.scope === "cats", 'data-scope="cats"', '🗂️ ' + T('حسب الفئة', 'By category')) +
+        pill(S.scope === "custom", 'data-scope="custom"', '✅ ' + T('كيانات أختارها بنفسي', 'Entities I choose')) + '</div></div>' +
+      (S.scope === "cats" ? '<div class="space-y-1.5"><div class="dsp-sub">' + T('اختر فئة واحدة أو أكثر', 'Pick one or more categories') + ' (' + S.cats.length + ' ' + T('مختارة', 'selected') + ')</div><div class="dsp-cats">' + catBtns + '</div><div class="dsp-row"><button type="button" class="dsp-btn" data-act="catall">' + T('تحديد كل الفئات', 'Select all categories') + '</button><button type="button" class="dsp-btn" data-act="catnone">' + T('مسح الاختيار', 'Clear selection') + '</button></div></div>' : '') +
+      (S.scope === "custom" ? '<div class="space-y-1.5"><div class="dsp-sub">' + T('حدّد أي كيانات بأي ترتيب', 'Pick any entities in any order') + ' (' + S.custom.length + ' ' + T('مختارة', 'selected') + ')</div><div class="dsp-chips scroll">' + chips + '</div><div class="dsp-row"><button type="button" class="dsp-btn" data-act="selall">' + T('تحديد الكل', 'Select all') + '</button><button type="button" class="dsp-btn" data-act="selnone">' + T('مسح الاختيار', 'Clear selection') + '</button></div></div>' : '') +
+      '<div><label class="' + LBL + '">2. ' + T('عدد الكيانات', 'Number of entities') + ' (<span id="dsp-avail">' + n + '</span> ' + T('متاحة', 'available') + ')</label><div class="flex items-center gap-2"><input id="dsp-count" type="number" min="1" max="' + Math.max(1, n) + '" value="' + cnt + '" class="w-28 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-extrabold outline-none border border-slate-200 dark:border-slate-700"><button type="button" data-act="countall" class="quick-count-btn px-3 py-2 rounded-xl bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 text-xs font-extrabold">' + T('الكل', 'All') + '</button></div></div>' +
+      '<div><label class="' + LBL + '">' + T('نوع الأسئلة (اختر واحداً أو الاثنين)', 'Question types (pick one or both)') + '</label>' +
+        '<div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 p-2.5 space-y-1.5"><div class="text-sm font-extrabold text-slate-800 dark:text-slate-100 pb-1 border-b border-slate-200 dark:border-slate-700">🏳️ ' + T('الأعلام', 'Flags') + '</div>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">' + checkbox("dsp-f-identify", S.identify, T('هذا علم أي كيان؟', 'Whose flag is this?')) + checkbox("dsp-f-which", S.which, T('أي علم يخص هذا الكيان؟', 'Which flag belongs to this entity?')) + '</div></div></div>' +
+      '<div><label class="' + LBL + '">' + T('مستوى الصعوبة', 'Difficulty level') + '</label><div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold">' +
+        diffRadio("easy", T('سهل (4 خيارات)', 'Easy (4 options)')) + diffRadio("medium", T('متوسط (6 خيارات)', 'Medium (6 options)')) + diffRadio("hard", T('صعب (8 خيارات)', 'Hard (8 options)')) + diffRadio("flashcards", T('بطاقات تعليمية 🃏', 'Flashcards 🃏')) + '</div></div>' +
+      '<div class="space-y-3.5">' +
+        '<div class="' + BOX + ' space-y-2.5"><div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-slate-800 dark:text-slate-100">' + T('إعدادات إظهار المعلومات بعد الإجابة', 'Post-answer information') + '</span><span class="text-[10px] font-bold text-slate-400">' + T('للإجابات الصحيحة والخاطئة', 'For correct and wrong answers') + '</span></div>' +
+          '<div class="grid grid-cols-1 gap-2"><label class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 cursor-pointer"><span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">' + T('إظهار بطاقة المعلومات على اليمين (العلم والاسم والاعتراف)', 'Show the information card on the right (flag, name, recognition)') + '</span><span class="relative inline-flex items-center shrink-0"><input id="dsp-info" type="checkbox"' + (S.showInfo ? " checked" : "") + ' class="sr-only peer"><span class="' + KNOB_S + '"></span></span></label></div></div>' +
+        '<div class="' + BOX + ' flex items-center justify-between gap-3"><div class="min-w-0"><label for="dsp-seq" class="block text-xs font-extrabold text-slate-800 dark:text-slate-100 cursor-pointer">' + T('ترتيب متسلسل للأسئلة', 'Sequential question order') + '</label><p id="dsp-order-hint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"></p></div><label class="relative inline-flex items-center cursor-pointer shrink-0"><input id="dsp-seq" type="checkbox"' + (S.sequential ? " checked" : "") + ' class="sr-only peer"><div class="' + KNOB + '"></div></label></div>' +
+      '</div>' +
+      '<button id="dsp-start-btn" type="button" data-act="start" class="w-full py-3 px-4 rounded-xl bg-gradient-to-l from-teal-600 to-cyan-700 hover:from-teal-700 hover:to-cyan-800 text-white text-sm font-extrabold shadow-sm transition">' + T('ابدأ الامتحان الآن 🚀', 'Start exam now 🚀') + '</button>' +
       (S.last ? '<div class="dsp-sub" style="text-align:center">' + T('آخر نتيجة: ', 'Last result: ') + S.last.pct + '% (' + S.last.ok + '/' + S.last.total + ') · ' + esc(S.last.date || "") + '</div>' : '');
     hint();
   }
   function hint() { var h = $("dsp-order-hint"); if (h) h.textContent = S.sequential ? T('متسلسل: أسئلة كل كيان معاً بترتيب القائمة.', 'Sequential: each entity’s questions together, in list order.') : T('عشوائي: خلط الكيانات وصيغ الأسئلة.', 'Random: entities and question formats are mixed.'); }
 
   /* ---------- building an exam ---------- */
-  function formats() { return ["identify"]; }
+  function formats() { var f = []; if (S.identify) f.push("identify"); if (S.which) f.push("which"); return f; }
   function buildQueue(ids, fmts, sequential) {
     var chosen = ids.slice();
     var q = [];
@@ -6440,7 +6508,7 @@ html.dark .dsp-cat{background:rgba(14,116,144,.35);color:#bae6fd}
     }
     chosen.forEach(function (id) { fmts.forEach(function (f) { q.push({ id: id, fmt: f, mixed: true }); }); });
     q = shuffle(q);
-    for (var i = 1; i < q.length; i++) { if (q[i].id === q[i - 1].id) { for (var k = i + 1; k < q.length; k++) { if (q[k].id !== q[i - 1].id && (k + 1 >= q.length || q[k].id !== q[i].id || true)) { var t = q[i]; q[i] = q[k]; q[k] = t; break; } } } }
+    for (var i = 1; i < q.length; i++) { if (q[i].id === q[i - 1].id) { for (var k = i + 1; k < q.length; k++) { if (q[k].id !== q[i - 1].id) { var t = q[i]; q[i] = q[k]; q[k] = t; break; } } } }
     return q;
   }
   function start(cfg) {
@@ -6459,7 +6527,7 @@ html.dark .dsp-cat{background:rgba(14,116,144,.35);color:#bae6fd}
     var diff = cfg ? cfg.diff : S.diff;
     var queue = buildQueue(ids, fmts, seq);
     clearResume();
-    ex = { queue: queue, index: 0, ok: 0, bad: 0, results: [], diff: diff, showInfo: S.showInfo, answered: false, cfg: { ids: ids, fmts: fmts, sequential: seq, diff: diff }, scope: S.scope === "custom" ? T("كيانات مختارة", "Chosen entities") : (S.scope === "cats" ? T("فئات مختارة", "Chosen categories") : T("كل الكيانات", "All entities")) };
+    ex = { queue: queue, index: 0, ok: 0, bad: 0, results: [], diff: diff, showInfo: S.showInfo, answered: false, revealed: false, cfg: { ids: ids, fmts: fmts, sequential: seq, diff: diff }, scope: S.scope === "custom" ? T("كيانات مختارة", "Chosen entities") : (S.scope === "cats" ? T("فئات مختارة", "Chosen categories") : T("كل الكيانات", "All entities")) };
     show("active"); renderQ();
   }
   function show(which) {
@@ -6471,24 +6539,36 @@ html.dark .dsp-cat{background:rgba(14,116,144,.35);color:#bae6fd}
     var v = which === "active" ? $("disputed-active-view") : (which === "summary" ? $("disputed-summary-view") : null); if (v) v.scrollTop = 0;
   }
 
-  /* ---------- active exam ---------- */
+  /* ---------- active exam (same structure as the Learning exam; info box on the right) ---------- */
   function buildActive() {
     $("disputed-active-view").innerHTML =
-      '<div class="dsp-wrap">' +
-      '<div class="dsp-bar"><div class="dsp-row"><span class="dsp-pill" id="dsp-pill"></span><span class="dsp-badge" id="dsp-step"></span></div>' +
-      '<div class="dsp-row"><span class="dsp-score ok">' + T('صحيح', 'Correct') + ': <b id="dsp-ok">0</b></span><span class="dsp-score bad">' + T('خطأ', 'Wrong') + ': <b id="dsp-bad">0</b></span>' +
-      '<button type="button" class="dsp-btn" id="dsp-auto"></button><button type="button" class="dsp-btn amber" id="dsp-save">💾 ' + T('حفظ وخروج', 'Save & exit') + '</button><button type="button" class="dsp-btn rose" id="dsp-end">' + T('إنهاء الامتحان', 'End exam') + '</button></div></div>' +
-      '<div class="dsp-fb hidden" id="dsp-fb" role="status" aria-live="polite"><span class="ic" id="dsp-fb-ic"></span><div class="tx"><div class="t" id="dsp-fb-t"></div><div class="s" id="dsp-fb-s"></div></div><button type="button" class="dsp-btn teal" id="dsp-next"></button></div>' +
-      '<div class="dsp-q"><h3 id="dsp-prompt"></h3><p id="dsp-hint"></p><div id="dsp-qflag"></div></div>' +
-      '<div class="dsp-grid" id="dsp-grid"></div>' +
-      '<div class="dsp-flash hidden" id="dsp-flash"></div>' +
-      '<div class="dsp-info hidden" id="dsp-info-card"></div></div>';
+      '<div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">' +
+        '<div class="flex items-center gap-2"><span id="dsp-pill" class="px-3 py-1 rounded-xl bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200 text-xs font-extrabold"></span><span id="dsp-step" class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold"></span></div>' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-[11px]"><span class="font-extrabold text-slate-600 dark:text-slate-300">' + T('إظهار بعد الإجابة:', 'Show after answering:') + '</span><label class="inline-flex items-center gap-1.5 cursor-pointer select-none"><input id="dsp-q-info" type="checkbox" class="rounded text-teal-600"><span class="font-bold text-slate-700 dark:text-slate-200">' + T('بطاقة المعلومات', 'Information card') + '</span></label></div>' +
+        '<div class="flex items-center gap-2.5"><span class="text-xs font-bold text-emerald-600">' + T('صحيح', 'Correct') + ': <strong id="dsp-ok">0</strong></span><span class="text-xs font-bold text-rose-600">' + T('خطأ', 'Wrong') + ': <strong id="dsp-bad">0</strong></span>' +
+        '<button id="dsp-auto" type="button" class="dsp-auto-btn px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-extrabold transition" aria-pressed="false"></button>' +
+        '<button id="dsp-save" type="button" class="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 hover:bg-amber-100 text-xs font-extrabold transition">💾 ' + T('حفظ وخروج', 'Save & exit') + '</button>' +
+        '<button id="dsp-end" type="button" class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 text-xs font-extrabold transition">' + T('إنهاء الامتحان', 'End exam') + '</button></div></div>' +
+      '<div class="dsp-body" id="dsp-body">' +
+        '<div class="dsp-qrow"><div class="dsp-q"><h3 id="dsp-prompt"></h3><p id="dsp-hint"></p></div><div id="dsp-qflag"></div>' +
+          '<div class="dsp-fb hidden" id="dsp-fb" role="status" aria-live="polite"><span class="ic" id="dsp-fb-ic"></span><div class="tx"><div class="t" id="dsp-fb-t"></div><div class="s" id="dsp-fb-s"></div></div></div></div>' +
+        '<div class="dsp-strip" id="dsp-strip"></div>' +
+        '<aside class="dsp-side idle" id="dsp-info-card" aria-live="polite"></aside>' +
+      '</div>';
     $("dsp-auto").addEventListener("click", function () { autoNext = !autoNext; try { localStorage.setItem(AKEY, autoNext ? "1" : "0"); } catch (e) {} syncAuto(); if (!autoNext) cancelAuto(); });
     $("dsp-save").addEventListener("click", function () { cancelAuto(); saveResume(); leave(); toast(T("💾 تم حفظ الامتحان، يمكنك إكماله لاحقاً من صفحة الامتحانات", "💾 Exam saved. You can finish it later from the Exams page.")); });
     $("dsp-end").addEventListener("click", function () { cancelAuto(); clearResume(); leave(); });
-    $("dsp-next").addEventListener("click", next);
+    $("dsp-q-info").addEventListener("change", function (e) {
+      S.showInfo = e.target.checked; saveS(); if (!ex) return; ex.showInfo = S.showInfo;
+      renderInfoCard(ex.infoId || null);
+    });
   }
-  function syncAuto() { var b = $("dsp-auto"); if (!b) return; b.textContent = "⏱ " + T("التالي تلقائياً: ", "Auto next: ") + (autoNext ? T("مفعّل", "on") : T("مطفأ", "off")); b.classList.toggle("on", autoNext); b.setAttribute("aria-pressed", autoNext ? "true" : "false"); }
+  function syncAuto() {
+    var b = $("dsp-auto"); if (!b) return;
+    b.textContent = "⏱ " + T("التالي تلقائياً: ", "Auto next: ") + (autoNext ? T("مفعّل", "on") : T("مطفأ", "off"));
+    b.classList.toggle("on", autoNext); b.setAttribute("aria-pressed", autoNext ? "true" : "false");
+    b.classList.toggle("hidden", !!ex && ex.diff === "flashcards"); /* auto-next only applies to multiple choice */
+  }
   function cancelAuto() { if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } }
   function leave() { ex = null; cancelAuto(); var a = $("disputed-active-view"), s = $("disputed-summary-view"); if (a) a.classList.add("hidden"); if (s) s.classList.add("hidden"); show("setup"); renderSetup(); }
   function saveResume() {
@@ -6502,43 +6582,61 @@ html.dark .dsp-cat{background:rgba(14,116,144,.35);color:#bae6fd}
     q.opts = shuffle(others.concat([q.id]));
     return q.opts;
   }
-  function renderQ() {
-    cancelAuto();
-    var q = ex.queue[ex.index];
-    if (!q) { finish(); return; }
-    ex.answered = false; saveResume();
-    var e = BY[q.id], flash = ex.diff === "flashcards";
-    $("dsp-pill").textContent = T("السؤال ", "Question ") + (ex.index + 1) + T(" من ", " of ") + ex.queue.length;
-    $("dsp-step").textContent = q.mixed ? (q.fmt === "which" ? T("أي علم يخصّ…", "Which flag…") : T("تعرّف على العلم", "Identify the flag")) : T("الكيان ", "Entity ") + q.ei + "/" + q.et + " • " + T("الصيغة ", "Format ") + q.si + "/" + q.st;
-    $("dsp-ok").textContent = ex.ok; $("dsp-bad").textContent = ex.bad;
-    $("dsp-fb").classList.add("hidden"); $("dsp-info-card").classList.add("hidden"); $("dsp-info-card").innerHTML = "";
-    syncAuto();
-    var grid = $("dsp-grid"), fl = $("dsp-flash"), qf = $("dsp-qflag");
-    grid.innerHTML = ""; fl.innerHTML = ""; qf.innerHTML = "";
-    if (q.fmt === "which") {
-      $("dsp-prompt").textContent = EN ? "Which flag belongs to " + e.name.en + "?" : "أي علم يخصّ " + e.name.ar + "؟";
-      $("dsp-hint").textContent = flash ? T("فكّر في الإجابة ثم اضغط «أظهر الإجابة»", "Think of the answer, then tap “Show Answer”") : T("اختر العلم الصحيح من الأعلام المعروضة", "Choose the correct flag from the options");
-    } else {
-      $("dsp-prompt").textContent = T("تعرّف على هذا العلم", "Identify this flag");
-      $("dsp-hint").textContent = flash ? T("فكّر في الإجابة ثم اضغط «أظهر الإجابة»", "Think of the answer, then tap “Show Answer”") : T("اختر اسم الكيان الصحيح", "Choose the correct entity name");
-      qf.innerHTML = flagBox(q.id);
-    }
-    if (flash) { grid.classList.add("hidden"); fl.classList.remove("hidden"); fl.innerHTML = '<button type="button" class="dsp-btn teal" id="dsp-reveal">' + T("أظهر الإجابة", "Show Answer") + '</button>'; $("dsp-reveal").addEventListener("click", reveal); return; }
-    grid.classList.remove("hidden"); fl.classList.add("hidden");
-    var opts = optionsFor(q);
-    grid.setAttribute("data-n", opts.length); grid.classList.toggle("names", q.fmt === "identify");
-    opts.forEach(function (id) {
-      var b = document.createElement("button"); b.type = "button"; b.className = "dsp-opt"; b.dataset.id = id;
-      b.innerHTML = q.fmt === "which" ? flagBox(id) : esc(L(BY[id].name));
-      b.addEventListener("click", function () { answer(id, b); });
-      grid.appendChild(b);
-    });
-  }
   function infoHtml(id) {
     var e = BY[id];
     return '<div class="dsp-ihead">' + flagBox(id) + '<div><h3>' + esc(L(e.name)) + '</h3><div class="alt">' + esc(other(e.name)) + '</div><span class="dsp-cat">' + esc(CATBY[e.cat].ic + " " + L(CATBY[e.cat])) + '</span><span class="dsp-tag">' + esc(L(e.tag)) + '</span></div></div>' +
       '<dl><div><dt>' + T("نبذة", "About") + '</dt><dd>' + esc(L(e.about)) + '</dd></div><div><dt>' + esc(L(CATBY[e.cat].l2)) + '</dt><dd>' + esc(L(e.recog)) + '</dd></div>' + (e.claim ? '<div><dt>' + esc(L((CATBY[e.cat].l3) || { ar: "ملاحظة", en: "Note" })) + '</dt><dd>' + esc(L(e.claim)) + '</dd></div>' : '') + '</dl>' +
       '<div class="dsp-foot">' + esc(L(NOTE)) + '</div>';
+  }
+  /* the info box keeps its place on the right at all times: a placeholder before the answer, the entity's card after it */
+  function renderInfoCard(id) {
+    var body = $("dsp-body"), c = $("dsp-info-card"); if (!body || !c) return;
+    if (ex) ex.infoId = id || null;
+    var on = !ex || ex.showInfo !== false;
+    body.classList.toggle("no-info", !on);
+    var qi = $("dsp-q-info"); if (qi) qi.checked = on;
+    if (!on) { c.innerHTML = ""; return; }
+    if (id) { c.className = "dsp-side"; c.innerHTML = infoHtml(id); }
+    else { c.className = "dsp-side idle"; c.innerHTML = '<div><div class="dsp-idle-ic">ℹ️</div>' + T("بطاقة المعلومات (العلم والاسم والاعتراف) تظهر هنا بعد الإجابة", "The information card (flag, name, recognition) appears here after you answer") + '</div>'; }
+    c.scrollTop = 0;
+  }
+  function renderQ() {
+    cancelAuto();
+    var q = ex.queue[ex.index];
+    if (!q) { finish(); return; }
+    ex.answered = false; ex.revealed = false; saveResume();
+    var e = BY[q.id], flash = ex.diff === "flashcards";
+    $("dsp-pill").textContent = T("السؤال ", "Question ") + (ex.index + 1) + T(" من ", " of ") + ex.queue.length;
+    $("dsp-step").textContent = q.mixed ? (q.fmt === "which" ? T("أي علم يخصّ…", "Which flag…") : T("تعرّف على العلم", "Identify the flag")) : T("الكيان ", "Entity ") + q.ei + "/" + q.et + " • " + T("المرحلة ", "Stage ") + q.si + "/" + q.st;
+    $("dsp-ok").textContent = ex.ok; $("dsp-bad").textContent = ex.bad;
+    $("dsp-fb").className = "dsp-fb hidden";
+    syncAuto(); renderInfoCard(null);
+    var strip = $("dsp-strip"), qf = $("dsp-qflag"); qf.innerHTML = "";
+    if (q.fmt === "which") {
+      $("dsp-prompt").textContent = EN ? "Which flag belongs to " + e.name.en + "?" : "أي علم يخصّ " + e.name.ar + "؟";
+      $("dsp-hint").textContent = flash ? T("فكّر في الإجابة ثم اضغط «أظهر الإجابة»", "Think of the answer, then tap “Show Answer”") : T("اختر العلم الصحيح من الأعلام المعروضة", "Choose the correct flag from the options");
+    } else {
+      $("dsp-prompt").textContent = T("هذا علم أي كيان؟", "Whose flag is this?");
+      $("dsp-hint").textContent = flash ? T("فكّر في الإجابة ثم اضغط «أظهر الإجابة»", "Think of the answer, then tap “Show Answer”") : T("اختر اسم الكيان الصحيح", "Choose the correct entity name");
+      qf.innerHTML = flagBox(q.id);
+    }
+    if (flash) {
+      strip.className = "dsp-strip flash";
+      strip.innerHTML = '<div class="dsp-fcpanel"><button type="button" class="dsp-fc-show" id="dsp-reveal">👁 ' + T("أظهر الإجابة", "Show Answer") + '</button></div>';
+      $("dsp-reveal").addEventListener("click", reveal); return;
+    }
+    strip.className = "dsp-strip mcq";
+    strip.innerHTML = '<button type="button" class="dsp-next hidden" id="dsp-next"></button><div class="dsp-grid" id="dsp-grid"></div>';
+    $("dsp-next").addEventListener("click", next);
+    var grid = $("dsp-grid"), opts = optionsFor(q);
+    grid.setAttribute("data-n", opts.length);
+    opts.forEach(function (id) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "dsp-opt"; b.dataset.id = id;
+      if (q.fmt === "which") b.innerHTML = flagBox(id);
+      else { var nm = L(BY[id].name); b.textContent = nm; b.setAttribute("dir", "auto"); if (nm.length >= 28) b.classList.add("xlong"); else if (nm.length >= 17) b.classList.add("long"); }
+      b.addEventListener("click", function () { answer(id, b); });
+      grid.appendChild(b);
+    });
   }
   function showFeedback(q, ok, chosen) {
     var e = BY[q.id], c = chosen ? BY[chosen] : null, fb = $("dsp-fb");
@@ -6546,13 +6644,12 @@ html.dark .dsp-cat{background:rgba(14,116,144,.35);color:#bae6fd}
     $("dsp-fb-ic").textContent = ok ? "✅" : "❌";
     $("dsp-fb-t").textContent = ok ? T("إجابة صحيحة!", "Correct answer!") : T("إجابة خاطئة", "Wrong answer");
     var s;
-    if (ok) s = q.fmt === "which" ? T("هذا علم ", "This is the flag of ") + L(e.name) : T("هذا علم ", "This is the flag of ") + L(e.name);
+    if (ok) s = T("هذا علم ", "This is the flag of ") + L(e.name);
     else if (q.fmt === "which") s = T("العلم الذي اخترته يخصّ ", "The flag you chose belongs to ") + (c ? L(c.name) : "—") + T("، والعلم الصحيح هو علم ", ". The correct flag is that of ") + L(e.name);
     else s = T("اخترت ", "You chose ") + (c ? L(c.name) : "—") + T("، وهذا علم ", ". This is the flag of ") + L(e.name);
     $("dsp-fb-s").textContent = s;
-    var nb = $("dsp-next"); nb.textContent = (ex.index + 1 >= ex.queue.length) ? T("إنهاء ✔", "Finish ✔") : T("التالي ⬅", "Next ➡");
-    if (ex.showInfo) { var ic = $("dsp-info-card"); ic.innerHTML = infoHtml(q.id); ic.classList.remove("hidden"); }
-    try { fb.scrollIntoView({ block: "nearest" }); } catch (er) {}
+    var nb = $("dsp-next"); if (nb) { nb.textContent = (ex.index + 1 >= ex.queue.length) ? T("إنهاء ✔", "Finish ✔") : T("التالي ⬅", "Next ➡"); nb.classList.remove("hidden"); }
+    renderInfoCard(q.id);
   }
   function record(q, ok, chosen) {
     ex.answered = true; ex.results.push({ id: q.id, fmt: q.fmt, ok: ok, chosen: chosen || null });
@@ -6571,26 +6668,28 @@ html.dark .dsp-cat{background:rgba(14,116,144,.35);color:#bae6fd}
     cancelAuto(); if (!autoNext || !ex) return; var i = ex.index;
     autoTimer = setTimeout(function () { autoTimer = null; if (autoNext && ex && ex.answered && ex.index === i) next(); }, ok ? 0 : 3000);
   }
+  /* flashcards: question -> Show Answer -> "I knew it" / "I didn't know it" (answer + info box appear together; rating moves on) */
   function reveal() {
-    if (!ex || ex.answered) return;
-    var q = ex.queue[ex.index], e = BY[q.id], fl = $("dsp-flash");
-    fl.innerHTML = '<div class="dsp-sub">' + T("الإجابة الصحيحة:", "The correct answer:") + '</div>' + (q.fmt === "which" ? flagBox(q.id) : '<div class="dsp-lbl" style="font-size:1.1rem">' + esc(L(e.name)) + '</div>') +
-      '<div class="dsp-row"><button type="button" class="dsp-btn on" id="dsp-knew">' + T("عرفتها", "I Knew It") + '</button><button type="button" class="dsp-btn rose" id="dsp-didnt">' + T("ما عرفتها", "I Didn't Know It") + '</button></div>';
+    if (!ex || ex.answered || ex.revealed) return;
+    ex.revealed = true;
+    var q = ex.queue[ex.index], e = BY[q.id], nm = L(e.name);
+    var inner = q.fmt === "which"
+      ? '<div class="dsp-fc-flagbox"><img src="' + flag(q.id) + '" alt="' + esc(nm) + '" draggable="false"></div><div class="dsp-fc-extra" dir="auto">' + esc(nm) + '</div>'
+      : '<div class="dsp-fc-main' + (nm.length >= 17 ? " long" : "") + '" dir="auto">' + esc(nm) + '</div><div class="dsp-fc-extra" dir="auto">' + esc(other(e.name)) + '</div>';
+    $("dsp-strip").innerHTML = '<div class="dsp-fcpanel"><div class="dsp-fc-answer">' + inner + '</div>' +
+      '<div class="dsp-fc-rate"><button type="button" class="dsp-fc-knew" id="dsp-knew">✅ ' + T("عرفتها", "I Knew It") + '</button><button type="button" class="dsp-fc-didnt" id="dsp-didnt">❌ ' + T("ما عرفتها", "I Didn't Know It") + '</button></div></div>';
     $("dsp-knew").addEventListener("click", function () { rate(true); });
     $("dsp-didnt").addEventListener("click", function () { rate(false); });
-    if (ex.showInfo) { var ic = $("dsp-info-card"); ic.innerHTML = infoHtml(q.id); ic.classList.remove("hidden"); }
+    renderInfoCard(q.id);
   }
   function rate(ok) {
-    if (!ex || ex.answered) return;
-    var q = ex.queue[ex.index]; record(q, ok, null);
-    $("dsp-flash").innerHTML = ""; $("dsp-flash").classList.add("hidden");
-    showFeedback(q, ok, null);
-    $("dsp-fb-s").textContent = T("هذا علم ", "This is the flag of ") + L(BY[q.id].name);
-    schedule(ok);
+    if (!ex || ex.answered || !ex.revealed) return;
+    record(ex.queue[ex.index], ok, null);
+    next();
   }
   function next() { if (!ex || !ex.answered) return; cancelAuto(); ex.index++; if (ex.index >= ex.queue.length) finish(); else renderQ(); }
 
-  /* ---------- summary ---------- */
+  /* ---------- summary (same cards and buttons as the Learning exam summary) ---------- */
   function finish() {
     cancelAuto(); clearResume();
     var total = ex.results.length, pct = total ? Math.round(ex.ok / total * 100) : 0;
@@ -6603,10 +6702,13 @@ html.dark .dsp-cat{background:rgba(14,116,144,.35);color:#bae6fd}
     }).join("");
     var failed = Object.keys(per).filter(function (id) { return per[id].some(function (r) { return !r.ok; }); });
     var sv = $("disputed-summary-view");
-    sv.innerHTML = '<div class="dsp-wrap"><div class="dsp-sum-head"><div style="font-size:2rem">🏆</div><h2>' + T("نتيجة الامتحان", "Exam result") + '</h2><div class="dsp-sub">' + esc(ex.scope) + ' · ' + T("امتحان مستقل — لا يؤثر على تقدّم الدول", "Independent exam — does not affect country progress") + '</div></div>' +
-      '<div class="dsp-stats"><div class="dsp-stat">' + T("النتيجة", "Score") + '<b>' + pct + '%</b></div><div class="dsp-stat ok">' + T("صحيح", "Correct") + '<b>' + ex.ok + '</b></div><div class="dsp-stat bad">' + T("خطأ", "Wrong") + '<b>' + ex.bad + '</b></div></div>' +
+    sv.innerHTML = '<div class="dsp-wrap"><div class="text-center space-y-1"><div class="text-3xl">🏆</div><h2 class="text-xl font-extrabold text-slate-900 dark:text-white">' + T("نتيجة الامتحان", "Exam result") + '</h2><p class="text-xs font-bold text-slate-500 dark:text-slate-400">' + esc(ex.scope) + ' · ' + T("امتحان مستقل — لا يؤثر على تقدّم الدول", "Independent exam — does not affect country progress") + '</p></div>' +
+      '<div class="grid grid-cols-3 gap-3 text-center">' +
+        '<div class="p-3.5 rounded-2xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800"><div class="text-xs font-bold text-teal-700 dark:text-teal-300">' + T("نسبة النجاح", "Score") + '</div><div class="text-2xl font-extrabold text-teal-900 dark:text-white mt-1">' + pct + '%</div></div>' +
+        '<div class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800"><div class="text-xs font-bold text-emerald-700 dark:text-emerald-300">' + T("إجابات صحيحة", "Correct answers") + '</div><div class="text-2xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-1">' + ex.ok + '</div></div>' +
+        '<div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800"><div class="text-xs font-bold text-rose-700 dark:text-rose-300">' + T("إجابات خاطئة", "Wrong answers") + '</div><div class="text-2xl font-extrabold text-rose-700 dark:text-rose-300 mt-1">' + ex.bad + '</div></div></div>' +
       '<div class="dsp-lbl">' + T("الكيانات في هذا الامتحان (اضغط لعرض المعلومات)", "Entities in this exam (tap for details)") + '</div><div class="dsp-list">' + items + '</div>' +
-      '<div class="dsp-actions"><button type="button" class="dsp-btn teal" id="dsp-retry">🔁 ' + T("إعادة نفس الامتحان", "Retry same exam") + '</button>' + (failed.length ? '<button type="button" class="dsp-btn amber" id="dsp-retry-wrong">❌ ' + T("إعادة الكيانات الخاطئة فقط", "Retry missed entities only") + '</button>' : '') + '<button type="button" class="dsp-btn" id="dsp-new">' + T("العودة لإعداد الامتحانات", "Back to exam setup") + '</button></div></div>';
+      '<div class="dsp-actions"><button type="button" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm transition" id="dsp-retry">' + T("إعادة نفس الامتحان 🔁", "Retry same exam 🔁") + '</button>' + (failed.length ? '<button type="button" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm transition" id="dsp-retry-wrong">❌ ' + T("إعادة الكيانات الخاطئة فقط", "Retry missed entities only") + '</button>' : '') + '<button type="button" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-800 dark:text-slate-100 text-xs font-extrabold transition" id="dsp-new">' + T("العودة لإعداد الامتحانات", "Back to exam setup") + '</button></div></div>';
     var cfg = ex.cfg;
     $("dsp-retry").addEventListener("click", function () { start({ ids: cfg.ids, fmts: cfg.fmts, sequential: cfg.sequential, diff: cfg.diff }); });
     var rw = $("dsp-retry-wrong"); if (rw) rw.addEventListener("click", function () { start({ ids: failed, fmts: cfg.fmts, sequential: cfg.sequential, diff: cfg.diff }); });
@@ -6616,7 +6718,7 @@ html.dark .dsp-cat{background:rgba(14,116,144,.35);color:#bae6fd}
 
   function resume() {
     var r = loadResume(); if (!r) return;
-    ex = { queue: r.queue, index: r.index, ok: r.ok || 0, bad: r.bad || 0, results: r.results || [], diff: r.diff, showInfo: r.showInfo !== false, answered: false, cfg: r.cfg, scope: r.scope || "" };
+    ex = { queue: r.queue, index: r.index, ok: r.ok || 0, bad: r.bad || 0, results: r.results || [], diff: r.diff, showInfo: r.showInfo !== false, answered: false, revealed: false, cfg: r.cfg, scope: r.scope || "" };
     show("active"); renderQ();
   }
 
@@ -6644,6 +6746,7 @@ html.dark .dsp-cat{background:rgba(14,116,144,.35);color:#bae6fd}
   function init() {
     if (built || !$("disputed-setup-panel")) return;
     built = true; buildActive();
+    $("disputed-setup-panel").classList.add("space-y-3.5"); /* same compact spacing rules as the Learning setup */
     if (!EN) { [["learning", "📘 تعلّم"], ["mastery", "🟣 امتحانات الإتقان"], ["disputed", "🏴 الأعلام غير الرسمية والإقليمية"]].forEach(function (x) { var b = document.querySelector('.exam-mode-btn[data-exam-mode="' + x[0] + '"]'); if (b) b.textContent = x[1]; }); }
     var p = $("disputed-setup-panel");
     p.addEventListener("click", function (e) {
@@ -6663,7 +6766,10 @@ html.dark .dsp-cat{background:rgba(14,116,144,.35);color:#bae6fd}
     });
     p.addEventListener("change", function (e) {
       var t = e.target;
-      if (t.id === "dsp-f-which") S.which = t.checked; else if (t.id === "dsp-f-identify") S.identify = t.checked;
+      if (t.id === "dsp-f-which" || t.id === "dsp-f-identify") {
+        if (t.id === "dsp-f-which") S.which = t.checked; else S.identify = t.checked;
+        if (!S.which && !S.identify) { S.identify = true; var ci = $("dsp-f-identify"); if (ci) ci.checked = true; toast(T("اختر صيغة سؤال واحدة على الأقل.", "Choose at least one question format.")); }
+      }
       else if (t.id === "dsp-seq") { S.sequential = t.checked; hint(); }
       else if (t.id === "dsp-info") S.showInfo = t.checked;
       else if (t.name === "dsp-diff") S.diff = t.value;

@@ -2,7 +2,75 @@
 <html lang="ar" dir="rtl" class="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+<script id="device-detect">
+/* ===== Device mode: auto-detect (phone / tablet / desktop) + manual override (saved on this device) ===== */
+(function () {
+  var KEY = "atlas_device_mode_v1";
+  var root = document.documentElement;
+  var meta = null;
+  function saved() { try { var v = localStorage.getItem(KEY); return (v === "phone" || v === "tablet" || v === "desktop") ? v : "auto"; } catch (e) { return "auto"; } }
+  function isTouch() { try { return (navigator.maxTouchPoints || 0) > 0 || "ontouchstart" in window || matchMedia("(pointer:coarse)").matches; } catch (e) { return false; } }
+  function detect() {
+    var w = window.innerWidth || document.documentElement.clientWidth || 1024;
+    var h = window.innerHeight || document.documentElement.clientHeight || 768;
+    if (w <= 640) return "phone";                                   // any narrow window / portrait phone
+    if (isTouch() && h <= 480 && w <= 940) return "phone";          // phone held sideways
+    var coarse = false;
+    try { coarse = matchMedia("(pointer:coarse)").matches; } catch (e) {}
+    if (coarse && w <= 1400) return "tablet";                       // iPad / Android tablet
+    return "desktop";
+  }
+  function viewportFor(mode, natural) {
+    if (!meta) meta = document.querySelector('meta[name="viewport"]');
+    if (!meta) return;
+    var base = "width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover";
+    // a phone that was forced into tablet / desktop view: lay the page out wide and scale it down to fit
+    if (natural === "phone" && mode === "tablet") base = "width=860, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover";
+    if (natural === "phone" && mode === "desktop") base = "width=1280, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover";
+    if (meta.getAttribute("content") !== base) meta.setAttribute("content", base);
+  }
+  var naturalPhone = null;
+  function apply() {
+    var pref = saved();
+    var cur = root.getAttribute("data-device-natural");
+    var eff;
+    if (pref === "auto") {
+      eff = detect();
+      root.setAttribute("data-device-natural", eff);
+      viewportFor("auto", eff);
+    } else {
+      if (naturalPhone === null) naturalPhone = (Math.min(screen.width || 9999, screen.height || 9999) <= 640) && isTouch();
+      eff = pref;
+      root.setAttribute("data-device-natural", naturalPhone ? "phone" : detect());
+      viewportFor(pref, naturalPhone ? "phone" : "other");
+    }
+    if (root.getAttribute("data-device") !== eff) {
+      root.setAttribute("data-device", eff);
+      try { window.dispatchEvent(new Event("atlas-device-change")); } catch (e) {}
+    }
+    root.setAttribute("data-device-pref", pref);
+    return eff;
+  }
+  window.__atlasDevice = {
+    KEY: KEY,
+    get: function () { return { pref: saved(), effective: root.getAttribute("data-device") || "desktop" }; },
+    set: function (m) {
+      try { if (m === "auto") localStorage.removeItem(KEY); else localStorage.setItem(KEY, m); } catch (e) {}
+      apply();
+      setTimeout(function () { try { window.dispatchEvent(new Event("resize")); } catch (e) {} }, 60);
+      setTimeout(function () { try { window.dispatchEvent(new Event("resize")); } catch (e) {} }, 400);
+    },
+    apply: apply
+  };
+  apply();
+  var t = 0;
+  function onResize() { clearTimeout(t); t = setTimeout(apply, 120); }
+  window.addEventListener("resize", onResize);
+  window.addEventListener("orientationchange", function () { setTimeout(apply, 250); });
+})();
+</script>
+
   <meta name="theme-color" content="#0284c7" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
   <meta name="description" content="أطلس العالم التفاعلي: تعلّم وإتقان دول العالم الـ 194 (المواقع والأعلام والعواصم) مع امتحانات ومراجعة ذكية." />
@@ -942,6 +1010,251 @@ html.dark .dsp-cat{background:rgba(14,116,144,.35);color:#bae6fd}
 .dsp-pillbtn.on,html.dark .dsp-pillbtn.on{background:#0d9488;border-color:#0f766e;color:#fff}
 .dsp-cats .dsp-pillbtn.on{box-shadow:inset 0 0 0 2px #99f6e4}
 .dsp-cats .dsp-pillbtn{border-width:2px}
+</style>
+<style id="phone-layer">
+/* =====================================================================
+   PHONE LAYER  (only active when <html data-device="phone">)
+   Tablet / laptop layouts above are not touched.
+   Phone UI: slim header · bottom tab bar · full-screen map with a bottom sheet ·
+   collapsible map filters · exam with full-width answer cards and a big "Next" row
+   ===================================================================== */
+#phone-nav,#device-menu,#pm-filter-btn,#pm-toggles-btn{display:none}
+html[data-device="phone"]{--pn-h:3.9rem;--pn-safe:env(safe-area-inset-bottom,0px);--pn-ex-gap:.5rem}
+
+/* ---------- shell ---------- */
+html[data-device="phone"]:not(#_p) body{padding-bottom:calc(var(--pn-h) + var(--pn-safe))!important}
+html[data-device="phone"]:not(#_p) body:has(#exam-active-view:not(.hidden)),
+html[data-device="phone"]:not(#_p) body:has(#disputed-active-view:not(.hidden)){padding-bottom:var(--pn-safe)!important}
+html[data-device="phone"]:not(#_p) body:has(#exam-active-view:not(.hidden)) #phone-nav,
+html[data-device="phone"]:not(#_p) body:has(#disputed-active-view:not(.hidden)) #phone-nav{display:none!important}
+html[data-device="phone"]:not(#_p) body main{padding:.4rem .45rem .4rem!important;gap:.4rem}
+
+/* ---------- header: one slim row ---------- */
+html[data-device="phone"]:not(#_p) body > header{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--ds-surface)!important;padding-top:env(safe-area-inset-top,0px)}
+html[data-device="phone"]:not(#_p) body > header > div{flex-wrap:nowrap!important;min-height:0!important;padding:.3rem .5rem!important;gap:.3rem!important;row-gap:0}
+html[data-device="phone"]:not(#_p) body > header > div > div:first-child{flex:1 1 0;min-width:0;gap:.4rem}
+html[data-device="phone"]:not(#_p) body > header > div > nav{display:none!important}
+html[data-device="phone"]:not(#_p) body > header .brand-logo{display:none}
+html[data-device="phone"]:not(#_p) body > header h1{font-size:.9rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-device="phone"]:not(#_p) body > header h1 + p{display:none}
+html[data-device="phone"]:not(#_p) body > header > div > div:last-child{gap:.3rem!important}
+html[data-device="phone"]:not(#_p) .hdr-io,html[data-device="phone"]:not(#_p) .hdr-pill-saved,html[data-device="phone"]:not(#_p) .hdr-pill-exam{display:none!important}
+html[data-device="phone"]:not(#_p) #toggle-sidebar-btn,
+html[data-device="phone"]:not(#_p) #lang-toggle-btn,
+html[data-device="phone"]:not(#_p) #theme-toggle-btn,
+html[data-device="phone"]:not(#_p) #device-toggle-btn{min-width:2.5rem;min-height:2.5rem;padding:.35rem .5rem;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem}
+html[data-device="phone"]:not(#_p) #header-streak-btn{min-height:2.5rem;padding:.3rem .55rem}
+
+/* ---------- bottom tab bar ---------- */
+html[data-device="phone"]:not(#_p) #phone-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:45;height:calc(var(--pn-h) + var(--pn-safe));padding:.3rem .35rem calc(.3rem + var(--pn-safe));gap:.25rem;background:var(--ds-surface);border-top:1px solid var(--ds-line-strong);box-shadow:0 -10px 30px -18px rgba(15,23,42,.45)}
+#phone-nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;border:0;border-radius:.9rem;background:transparent;color:var(--ds-muted);font-family:inherit;font-weight:800;font-size:.72rem;line-height:1.15;padding:.2rem .1rem;min-width:0;-webkit-tap-highlight-color:transparent}
+#phone-nav button .pn-ic{font-size:1.45rem;line-height:1}
+#phone-nav button .pn-tx{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#phone-nav button.on{background:var(--ds-brand-soft);color:var(--ds-brand)}
+html.dark #phone-nav button.on{color:#7dd3fc}
+#phone-nav .pn-badge{position:absolute;top:.15rem;inset-inline-end:calc(50% - 1.6rem);min-width:1.1rem;height:1.1rem;padding:0 .3rem;border-radius:999px;background:#f59e0b;color:#fff;font-size:.62rem;font-weight:800;display:none;align-items:center;justify-content:center}
+#phone-nav .pn-badge.show{display:inline-flex}
+
+/* ---------- sidebar drawer (country list) ---------- */
+html[data-device="phone"]:not(#_p) #countries-sidebar{z-index:60;width:min(23rem,92vw);max-width:92vw;padding-top:calc(env(safe-area-inset-top,0px) + .25rem)!important;padding-bottom:var(--pn-safe)}
+html[data-device="phone"]:not(#_p) #sidebar-backdrop{z-index:55}
+html[data-device="phone"]:not(#_p) #close-sidebar-mobile-btn{min-height:2.5rem;padding:.3rem .8rem;font-size:.85rem}
+html[data-device="phone"]:not(#_p) #sidebar-search-input{min-height:2.75rem}
+html[data-device="phone"]:not(#_p) #toast-notification{bottom:calc(var(--pn-h) + var(--pn-safe) + .75rem)!important;left:.75rem!important;right:.75rem;max-width:none}
+
+/* ---------- device picker ---------- */
+html[data-device="phone"]:not(#_p) #device-menu.open{display:block}
+#device-menu{position:fixed;z-index:70;top:calc(env(safe-area-inset-top,0px) + 3.4rem);inset-inline-start:.5rem;width:min(17rem,calc(100vw - 1rem));padding:.4rem;border-radius:1rem;background:var(--ds-surface);border:1px solid var(--ds-line-strong);box-shadow:0 20px 40px -12px rgba(15,23,42,.45)}
+#device-menu.open{display:block}
+#device-menu .dm-title{padding:.4rem .6rem .3rem;font-size:.72rem;font-weight:800;color:var(--ds-muted)}
+#device-menu button{display:flex;align-items:center;gap:.6rem;width:100%;min-height:2.9rem;padding:.4rem .7rem;border:0;border-radius:.8rem;background:transparent;color:var(--ds-ink);font-family:inherit;font-size:.9rem;font-weight:800;text-align:start}
+#device-menu button .dm-ic{font-size:1.25rem;flex:0 0 auto}
+#device-menu button small{display:block;font-size:.68rem;font-weight:600;color:var(--ds-muted)}
+#device-menu button.on{background:var(--ds-brand-soft);color:var(--ds-brand)}
+html.dark #device-menu button.on{color:#7dd3fc}
+#device-toggle-btn{border:0;border-radius:.75rem;background:#f1f5f9;color:inherit;font-size:1rem;cursor:pointer}
+html.dark #device-toggle-btn{background:#1e293b}
+@media (hover:hover){#device-toggle-btn:hover{background:#e2e8f0}html.dark #device-toggle-btn:hover{background:#334155}}
+
+/* ---------- MAP TAB ---------- */
+html[data-device="phone"]:not(#_p) #view-map > div:first-child{position:relative;z-index:30;display:flex!important;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:.35rem;height:3.1rem;padding:.3rem .4rem!important;overflow:visible;flex:0 0 3.1rem}
+html[data-device="phone"]:not(#_p) #view-map > div:first-child > div:first-child{display:contents}
+html[data-device="phone"]:not(#_p) #view-map > div:first-child > div:first-child > div:first-child{order:1;flex:0 1 auto;width:calc(100% - 5.3rem);max-width:calc(100% - 5.3rem);min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:.35rem}
+html[data-device="phone"]:not(#_p) #view-map > div:first-child > div:first-child > div:first-child::-webkit-scrollbar{display:none}
+html[data-device="phone"]:not(#_p) #view-map > div:first-child > div:first-child > div:first-child > span{display:none}
+html[data-device="phone"]:not(#_p) #view-map .map-mode-btn{flex:0 0 auto;white-space:nowrap;min-height:2.4rem!important;padding:.35rem .8rem;font-size:.82rem}
+html[data-device="phone"]:not(#_p) #pm-filter-btn{display:inline-flex;order:2;flex:0 0 auto;align-items:center;gap:.3rem;min-height:2.4rem;padding:.35rem .75rem;border:0;border-radius:.75rem;background:#f1f5f9;color:var(--ds-ink);font-family:inherit;font-size:.82rem;font-weight:800}
+html.dark #pm-filter-btn{background:#1e293b}
+#view-map.pm-open #pm-filter-btn{background:var(--ds-brand);color:#fff}
+/* the two rows under the mode buttons are a drop-down panel that floats above the map (the map itself never resizes) */
+html[data-device="phone"]:not(#_p) #view-map > div:first-child > div:first-child > div:last-child{position:absolute;top:100%;left:0;right:0;height:3.7rem;box-sizing:border-box;display:none!important;align-items:center;gap:.4rem;padding:.55rem .55rem .2rem;margin:.1rem 0 0;background:var(--ds-surface);border:1px solid var(--ds-line-strong);border-bottom:0;border-radius:1rem 1rem 0 0;z-index:5}
+html[data-device="phone"]:not(#_p) #view-map > div:first-child > div:first-child > div:last-child > button{flex:1 1 0;min-height:2.7rem;font-size:.8rem;line-height:1.2}
+html[data-device="phone"]:not(#_p) #view-map > div:first-child > .grid{position:absolute;top:calc(100% + 3.8rem);left:0;right:0;box-sizing:border-box;display:none!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.5rem!important;padding:.3rem .55rem .7rem!important;margin:0!important;background:var(--ds-surface);border:1px solid var(--ds-line-strong);border-top:0;border-radius:0 0 1rem 1rem;box-shadow:0 24px 40px -16px rgba(15,23,42,.5);z-index:5}
+html[data-device="phone"]:not(#_p) #view-map.pm-open > div:first-child > div:first-child > div:last-child{display:flex!important}
+html[data-device="phone"]:not(#_p) #view-map.pm-open > div:first-child > .grid{display:grid!important}
+html[data-device="phone"]:not(#_p) #view-map > div:first-child > .grid label.block{font-size:.72rem;margin-bottom:.2rem}
+html[data-device="phone"]:not(#_p) #view-map > div:first-child > .grid select{min-height:2.7rem;font-size:.85rem!important}
+html[data-device="phone"]:not(#_p) #view-map > div:first-child > .grid > div:last-child{grid-column:1/-1}
+html[data-device="phone"]:not(#_p) #view-map > div:first-child > .grid > div:last-child label{min-height:2.7rem}
+
+html[data-device="phone"]:not(#_p) #map-card{border-radius:1rem}
+html[data-device="phone"]:not(#_p) #map-stage:has(#map-zoom-in-btn) > div:has(> #map-zoom-in-btn){top:.55rem!important;bottom:auto!important;left:.55rem!important;gap:.4rem}
+html[data-device="phone"]:not(#_p) #map-zoom-in-btn,html[data-device="phone"]:not(#_p) #map-zoom-out-btn{width:2.75rem!important;height:2.75rem!important;font-size:1.3rem}
+html[data-device="phone"]:not(#_p) #map-load-status{top:auto!important;bottom:.6rem;left:.6rem;max-width:calc(100% - 1.2rem)}
+html[data-device="phone"]:not(#_p) #micro-overlay-banner{left:.5rem!important;right:.5rem!important;bottom:.5rem!important;width:auto!important}
+
+/* the selected-country card becomes a bottom sheet */
+html[data-device="phone"]:not(#_p) #country-info-card,
+html[data-device="phone"]:not(#_p) #blank-info-card{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;max-height:68%!important;overflow-y:auto!important;border-radius:1.25rem 1.25rem 0 0!important;padding:.8rem .9rem calc(.8rem + 0px)!important;box-shadow:0 -14px 34px -14px rgba(15,23,42,.5)!important;-webkit-overflow-scrolling:touch}
+html[data-device="phone"]:not(#_p) #country-info-card button,html[data-device="phone"]:not(#_p) #blank-info-card button{min-height:2.6rem;font-size:.85rem}
+html[data-device="phone"]:not(#_p) #close-country-card-btn,html[data-device="phone"]:not(#_p) #close-blank-card-btn{min-height:2.4rem!important;min-width:2.4rem;font-size:1rem}
+html[data-device="phone"]:not(#_p) #card-country-name,html[data-device="phone"]:not(#_p) #blank-card-name{font-size:1.2rem}
+html[data-device="phone"]:not(#_p) #card-country-capital,html[data-device="phone"]:not(#_p) #blank-card-capital{font-size:inherit}
+html[data-device="phone"]:not(#_p) #country-info-card p,html[data-device="phone"]:not(#_p) #blank-info-card p{font-size:.9rem}
+
+/* colour legend: one scrolling line */
+html[data-device="phone"]:not(#_p) #map-legend{flex-wrap:nowrap!important;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding:.4rem .7rem!important;font-size:.7rem}
+html[data-device="phone"]:not(#_p) #map-legend::-webkit-scrollbar{display:none}
+html[data-device="phone"]:not(#_p) #map-legend > div{flex-wrap:nowrap!important;gap:.75rem!important;flex:0 0 auto}
+html[data-device="phone"]:not(#_p) #map-legend > span{display:none}
+
+/* ---------- EXAM SETUP / SUMMARY / REVIEW / STATS: normal scrolling pages ---------- */
+html[data-device="phone"]:not(#_p) .fit-inner{zoom:1!important}
+html[data-device="phone"]:not(#_p) #exam-setup-view,
+html[data-device="phone"]:not(#_p) #exam-summary-view,
+html[data-device="phone"]:not(#_p) #disputed-summary-view{overflow-y:auto!important;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:.7rem!important}
+html[data-device="phone"]:not(#_p) #view-review,
+html[data-device="phone"]:not(#_p) #view-stats{overflow-y:auto!important;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+html[data-device="phone"]:not(#_p) #view-review > *,html[data-device="phone"]:not(#_p) #view-stats > *{flex:0 0 auto!important;min-height:auto}
+html[data-device="phone"]:not(#_p) #view-review .fit-inner,html[data-device="phone"]:not(#_p) #view-stats .fit-inner{height:auto!important;flex:0 0 auto!important}
+html[data-device="phone"]:not(#_p) #view-review .fit-inner > *,html[data-device="phone"]:not(#_p) #view-stats .fit-inner > *{flex:0 0 auto!important}
+html[data-device="phone"]:not(#_p) #view-review .fit-inner > .grid{grid-template-columns:minmax(0,1fr)!important}
+html[data-device="phone"]:not(#_p) #view-review .fit-inner > .grid > *{display:block}
+html[data-device="phone"]:not(#_p) #view-review .fit-inner > .grid [id$="-list"],
+html[data-device="phone"]:not(#_p) #view-review #rev-unsure-list{max-height:16rem!important;flex:0 0 auto;overflow-y:auto}
+html[data-device="phone"]:not(#_p) #view-review #rev-unsure-list{grid-template-columns:minmax(0,1fr)!important}
+html[data-device="phone"]:not(#_p) #view-review > .fit-inner > div:first-child,html[data-device="phone"]:not(#_p) #view-review .fit-inner > div:first-child{flex-direction:column;align-items:stretch}
+html[data-device="phone"]:not(#_p) #view-review .fit-inner > div:first-child > div:last-child{flex-direction:column;width:100%}
+html[data-device="phone"]:not(#_p) #view-review .fit-inner > div:first-child button{width:100%;min-height:2.9rem;font-size:.85rem}
+html[data-device="phone"]:not(#_p) #view-stats .lg\:grid-cols-2{grid-template-columns:minmax(0,1fr)!important}
+html[data-device="phone"]:not(#_p) #view-stats #stat-exam-history{max-height:14rem}
+html[data-device="phone"]:not(#_p) #view-stats #streak-card > div{flex-direction:column;align-items:stretch}
+html[data-device="phone"]:not(#_p) #view-stats .text-2xl{font-size:1.5rem}
+html[data-device="phone"]:not(#_p) #view-stats button,html[data-device="phone"]:not(#_p) #view-stats label.cursor-pointer{min-height:2.7rem;display:inline-flex;align-items:center;justify-content:center}
+html[data-device="phone"]:not(#_p) #view-stats .flex.flex-wrap.items-center.gap-2 > *{flex:1 1 auto}
+
+html[data-device="phone"]:not(#_p) #exam-mode-tabs{gap:.25rem}
+html[data-device="phone"]:not(#_p) #exam-mode-tabs .exam-mode-btn{font-size:.74rem!important;min-height:3rem;padding:.3rem .2rem;line-height:1.2}
+html[data-device="phone"]:not(#_p) #exam-setup-view .p-2,html[data-device="phone"]:not(#_p) #exam-setup-view .p-2\.5{padding:.55rem .6rem}
+html[data-device="phone"]:not(#_p) #exam-setup-view label.cursor-pointer{min-height:2.6rem}
+html[data-device="phone"]:not(#_p) #exam-setup-view [data-role="scope-btns"] button,
+html[data-device="phone"]:not(#_p) #exam-setup-view [data-role="status-btns"] button{padding:.5rem .8rem;min-height:2.5rem;font-size:.8rem}
+html[data-device="phone"]:not(#_p) #exam-setup-view input[type="number"]{min-height:2.7rem}
+html[data-device="phone"]:not(#_p) #exam-setup-view .quick-count-btn{min-height:2.7rem}
+html[data-device="phone"]:not(#_p) #exam-setup-view [data-role="custom-list"]{max-height:11rem}
+html[data-device="phone"]:not(#_p) #mastered-list-items{max-height:8rem;overflow:auto}
+html[data-device="phone"]:not(#_p) #start-exam-btn,html[data-device="phone"]:not(#_p) #start-mastery-btn,html[data-device="phone"]:not(#_p) .dsp-start{position:sticky;bottom:.3rem;z-index:6;min-height:3.2rem;box-shadow:0 12px 26px -8px rgba(2,132,199,.6)}
+html[data-device="phone"]:not(#_p) #start-mastery-btn{box-shadow:0 12px 26px -8px rgba(124,58,237,.6)}
+html[data-device="phone"]:not(#_p) .dsp-start{box-shadow:0 12px 26px -8px rgba(13,148,136,.6)}
+html[data-device="phone"]:not(#_p) #preset-current-level-btn,html[data-device="phone"]:not(#_p) #mastery-current-level-btn{min-height:2.9rem}
+html[data-device="phone"]:not(#_p) #mastery-rule-line{font-size:.74rem}
+html[data-device="phone"]:not(#_p) #exam-summary-view .grid.grid-cols-2 .p-3\.5{padding:.6rem}
+html[data-device="phone"]:not(#_p) #exam-summary-view button{min-height:2.9rem}
+html[data-device="phone"]:not(#_p) #exam-summary-view .flex.flex-wrap.items-center.justify-center > button{flex:1 1 100%}
+
+/* ---------- ACTIVE EXAM ---------- */
+html[data-device="phone"]:not(#_p) body #view-exams #exam-active-view{padding:.4rem!important;gap:.4rem!important;overflow-y:auto!important;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+html[data-device="phone"]:not(#_p) #exam-status-bar{display:flex;flex-wrap:wrap!important;align-items:center;justify-content:space-between;gap:.35rem!important;row-gap:.35rem!important}
+html[data-device="phone"]:not(#_p) #exam-status-bar > div{flex:0 0 auto}
+html[data-device="phone"]:not(#_p) #exam-status-bar > div:first-child{display:flex;align-items:center;gap:.35rem;flex:1 1 100%;min-width:0;flex-wrap:nowrap}
+html[data-device="phone"]:not(#_p) #exam-status-bar > div:first-child > #pm-toggles-btn{margin-inline-start:auto}
+html[data-device="phone"]:not(#_p) #exam-status-bar > div:last-child{display:flex;flex:1 1 100%;align-items:center;justify-content:space-between;gap:.3rem;flex-wrap:nowrap}
+html[data-device="phone"]:not(#_p) #exam-status-bar > div:last-child span.text-xs{flex:0 0 auto;font-size:.78rem;white-space:nowrap}
+html[data-device="phone"]:not(#_p) #exam-status-bar > div:last-child button{flex:1 1 0;min-width:0;font-size:.68rem;padding:.25rem .3rem!important;text-align:center}
+html[data-device="phone"]:not(#_p) #exam-progress-pill{font-size:.8rem;padding:.3rem .65rem}
+html[data-device="phone"]:not(#_p) #exam-country-step-badge{font-size:.72rem;padding:.3rem .55rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html[data-device="phone"]:not(#_p) #exam-status-bar #exam-display-toggles-bar{display:none;order:5;flex:1 1 100%!important;flex-wrap:wrap!important;justify-content:flex-start;white-space:normal;overflow:visible;padding:.5rem .65rem!important;gap:.4rem .9rem!important}
+html[data-device="phone"]:not(#_p) #exam-active-view.pm-toggles #exam-status-bar #exam-display-toggles-bar{display:flex}
+html[data-device="phone"]:not(#_p) #exam-status-bar #exam-display-toggles-bar > div{flex-wrap:wrap!important;gap:.45rem .9rem!important}
+html[data-device="phone"]:not(#_p) #exam-display-toggles-bar label{min-height:2rem}
+html[data-device="phone"]:not(#_p) #exam-display-toggles-bar input[type="checkbox"]{width:1.15rem;height:1.15rem}
+html[data-device="phone"]:not(#_p) #exam-status-bar button{min-height:2.4rem;padding:.3rem .55rem!important;font-size:.72rem;white-space:normal;line-height:1.15}
+html[data-device="phone"]:not(#_p) #exam-status-bar > div:last-child > .flex{display:contents}
+html[data-device="phone"]:not(#_p) #pm-toggles-btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.4rem;min-width:2.4rem;padding:.3rem .5rem;border:1px solid var(--ds-line-strong);border-radius:.75rem;background:var(--ds-surface);color:inherit;font-size:.95rem}
+#exam-active-view.pm-toggles #pm-toggles-btn{background:var(--ds-brand-soft);border-color:var(--ds-brand)}
+
+html[data-device="phone"]:not(#_p) body #view-exams #exam-active-view #exam-map-wrapper{flex:1 1 15rem!important;min-height:15rem!important;max-height:none!important}
+html[data-device="phone"]:not(#_p) body #view-exams.locate-mode #exam-active-view #exam-map-wrapper{flex:1 1 20rem!important;min-height:20rem!important}
+html[data-device="phone"]:not(#_p) #exam-map-refocus-btn{min-height:2.4rem;font-size:.75rem}
+html[data-device="phone"]:not(#_p) .map-chip.prompt{font-size:1.05rem}
+html[data-device="phone"]:not(#_p) .map-chip .mc-row{font-size:.95rem}
+html[data-device="phone"]:not(#_p) .map-chip .mc-sub{font-size:.8rem}
+
+/* question + flag + feedback (non-map questions) */
+html[data-device="phone"]:not(#_p) body #view-exams:not(.map-q) #exam-active-view #exam-qf-row{flex:1 1 auto!important;min-height:9rem!important;height:auto!important;gap:.5rem}
+html[data-device="phone"]:not(#_p) body #view-exams #exam-active-view #exam-question-prompt{font-size:1.5rem!important;line-height:1.3!important;white-space:normal!important}
+html[data-device="phone"]:not(#_p) body #view-exams #exam-active-view #exam-question-hint{font-size:.8rem;white-space:normal}
+html[data-device="phone"]:not(#_p) body #view-exams:not(.map-q) #exam-active-view #exam-flag-display{height:min(26dvh,10.5rem)!important}
+html[data-device="phone"]:not(#_p) body #view-exams:not(.map-q) #exam-active-view #exam-top-feedback-bar{width:100%!important;min-height:2.8rem}
+html[data-device="phone"]:not(#_p) body #view-exams #exam-active-view #exam-feedback-title{font-size:1rem!important;white-space:normal}
+html[data-device="phone"]:not(#_p) body #view-exams #exam-active-view #exam-feedback-subtitle{font-size:.85rem!important;-webkit-line-clamp:4}
+
+/* answers: full-width cards, then one big "Next" row */
+html[data-device="phone"]:not(#_p) body #view-exams #exam-active-view #exam-answer-area{display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important;grid-template-rows:auto auto!important;flex:0 0 auto!important;height:auto!important;min-height:0!important;max-width:none!important;width:100%;column-gap:.5rem!important;row-gap:.5rem;padding-bottom:.15rem}
+html[data-device="phone"]:not(#_p) body #view-exams #exam-answer-area > #exam-options-grid{grid-column:1/-1!important;grid-row:1!important;height:auto!important;max-width:none!important;width:100%}
+html[data-device="phone"]:not(#_p) body #view-exams #exam-answer-area > #exam-options-grid:empty{display:none!important}
+html[data-device="phone"]:not(#_p) body #view-exams #exam-options-grid.grid{--cols:2;grid-template-columns:repeat(var(--cols),minmax(0,1fr))!important;grid-auto-rows:auto!important;align-content:start!important;gap:.5rem!important}
+html[data-device="phone"]:not(#_p) body #view-exams.many-opts #exam-options-grid.grid{--cols:3}
+html[data-device="phone"]:not(#_p) body #view-exams #exam-options-grid{--opt-fs:1.2rem;--opt-padY:.55rem;--opt-padX:.45rem;--opt-min:3.5rem;--opt-emoji:1.9rem;--opt-extra:.85rem}
+html[data-device="phone"]:not(#_p) body #view-exams.many-opts #exam-options-grid{--opt-fs:1rem;--opt-min:3.3rem;--opt-emoji:1.6rem;--opt-extra:.75rem}
+html[data-device="phone"]:not(#_p) body #view-exams #exam-options-grid .exam-opt-btn{container-type:normal!important;height:auto!important;min-height:var(--opt-min)!important;align-self:stretch!important;padding:var(--opt-padY) var(--opt-padX)!important;font-size:var(--opt-fs)!important;line-height:1.25;border-radius:1rem;overflow-wrap:anywhere;word-break:normal}
+html[data-device="phone"]:not(#_p) body #view-exams #exam-options-grid .exam-opt-btn.opt-long{font-size:max(.86rem,calc(var(--opt-fs)*.82))!important}
+html[data-device="phone"]:not(#_p) body #view-exams #exam-options-grid .exam-opt-btn.opt-xlong{font-size:max(.78rem,calc(var(--opt-fs)*.7))!important}
+html[data-device="phone"]:not(#_p) body #view-exams #exam-options-grid .exam-opt-btn > div{height:auto!important;width:min(100%,9.5rem)!important;aspect-ratio:8/5;flex:0 0 auto;max-width:100%}
+html[data-device="phone"]:not(#_p) body #view-exams.many-opts #exam-options-grid .exam-opt-btn > div{width:min(100%,6.5rem)!important}
+html[data-device="phone"]:not(#_p) body #view-exams #exam-options-grid .exam-opt-btn:not(:has(>div)){height:auto!important;align-self:stretch!important}
+html[data-device="phone"]:not(#_p) body #view-exams #exam-options-grid .exam-opt-btn.opt-revealed .opt-extra.opt-extra-big{flex:0 0 auto;min-height:0}
+html[data-device="phone"]:not(#_p) body #view-exams #exam-options-grid .opt-extra-big .opt-flag-big{flex:0 0 auto;height:auto;max-height:5rem;width:auto;max-width:100%}
+html[data-device="phone"]:not(#_p) body #view-exams #exam-options-grid .opt-extra-text{white-space:normal;overflow:visible;text-overflow:clip}
+html[data-device="phone"]:not(#_p) body #view-exams #exam-options-grid .opt-extra{flex-wrap:wrap}
+
+html[data-device="phone"]:not(#_p) body #view-exams #exam-next-btn,
+html[data-device="phone"]:not(#_p) body #view-exams #exam-next-unsure-btn{grid-row:2!important;min-height:3.6rem!important;height:auto!important;align-self:stretch!important;padding:.5rem .4rem!important;border-radius:1rem!important}
+html[data-device="phone"]:not(#_p) body #view-exams #exam-next-btn{grid-column:1!important;font-size:1.15rem!important}
+html[data-device="phone"]:not(#_p) body #view-exams #exam-next-unsure-btn{grid-column:2!important;font-size:.85rem!important}
+html[data-device="phone"]:not(#_p) body #view-exams.locate-mode #exam-answer-area{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important}
+html[data-device="phone"]:not(#_p) body #view-exams.locate-mode #exam-next-btn,
+html[data-device="phone"]:not(#_p) body #view-exams.locate-mode #exam-next-unsure-btn{grid-row:2!important;height:auto!important;min-height:3.6rem!important}
+
+/* flashcards */
+html[data-device="phone"]:not(#_p) body #view-exams #exam-options-grid.flash-panel{height:auto!important;gap:.5rem}
+html[data-device="phone"]:not(#_p) .flash-panel .fc-show{flex:0 0 auto;min-height:6rem;font-size:1.5rem}
+html[data-device="phone"]:not(#_p) .flash-panel .fc-answer{max-height:none;padding:.6rem .8rem}
+html[data-device="phone"]:not(#_p) .flash-panel .fc-flagbox{height:5rem}
+html[data-device="phone"]:not(#_p) .flash-panel .fc-rate{flex:0 0 auto;min-height:4.5rem}
+html[data-device="phone"]:not(#_p) .flash-panel .fc-rate button{font-size:1.15rem;min-height:4.5rem}
+
+/* ---------- unofficial / regional flags exam ---------- */
+html[data-device="phone"]:not(#_p) #disputed-active-view{overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+html[data-device="phone"]:not(#_p) .dsp-pillbtn,html[data-device="phone"]:not(#_p) .dsp-btn{min-height:2.6rem}
+html[data-device="phone"]:not(#_p) .dsp-chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html[data-device="phone"]:not(#_p) .dsp-diff{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html[data-device="phone"]:not(#_p) .dsp-cats{grid-template-columns:minmax(0,1fr)!important}
+html[data-device="phone"]:not(#_p) .dsp-grid{height:auto!important}
+html[data-device="phone"]:not(#_p) .dsp-opt{min-height:3.6rem;container-type:normal}
+html[data-device="phone"]:not(#_p) .dsp-opt .dsp-flagbox{height:auto;width:min(100%,9rem)}
+
+/* ---------- very short screens (phone held sideways) ---------- */
+@media (orientation:landscape) and (max-height:500px){
+  html[data-device="phone"]{--pn-h:2.9rem}
+  #phone-nav button{flex-direction:row;gap:.4rem;font-size:.74rem}
+  #phone-nav button .pn-ic{font-size:1.1rem}
+  html[data-device="phone"]:not(#_p) body main{padding:.25rem .35rem!important}
+  html[data-device="phone"]:not(#_p) body #view-exams #exam-active-view #exam-map-wrapper{min-height:11rem!important}
+  html[data-device="phone"]:not(#_p) body #view-exams #exam-options-grid.grid{--cols:4}
+  html[data-device="phone"]:not(#_p) body #view-exams.many-opts #exam-options-grid.grid{--cols:6}
+  html[data-device="phone"]:not(#_p) #exam-flag-display{height:6rem!important}
+}
 </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -6783,5 +7096,207 @@ html.dark .dsp-cat{background:rgba(14,116,144,.35);color:#bae6fd}
 })();
 
 </script>
+<script id="phone-ui">
+/* Phone-only UI pieces: bottom tab bar, map-filter button, exam "display options" button, device picker.
+   They only ever click / mirror the existing buttons, so no app logic is touched. */
+(function () {
+  var EN = false;
+  try { EN = localStorage.getItem("atlas_lang") === "en"; } catch (e) {}
+  var T = EN
+    ? { map: "Map", exams: "Exams", review: "Review", stats: "Stats", filters: "Filters", opts: "Display options",
+        dev: "Display mode", auto: "Automatic", autoSub: "Detect this device", phone: "Phone", phoneSub: "Compact touch layout",
+        tablet: "Tablet / iPad", tabletSub: "Medium screen layout", desktop: "Laptop / Desktop", desktopSub: "Full wide layout", detected: "now" }
+    : { map: "الخريطة", exams: "الامتحانات", review: "المراجعة", stats: "الإحصائيات", filters: "فلاتر", opts: "خيارات العرض",
+        dev: "نمط العرض", auto: "تلقائي", autoSub: "يتعرّف على الجهاز بنفسه", phone: "هاتف", phoneSub: "واجهة مضغوطة للمس",
+        tablet: "آيباد / تابلت", tabletSub: "واجهة الشاشة المتوسطة", desktop: "لابتوب / حاسوب", desktopSub: "الواجهة العريضة الكاملة", detected: "حالياً" };
+  var ICONS = { map: "🗺️", exams: "📝", review: "🔁", stats: "📊" };
+
+  function build() {
+    var D = window.__atlasDevice;
+
+    /* ---- bottom tab bar ---- */
+    var navBtns = {};
+    document.querySelectorAll(".nav-tab-btn[data-nav]").forEach(function (b) { navBtns[b.dataset.nav] = b; });
+    var bar = document.createElement("nav");
+    bar.id = "phone-nav";
+    bar.setAttribute("data-no-translate", "");
+    bar.setAttribute("aria-label", EN ? "Main navigation" : "التنقل الرئيسي");
+    ["map", "exams", "review", "stats"].forEach(function (k) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.dataset.pn = k;
+      b.innerHTML = '<span class="pn-ic">' + ICONS[k] + '</span><span class="pn-tx">' + T[k] + '</span>' + (k === "review" ? '<span class="pn-badge" id="pn-review-badge"></span>' : "");
+      b.addEventListener("click", function () { if (navBtns[k]) navBtns[k].click(); sync(); });
+      bar.appendChild(b);
+    });
+    document.body.appendChild(bar);
+
+    function isActive(btn) { return btn.classList.contains("bg-white") || btn.getAttribute("aria-selected") === "true"; }
+    function sync() {
+      Object.keys(navBtns).forEach(function (k) {
+        var mine = bar.querySelector('[data-pn="' + k + '"]');
+        if (mine) mine.classList.toggle("on", isActive(navBtns[k]));
+      });
+      var src = document.getElementById("nav-review-badge"), dst = document.getElementById("pn-review-badge");
+      if (src && dst) {
+        var n = (src.textContent || "").trim();
+        dst.textContent = n;
+        dst.classList.toggle("show", !src.classList.contains("hidden") && n !== "" && n !== "0");
+      }
+    }
+    var mo = new MutationObserver(sync);
+    Object.keys(navBtns).forEach(function (k) { mo.observe(navBtns[k], { attributes: true, attributeFilter: ["class", "aria-selected"] }); });
+    var badge = document.getElementById("nav-review-badge");
+    if (badge) mo.observe(badge, { attributes: true, childList: true, characterData: true, subtree: true });
+    sync();
+
+    /* ---- map filters button (opens the drop-down panel under the mode buttons) ---- */
+    var viewMap = document.getElementById("view-map");
+    var toolbar = viewMap && viewMap.firstElementChild;
+    if (toolbar) {
+      var fb = document.createElement("button");
+      fb.type = "button"; fb.id = "pm-filter-btn"; fb.setAttribute("data-no-translate", "");
+      fb.innerHTML = '<span aria-hidden="true">⚙️</span><span>' + T.filters + '</span>';
+      fb.setAttribute("aria-expanded", "false");
+      fb.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var open = viewMap.classList.toggle("pm-open");
+        fb.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      toolbar.appendChild(fb);
+      document.addEventListener("click", function (e) {
+        if (!viewMap.classList.contains("pm-open")) return;
+        if (toolbar.contains(e.target)) {
+          // choosing something that changes the map closes the panel again
+          if (e.target.closest("#quick-current-level-btn,#reset-map-btn")) viewMap.classList.remove("pm-open");
+          return;
+        }
+        viewMap.classList.remove("pm-open");
+      });
+      document.addEventListener("change", function (e) {
+        if (e.target && e.target.id === "map-status-filter" || e.target && e.target.id === "map-subregion-filter") { /* keep open: user may adjust several filters */ }
+      });
+      document.querySelectorAll(".nav-tab-btn").forEach(function (b) { b.addEventListener("click", function () { viewMap.classList.remove("pm-open"); }); });
+      bar.addEventListener("click", function () { viewMap.classList.remove("pm-open"); });
+    }
+
+    /* ---- exam: "display options" (the show-after-answer checkboxes) are tucked behind a button ---- */
+    var av = document.getElementById("exam-active-view");
+    var sb = document.getElementById("exam-status-bar");
+    if (av && sb && sb.firstElementChild) {
+      var tb = document.createElement("button");
+      tb.type = "button"; tb.id = "pm-toggles-btn"; tb.setAttribute("data-no-translate", "");
+      tb.title = T.opts; tb.setAttribute("aria-label", T.opts);
+      tb.textContent = "👁";
+      tb.addEventListener("click", function () { av.classList.toggle("pm-toggles"); });
+      sb.firstElementChild.appendChild(tb);
+    }
+
+    /* ---- device picker (header) ---- */
+    var lang = document.getElementById("lang-toggle-btn");
+    if (lang && lang.parentNode) {
+      var db = document.createElement("button");
+      db.type = "button"; db.id = "device-toggle-btn"; db.setAttribute("data-no-translate", "");
+      db.title = T.dev; db.setAttribute("aria-label", T.dev); db.setAttribute("aria-haspopup", "true");
+      lang.parentNode.insertBefore(db, lang);
+      var menu = document.createElement("div");
+      menu.id = "device-menu"; menu.setAttribute("data-no-translate", ""); menu.setAttribute("role", "menu");
+      document.body.appendChild(menu);
+      var GL = { auto: "🔄", phone: "📱", tablet: "📟", desktop: "💻" };
+      function renderMenu() {
+        var st = D.get();
+        db.textContent = st.pref === "auto" ? GL[st.effective] : GL[st.pref];
+        db.dataset.mode = st.pref;
+        var html = '<div class="dm-title">' + T.dev + '</div>';
+        ["auto", "phone", "tablet", "desktop"].forEach(function (m) {
+          var sub = T[m + "Sub"];
+          if (m === "auto") sub += " — " + T.detected + ": " + T[st.effective];
+          html += '<button type="button" role="menuitem" data-dm="' + m + '" class="' + (st.pref === m ? "on" : "") + '"><span class="dm-ic">' + GL[m] + '</span><span><span>' + T[m] + '</span><small>' + sub + '</small></span></button>';
+        });
+        menu.innerHTML = html;
+      }
+      renderMenu();
+      db.addEventListener("click", function (e) { e.stopPropagation(); renderMenu(); menu.classList.toggle("open"); });
+      menu.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-dm]");
+        if (!b) return;
+        D.set(b.dataset.dm);
+        menu.classList.remove("open");
+        setTimeout(renderMenu, 100);
+      });
+      document.addEventListener("click", function (e) { if (!menu.contains(e.target) && e.target !== db) menu.classList.remove("open"); });
+      window.addEventListener("atlas-device-change", renderMenu);
+    }
+  }
+
+  /* ---- phone: open the main map already zoomed in (the world is only 2:1, a portrait screen would be mostly empty) ---- */
+  (function () {
+    var touched = false;
+    function phoneZoom() {
+      if (touched || document.documentElement.getAttribute("data-device") !== "phone") return;
+      try {
+        if (typeof mainMapState === "undefined" || !mainMapState.svg || !mainMapState.zoom || !mainMapState.projection || !mainMapState.g) return;
+        if (!mainMapState.width || !mainMapState.height || mainMapState.height < mainMapState.width * 0.9) return;
+        var bb = mainMapState.g.node().getBBox();
+        if (!bb.width || !bb.height) return;
+        var k = Math.max(1, Math.min(2.1, (mainMapState.height * 0.9) / bb.height));
+        if (k < 1.15) return;
+        var pt = mainMapState.projection([22, 27]);
+        if (!pt) return;
+        var tr = d3.zoomIdentity.translate(mainMapState.width / 2 - pt[0] * k, mainMapState.height / 2 - pt[1] * k).scale(k);
+        mainMapState.svg.call(mainMapState.zoom.transform, tr);
+      } catch (e) {}
+    }
+    var tries = 0;
+    function hook() {
+      if (typeof window.renderMainMap === "function" && !window.renderMainMap.__pm) {
+        var orig = window.renderMainMap;
+        window.renderMainMap = function () { var r = orig.apply(this, arguments); phoneZoom(); return r; };
+        window.renderMainMap.__pm = true;
+      } else if (typeof window.renderMainMap !== "function" && tries++ < 40) { setTimeout(hook, 150); }
+    }
+    function stop() { touched = true; }
+    ["touchstart", "pointerdown", "wheel"].forEach(function (ev) {
+      document.addEventListener(ev, function (e) { if (e.target && e.target.closest && e.target.closest("#main-map-container,#map-zoom-in-btn,#map-zoom-out-btn,#reset-map-btn,#countries-sidebar")) stop(); }, { passive: true, capture: true });
+    });
+    window.addEventListener("load", function () { hook(); setTimeout(phoneZoom, 600); });
+  })();
+
+
+  /* ---- phone: "locate the country on the map" questions start zoomed in too, so the countries are big enough to tap ---- */
+  (function () {
+    var tries = 0;
+    function hook() {
+      if (typeof window.renderVectorMap === "function" && !window.renderVectorMap.__pm) {
+        var orig = window.renderVectorMap;
+        var wrapped = function (id) {
+          var inst = orig.apply(this, arguments);
+          try {
+            if (id === "exam-map-container" && inst && inst.svg && inst.zoom && inst.projection && inst.g &&
+                document.documentElement.getAttribute("data-device") === "phone") {
+              var v = document.getElementById("view-exams");
+              if (v && v.classList.contains("locate-mode") && inst.height > inst.width * 0.9) {
+                var bb = inst.g.node().getBBox();
+                var k = Math.max(1, Math.min(2.3, (inst.height * 0.9) / bb.height));
+                var pt = inst.projection([22, 27]);
+                if (bb.height && k >= 1.15 && pt) {
+                  inst.svg.call(inst.zoom.transform, d3.zoomIdentity.translate(inst.width / 2 - pt[0] * k, inst.height / 2 - pt[1] * k).scale(k));
+                }
+              }
+            }
+          } catch (e) {}
+          return inst;
+        };
+        wrapped.__pm = true;
+        window.renderVectorMap = wrapped;
+      } else if (typeof window.renderVectorMap !== "function" && tries++ < 40) { setTimeout(hook, 150); }
+    }
+    hook();
+  })();
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
+})();
+</script>
+
 </body>
 </html>

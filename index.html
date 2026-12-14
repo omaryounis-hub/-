@@ -1757,22 +1757,7 @@ html.dark .arch-outline{stroke:#7dd3fc}
             <input id="mastery-exclude-micro" type="checkbox" class="w-4 h-4" />
             <span>استثناء الجزر والدول الصغيرة جداً من الامتحان (الأسئلة والخيارات)</span>
           </label>
-          <label class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">
-            <input id="mastery-include-unofficial" type="checkbox" class="w-4 h-4" />
-            <span>🏴 تضمين الأعلام غير الرسمية والإقليمية (أسئلة وخيارات الأعلام فقط)</span>
-          </label>
           <div class="space-y-3.5">
-          <!-- Question order: ON = sequential (current order), OFF = random mix of map / flag / capital questions -->
-              <div class="opt-box px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <label for="mastery-order-toggle" class="block text-xs font-extrabold text-slate-800 dark:text-slate-100 cursor-pointer">ترتيب متسلسل للأسئلة <span class="seq-note">(<span>تعرض أسئلة الدولة بشكل متسلسل: المكان ثم العلم ثم العاصمة</span>)</span></label>
-                  <p id="mastery-order-hint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">متسلسل: أسئلة كل دولة معاً بالترتيب الحالي.</p><p class="order-help">مفعّل: أسئلة كل دولة ورا بعض. مطفأ: أسئلة مخلوطة عشوائياً بين الدول.</p>
-                </div>
-                <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                  <input id="mastery-order-toggle" type="checkbox" checked class="sr-only peer" />
-                  <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-violet-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:right-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:-translate-x-5 shadow-xs"></div>
-                </label>
-              </div>
           <!-- Post-Answer Information Settings (mastery copy) -->
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
@@ -1828,10 +1813,6 @@ html.dark .arch-outline{stroke:#7dd3fc}
           <label class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">
             <input id="exam-exclude-small-islands" type="checkbox" class="w-4 h-4" />
             <span>استبعاد الدول الجزرية الصغيرة (26 دولة) من الامتحان (الأسئلة والخيارات)</span>
-          </label>
-          <label class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">
-            <input id="exam-include-unofficial" type="checkbox" class="w-4 h-4" />
-            <span>🏴 تضمين الأعلام غير الرسمية والإقليمية (أسئلة وخيارات الأعلام فقط)</span>
           </label>
           <div class="space-y-3.5">
           <!-- Question order: ON = sequential (current order), OFF = random mix of map / flag / capital questions -->
@@ -2483,6 +2464,7 @@ html.dark .arch-outline{stroke:#7dd3fc}
     const unoffSettings = (function () {
       const s = { learning: false, mastery: false };
       try { const r = JSON.parse(localStorage.getItem(UNOFF_KEY) || "null"); if (r) { s.learning = !!r.learning; s.mastery = !!r.mastery; } } catch (e) {}
+      s.learning = false; s.mastery = false; // unofficial flags are now their own separate section only
       return s;
     })();
     function saveUnoffSettings() { try { localStorage.setItem(UNOFF_KEY, JSON.stringify(unoffSettings)); } catch (e) {} }
@@ -2570,6 +2552,7 @@ html.dark .arch-outline{stroke:#7dd3fc}
       return (s && s.length) ? s.slice() : DEFAULT_EXAM_STEPS.slice();
     }
     function isSequentialOrder(kind) {
+      if (kind === "mastery") return true; // no order option in the mastery exams any more
       return !(appState.examPrefs && appState.examPrefs[kind]) || appState.examPrefs[kind].sequential !== false;
     }
 
@@ -3547,7 +3530,7 @@ html.dark .arch-outline{stroke:#7dd3fc}
 
       if (options.focusCountry) {
         const fcSize = baseSize.get(options.focusCountry.id) || 0;
-        const fcScale = (!options.focusCountry.isMicro && fcSize >= 14) ? 3.1 : (fcSize ? Math.min(70, Math.max(5, 46 / fcSize)) : 5.0);
+        const fcScale = ((!options.focusCountry.isMicro && fcSize >= 14) ? 3.1 : (fcSize ? Math.min(70, Math.max(5, 46 / fcSize)) : 5.0)) * (options.focusZoomOut || 1);
         focusMapOnCoords(svg, zoom, projection, anchorPt.get(options.focusCountry.id) ? projection.invert(anchorPt.get(options.focusCountry.id)) : options.focusCountry.coords, width, height, fcScale, false);
       }
 
@@ -4473,10 +4456,12 @@ html.dark .arch-outline{stroke:#7dd3fc}
         else if (st.scope === "region") list = COUNTRIES_DATA.filter(c => c.subregion === st.region);
         else if (st.scope === "custom") list = COUNTRIES_DATA.concat(U()).filter(c => st.custom.has(c.id));
         else if (st.scope === "micro") return COUNTRIES_DATA.filter(isSmallOrIsland);
-        else list = COUNTRIES_DATA.concat(U());
+        else list = COUNTRIES_DATA.slice(); // unofficial flags are NOT counted as countries (see getUnofficial)
         return list.filter(pass);
       }
       function getCountries() { const s = st.status; return scopeCountries().filter(c => countryMatchesExamStatus(c.id, s)); }
+      // unofficial / regional flags: extra FLAG questions on top of the official countries (whole-world scope only)
+      function getUnofficial() { if (st.scope !== "world") return []; const s = st.status; return U().filter(c => pass(c) && countryMatchesExamStatus(c.id, s)); }
 
       function renderButtons() {
         const sb = $("scope-btns");
@@ -4550,6 +4535,7 @@ html.dark .arch-outline{stroke:#7dd3fc}
       return {
         state: st,
         getCountries,
+        getUnofficial,
         getScopeCountries: scopeCountries,
         refresh: () => { if (st.scope === "custom") renderCustomList(); refresh(); },
         describe() {
@@ -4567,7 +4553,40 @@ html.dark .arch-outline{stroke:#7dd3fc}
       return learningFilter ? learningFilter.getCountries() : [];
     }
 
+    // Unofficial / regional flags: official count stays as is; unofficial flags are a separate "+ N questions"
+    function unoffUI(prefix) {
+      try {
+        const isM = prefix === "mastery";
+        const filter = isM ? masteryFilter : learningFilter;
+        const chk = document.getElementById(isM ? "mastery-include-unofficial" : "exam-include-unofficial");
+        const row = document.getElementById(prefix + "-unoff-row");
+        const badge = document.getElementById(prefix + "-unoff-counts");
+        if (!row || !filter || !chk) return;
+        const en = (typeof LANG !== "undefined" && LANG === "en");
+        const total = getUnofficialCountries().length;
+        if (badge) badge.textContent = total ? `(${COUNTRIES_DATA.length} ${en ? "official" : "رسمي"} + ${total} ${en ? "unofficial" : "غير رسمي"})` : "";
+        const on = chk.checked && total > 0;
+        row.classList.toggle("hidden", !on);
+        if (!on) return;
+        const avail = filter.getUnofficial().length;
+        const inp = document.getElementById(prefix + "-unoff-input");
+        inp.max = Math.max(0, avail);
+        if (Number(inp.value) > avail) inp.value = avail;
+        const nUn = Math.max(0, Number(inp.value) || 0);
+        const officialPool = isM ? getMasteryPool().length : getCountriesForExamScope().length;
+        const nOff = Math.min(Number(document.getElementById(isM ? "mastery-count-input" : "exam-count-input").value) || 0, officialPool);
+        document.getElementById(prefix + "-unoff-label").textContent = avail
+          ? (en ? `Extra unofficial flag questions (${avail} available)` : `أسئلة أعلام غير رسمية إضافية (${avail} متاحة)`)
+          : (en ? "Unofficial flags are added only with the “Whole world” scope" : "تُضاف الأعلام غير الرسمية عند نطاق «العالم كله» فقط");
+        document.getElementById(prefix + "-unoff-summary").textContent = avail
+          ? (en ? `Flags in the test: ${nOff} official + ${nUn} unofficial = ${nOff + nUn}` : `الأعلام في الاختبار: ${nOff} رسمي + ${nUn} غير رسمي = ${nOff + nUn}`)
+          : "";
+        inp.disabled = !avail; document.getElementById(prefix + "-unoff-all-btn").disabled = !avail;
+      } catch (e) {}
+    }
+
     function updateExamAvailableCount() {
+      setTimeout(() => unoffUI("exam"), 0);
       const available = getCountriesForExamScope();
       const countEl = document.getElementById("exam-available-count");
       const inputEl = document.getElementById("exam-count-input");
@@ -4641,7 +4660,7 @@ html.dark .arch-outline{stroke:#7dd3fc}
       return out;
     }
 
-    function launchExam({ countries, count, type, difficulty, scope, steps, stepsOf, currentLevel, questionLimit }) {
+    function launchExam({ countries, count, type, difficulty, scope, steps, stepsOf, currentLevel, questionLimit, extraUnofficial, extraCount }) {
       const _stepsBase = (steps && steps.length) ? steps : ((type === "comprehensive" || type === "current_level") ? getPreferredSteps("learning") : [type]);
       const validCountries = (countries || []).filter(isCountryAllowedInExam).filter(c => !c.isUnofficial || stepsForCountry(c, stepsOf ? stepsOf(c) : _stepsBase).length);
       if (!validCountries.length) {
@@ -4651,9 +4670,13 @@ html.dark .arch-outline{stroke:#7dd3fc}
 
       document.getElementById("view-exams").classList.remove("mastery-mode");
       const finalCount = Math.max(1, Math.min(Number(count) || validCountries.length, validCountries.length));
-      const selectedCountries = shuffleArray(validCountries).slice(0, finalCount);
+      let selectedCountries = shuffleArray(validCountries).slice(0, finalCount);
+      // extra unofficial / regional flag questions, on top of the official countries
+      const _uPool = (extraUnofficial || []).filter(c => stepsForCountry(c, stepsOf ? stepsOf(c) : _stepsBase).length);
+      const _uPick = shuffleArray(_uPool).slice(0, Math.max(0, Math.min(Number(extraCount) || 0, _uPool.length)));
+      if (_uPick.length) selectedCountries = shuffleArray(selectedCountries.concat(_uPick));
 
-      lastExamConfig = { countries: validCountries, count: finalCount, type, difficulty, scope, steps, stepsOf, currentLevel, questionLimit };
+      lastExamConfig = { countries: validCountries, count: finalCount, type, difficulty, scope, steps, stepsOf, currentLevel, questionLimit, extraUnofficial, extraCount };
 
       // Build ordered question queue grouped strictly per country:
       // 1. Location (blue highlight) -> 2. Flag -> 3. Capital
@@ -4950,6 +4973,7 @@ html.dark .arch-outline{stroke:#7dd3fc}
     }
 
     function updateMasteryAvailableCount() {
+      setTimeout(() => unoffUI("mastery"), 0);
       const n = getMasteryPool().length;
       document.getElementById("mastery-available-count").textContent = n;
       renderMasteredList();
@@ -4993,19 +5017,25 @@ html.dark .arch-outline{stroke:#7dd3fc}
       });
     }
 
-    function launchMasteryExam({ countries, count, scope, steps, onlyMissing, currentLevel, questionLimit }) {
+    function launchMasteryExam({ countries, count, scope, steps, onlyMissing, currentLevel, questionLimit, extraUnofficial, extraCount }) {
       masteryExcludeMicro = document.getElementById("mastery-exclude-micro").checked;
       steps = (steps && steps.length) ? steps : getPreferredSteps("mastery");
       const stepsOf = c => { const base = stepsForCountry(c, steps); return onlyMissing ? base.filter(st => !hasMasteryDomain(c.id, PILLAR_OF[st])) : base; };
       const list = (countries || []).filter(c => stepsOf(c).length);
       if (!list.length) { showToast("لا توجد دول تحتاج إتقاناً ضمن هذا النطاق."); return; }
       const finalCount = Math.max(1, Math.min(Number(count) || list.length, list.length));
-      lastExamConfig = { mode: "mastery", countries: list, count: finalCount, scope, steps, onlyMissing, currentLevel, questionLimit };
+      lastExamConfig = { mode: "mastery", countries: list, count: finalCount, scope, steps, onlyMissing, currentLevel, questionLimit, extraUnofficial, extraCount };
       const selected = shuffleArray(list).slice(0, finalCount);
       // With several questions per country we need >= 2 countries so the same country never repeats back-to-back
       if (selected.length < 2 && stepsOf(selected[0]).length > 1) {
         const extra = shuffleArray(COUNTRIES_DATA.filter(c => !selected.some(x => x.id === c.id) && stepsOf(c).length && !(masteryExcludeMicro && c.isMicro))).slice(0, 1);
         selected.push(...extra);
+      }
+      if (extraUnofficial && extraUnofficial.length && Number(extraCount) > 0) {
+        let _up = extraUnofficial.filter(c => stepsOf(c).length);
+        if (onlyMissing) { let _M = {}; try { _M = (window.__UNOFF && window.__UNOFF.getMastered) ? window.__UNOFF.getMastered() : {}; } catch (e) {} _up = _up.filter(c => !_M[c.id.slice(2)]); }
+        const _uPick = shuffleArray(_up).slice(0, Number(extraCount));
+        if (_uPick.length) { const merged = shuffleArray(selected.concat(_uPick)); selected.length = 0; selected.push(...merged); }
       }
       let queue = buildMasteryQueue(selected, stepsOf);
       if (currentLevel || !isSequentialOrder("mastery")) queue = mixQuestionQueue(queue);
@@ -5292,7 +5322,8 @@ html.dark .arch-outline{stroke:#7dd3fc}
         drawExamMap({
           isExamMap: true,
           blueHighlightId: q.country.id,
-          focusCountry: q.country
+          focusCountry: q.country,
+          focusZoomOut: 0.765
         });
       } else if (q.stepType === "locate") {
         promptEl.textContent = `حدّد ${q.country.name} على الخريطة`;
@@ -5312,7 +5343,8 @@ html.dark .arch-outline{stroke:#7dd3fc}
         hintEl.textContent = "اختر اسم الدولة الصحيح";
         const fd = document.createElement("div");
         fd.id = "exam-flag-display";
-        fd.innerHTML = `<img src="${getFlagUrl(q.country.iso2)}" alt="علم" />`;
+        fd.innerHTML = `<img src="${getFlagUrl(q.country.iso2).replace("/w320/", "/w1280/")}" alt="علم" />`;
+        { const fdImg = fd.querySelector("img"); if (fdImg) fdImg.onerror = function () { this.onerror = null; this.src = getFlagUrl(q.country.iso2); }; }
         // Flag sits right under the feedback/question row
         // Mastery: the flag sits inside the question area (centred above the answers); other modes keep the old spot
         document.getElementById("exam-qf-row").appendChild(fd);
@@ -6741,13 +6773,24 @@ function updateHomeStats() {
       document.getElementById("mastery-count-all-btn").addEventListener("click", () => {
         document.getElementById("mastery-count-input").value = Math.max(1, getMasteryPool().length);
       });
+      ["exam", "mastery"].forEach(pf => {
+        const inp = document.getElementById(pf + "-unoff-input"), all = document.getElementById(pf + "-unoff-all-btn");
+        const cnt = document.getElementById(pf + "-count-input");
+        const upd = () => setTimeout(() => unoffUI(pf), 0);
+        if (inp) inp.addEventListener("input", upd);
+        if (cnt) cnt.addEventListener("input", upd);
+        if (all) all.addEventListener("click", () => { const f = pf === "mastery" ? masteryFilter : learningFilter; inp.value = f.getUnofficial().length; upd(); });
+      });
+      document.querySelectorAll(".quick-count-btn, #mastery-count-all-btn").forEach(b => b.addEventListener("click", () => setTimeout(() => { unoffUI("exam"); unoffUI("mastery"); }, 0)));
       document.getElementById("start-mastery-btn").addEventListener("click", () => {
         const pool = getMasteryPool();
         if (!pool.length) { showToast(masteryFilter.state.scope === "custom" && !masteryFilter.state.custom.size ? "اختر دولة واحدة على الأقل." : "لا توجد دول ضمن هذا النطاق."); return; }
         const count = Number(document.getElementById("mastery-count-input").value) || pool.length;
         const mSteps = getSelectedSteps("mastery-step-check");
         if (!mSteps) { showToast("اختر نوع سؤال واحداً على الأقل."); return; }
-        launchMasteryExam({ countries: pool, count, steps: mSteps, onlyMissing: masteryOnlyMissing(), scope: masteryFilter.describe() });
+        const uExtra = (unoffSettings.mastery && masteryFilter.getUnofficial) ? masteryFilter.getUnofficial() : [];
+        const uCount = Math.max(0, Math.min(Number((document.getElementById("mastery-unoff-input") || {}).value) || 0, uExtra.length));
+        launchMasteryExam({ countries: pool, count, steps: mSteps, onlyMissing: masteryOnlyMissing(), scope: masteryFilter.describe() + (uCount ? " + " + uCount + " أعلام غير رسمية" : ""), extraUnofficial: uExtra, extraCount: uCount });
       });
       document.getElementById("mastery-single-country-btn").addEventListener("click", () => {
         const c = COUNTRY_BY_ID.get(mainMapState.selectedCountryId);
@@ -6817,7 +6860,9 @@ function updateHomeStats() {
         const type = "custom";
         const difficulty = getSelectedDifficulty();
         const scopeLabel = learningFilter.describe();
-        launchExam({ countries: pool, count, type, difficulty, scope: scopeLabel, steps });
+        const uExtra = (unoffSettings.learning && learningFilter.getUnofficial) ? learningFilter.getUnofficial() : [];
+        const uCount = Math.max(0, Math.min(Number((document.getElementById("exam-unoff-input") || {}).value) || 0, uExtra.length));
+        launchExam({ countries: pool, count, type, difficulty, scope: scopeLabel + (uCount ? " + " + uCount + " أعلام غير رسمية" : ""), steps, extraUnofficial: uExtra, extraCount: uCount });
       });
 
       // ===== "Current level" exam: pick what to test (places / flags / capitals / all), same for Learning and Mastery =====
@@ -6883,7 +6928,8 @@ function updateHomeStats() {
           drawExamMap({
             isExamMap: true,
             blueHighlightId: q.country.id,
-            focusCountry: q.country
+            focusCountry: q.country,
+            focusZoomOut: 0.765
           });
         } else if (q && q.stepType === "locate") {
           const done = activeExam.answeredCurrent;
@@ -7836,6 +7882,56 @@ html[data-device="phone"]:not(#_p) .flash-panel .fc-rate .fc-unsure{min-height:3
 <style id="v9-clicks">
 .arch-hit{fill:transparent;stroke:none;pointer-events:all;cursor:pointer}
 .map-label-group{pointer-events:all;cursor:pointer}
+</style>
+<style id="v10-tweaks">
+/* ===== 1. "Show Answer" button: full width everywhere ===== */
+.flash-panel .fc-show{max-width:none!important;width:100%!important;align-self:stretch}
+.dsp-strip.flash{max-width:none!important;width:100%!important}
+.dsp-fc-show{width:100%}
+.dsp-fc-answer,.dsp-fc-rate{width:100%;max-width:56rem;align-self:center}
+
+/* map questions ("which country is this?" / locate): short button, more room for the map */
+html body #view-exams.flash-q.map-q #exam-active-view #exam-answer-area:has(.fc-show){--ans-h:5.75rem}
+html body #view-exams.flash-q.map-q .flash-panel .fc-show{min-height:4.6rem!important;font-size:1.4rem}
+html[data-device="phone"]:not(#_p) body #view-exams.flash-q.map-q .flash-panel .fc-show{flex:0 0 auto;min-height:4.6rem!important;font-size:1.4rem}
+
+/* ===== 3. Big flag, no white card (works in light and dark) ===== */
+html body #view-exams:not(.map-q) #exam-active-view #exam-flag-display,
+html[data-device="phone"]:not(#_p) body #view-exams:not(.map-q) #exam-active-view #exam-flag-display{
+  background:transparent!important;border:0!important;padding:0!important;border-radius:0!important;box-shadow:none!important;
+  aspect-ratio:auto!important;width:100%!important;max-width:none!important;height:auto!important;
+  flex:1 1 0!important;min-height:6rem;margin:0!important;overflow:visible!important}
+#exam-qf-row:has(#exam-flag-display) #exam-question-hint{display:none!important}
+#exam-flag-display img,#exam-flag-display span{width:100%;height:100%;object-fit:contain;border-radius:0;
+  filter:drop-shadow(0 0 1px rgba(100,116,139,.9)) drop-shadow(0 3px 8px rgba(15,23,42,.22))}
+#exam-flag-display span{display:flex;align-items:center;justify-content:center;font-size:min(22dvh,9rem)}
+
+/* same clean look for the unofficial / regional flags question */
+#dsp-qflag .dsp-flagbox{background:transparent!important;border:0!important;padding:0!important;border-radius:0!important;overflow:visible;
+  aspect-ratio:auto;width:100%;height:clamp(7rem,34dvh,18rem)}
+#dsp-qflag .dsp-flagbox img{filter:drop-shadow(0 0 1px rgba(100,116,139,.9)) drop-shadow(0 3px 8px rgba(15,23,42,.22))}
+
+/* ===== v12 (all device modes): flashcards on flag / capital questions ===== */
+/* the answer strip only needs its content height -> the freed space goes to the flag (no scrolling) */
+html body #view-exams.flash-q:not(.map-q) #exam-active-view #exam-answer-area{flex:0 0 auto!important;height:auto!important;min-height:0!important}
+html body #view-exams.flash-q:not(.map-q) #exam-options-grid.flash-panel{height:auto!important;flex:0 0 auto}
+html body #view-exams.flash-q:not(.map-q) .flash-panel{--fc-btn-h:clamp(4.25rem,9dvh,5.5rem)}
+/* tablets / wide screens have the room: bigger buttons, "show answer" = knew / didn't know / not sure */
+@media (min-width:700px){
+  html body #view-exams.flash-q:not(.map-q) .flash-panel{--fc-btn-h:clamp(6rem,17dvh,9.5rem)}
+  html body #view-exams.flash-q:not(.map-q) .flash-panel .fc-show{font-size:1.9rem}
+  html body #view-exams.flash-q:not(.map-q) .flash-panel .fc-rate button{font-size:1.7rem}
+  html body #view-exams.flash-q:not(.map-q) .flash-panel.flash-panel .fc-rate .fc-unsure{height:var(--fc-btn-h)!important;min-height:var(--fc-btn-h)!important;font-size:1.3rem!important}
+}
+/* "show answer" = same height as "I knew it" / "I didn't know it" */
+html body #view-exams.flash-q:not(.map-q) .flash-panel .fc-show{flex:0 0 auto!important;height:var(--fc-btn-h)!important;min-height:var(--fc-btn-h)!important;font-size:1.3rem}
+html body #view-exams.flash-q:not(.map-q) .flash-panel .fc-rate{flex:0 0 auto!important;min-height:0!important;grid-template-rows:auto auto!important}
+html body #view-exams.flash-q:not(.map-q) .flash-panel .fc-rate .fc-knew,
+html body #view-exams.flash-q:not(.map-q) .flash-panel .fc-rate .fc-didnt{height:var(--fc-btn-h)!important;min-height:var(--fc-btn-h)!important}
+html body #view-exams.flash-q:not(.map-q) .flash-panel .fc-rate .fc-unsure{height:auto!important;min-height:3.4rem!important}
+/* flag takes whatever room is left; never forces the page to scroll */
+html body #view-exams:not(.map-q) #exam-active-view #exam-flag-display,
+html[data-device]:not(#_p) body #view-exams:not(.map-q) #exam-active-view #exam-flag-display{min-height:6rem!important}
 </style>
 </body>
 </html>

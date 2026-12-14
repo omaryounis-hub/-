@@ -556,8 +556,6 @@
       html body > header .nav-tab-btn{flex:0 0 auto!important;padding:.35rem .65rem;font-size:.8rem;min-height:2.25rem;white-space:nowrap}
       html body > header h1 + p{display:none}
     }
-    @media (min-width:700px) and (max-width:779px){ html body > header .brand-logo{display:none} }
-    @media (min-width:700px) and (max-width:979px){ html body > header .brand-text{display:none} }
     @media (max-width:1099px){ .hdr-pill-saved{display:none!important} }
     @media (max-width:1259px){ .hdr-pill-exam{display:none!important} }
     @media (max-width:1299px){ .hdr-io{display:none!important} }
@@ -1034,7 +1032,6 @@ html[data-device="phone"]:not(#_p) body > header{-webkit-backdrop-filter:none!im
 html[data-device="phone"]:not(#_p) body > header > div{flex-wrap:nowrap!important;min-height:0!important;padding:.3rem .5rem!important;gap:.3rem!important;row-gap:0}
 html[data-device="phone"]:not(#_p) body > header > div > div:first-child{flex:1 1 0;min-width:0;gap:.4rem}
 html[data-device="phone"]:not(#_p) body > header > div > nav{display:none!important}
-html[data-device="phone"]:not(#_p) body > header .brand-logo{display:none}
 html[data-device="phone"]:not(#_p) body > header h1{font-size:.9rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[data-device="phone"]:not(#_p) body > header h1 + p{display:none}
 html[data-device="phone"]:not(#_p) body > header > div > div:last-child{gap:.3rem!important}
@@ -1046,9 +1043,10 @@ html[data-device="phone"]:not(#_p) #device-toggle-btn{min-width:2.5rem;min-heigh
 html[data-device="phone"]:not(#_p) #header-streak-btn{min-height:2.5rem;padding:.3rem .55rem}
 
 /* ---------- bottom tab bar ---------- */
-html[data-device="phone"]:not(#_p) #phone-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:45;height:calc(var(--pn-h) + var(--pn-safe));padding:.3rem .35rem calc(.3rem + var(--pn-safe));gap:.25rem;background:var(--ds-surface);border-top:1px solid var(--ds-line-strong);box-shadow:0 -10px 30px -18px rgba(15,23,42,.45)}
+html[data-device="phone"]:not(#_p) #phone-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:45;height:calc(var(--pn-h) + var(--pn-safe));padding:.3rem .35rem calc(.3rem + var(--pn-safe));gap:.25rem;background:var(--ds-surface);border-top:1px solid var(--ds-line-strong);box-shadow:0 -10px 30px -18px rgba(15,23,42,.45)}
 #phone-nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;border:0;border-radius:.9rem;background:transparent;color:var(--ds-muted);font-family:inherit;font-weight:800;font-size:.72rem;line-height:1.15;padding:.2rem .1rem;min-width:0;-webkit-tap-highlight-color:transparent}
-#phone-nav button .pn-ic{font-size:1.45rem;line-height:1}
+#phone-nav button .pn-ic{font-size:1.35rem;line-height:1}
+#phone-nav button{font-size:.62rem}
 #phone-nav button .pn-tx{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #phone-nav button.on{background:var(--ds-brand-soft);color:var(--ds-brand)}
 html.dark #phone-nav button.on{color:#7dd3fc}
@@ -1146,7 +1144,7 @@ html[data-device="phone"]:not(#_p) #view-stats .flex.flex-wrap.items-center.gap-
 html[data-device="phone"]:not(#_p) #exam-mode-tabs{gap:.25rem}
 html[data-device="phone"]:not(#_p) #exam-mode-tabs .exam-mode-btn{font-size:.74rem!important;min-height:3rem;padding:.3rem .2rem;line-height:1.2}
 html[data-device="phone"]:not(#_p) #exam-setup-view .p-2,html[data-device="phone"]:not(#_p) #exam-setup-view .p-2\.5{padding:.55rem .6rem}
-html[data-device="phone"]:not(#_p) #exam-setup-view label.cursor-pointer{min-height:2.6rem}
+html[data-device="phone"]:not(#_p) #exam-setup-view label.cursor-pointer:not(.relative){min-height:2.6rem}
 html[data-device="phone"]:not(#_p) #exam-setup-view [data-role="scope-btns"] button,
 html[data-device="phone"]:not(#_p) #exam-setup-view [data-role="status-btns"] button{padding:.5rem .8rem;min-height:2.5rem;font-size:.8rem}
 html[data-device="phone"]:not(#_p) #exam-setup-view input[type="number"]{min-height:2.7rem}
@@ -1276,6 +1274,79 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
 .mastery-step-check:checked ~ .qt-sw-track{background:#8b5cf6}
 .qt-sw-in:focus-visible ~ .qt-sw-track{outline:3px solid rgba(14,165,233,.45);outline-offset:2px}
 </style>
+
+<style id="v2-overrides">
+/* ===== brand: globe emoji only ===== */
+html body > header .brand-logo{display:flex!important;align-items:center;justify-content:center;flex:0 0 auto;width:2.5rem;height:2.5rem;font-size:1.9rem;line-height:1;user-select:none;-webkit-user-select:none}
+
+/* ===== header: six tabs, one tidy row ===== */
+@media (max-width:1499px){ .hdr-io{display:none!important} }
+@media (min-width:700px){
+  html body > header > div > div:first-child{flex:0 0 auto!important}
+  html body > header > div > nav{flex:0 1 auto!important;min-width:0;margin-inline:auto;scrollbar-width:none}
+  html body > header .nav-tab-btn{font-size:.78rem;padding:.35rem .6rem}
+}
+/* iPad portrait / small laptops: tabs get their own full-width row so all six stay visible */
+@media (min-width:700px) and (max-width:1099px){
+  html body > header > div{flex-wrap:wrap!important;row-gap:.3rem!important}
+  html body > header > div > div:first-child{flex:1 1 0!important}
+  html body > header > div > nav{order:3!important;flex:1 1 100%!important;width:100%!important;margin-inline:0;justify-content:space-between}
+  html body > header .nav-tab-btn{flex:1 1 auto!important;justify-content:center;padding:.35rem .35rem!important;font-size:.74rem!important}
+}
+@media (max-width:699px){ html body > header .nav-tab-btn{flex:0 0 auto!important;white-space:nowrap!important;padding:.4rem .7rem!important;font-size:.76rem!important} }
+/* the three exam modes are now top-level tabs: hide the old inner switcher */
+#exam-mode-tabs{display:none!important}
+
+/* ===== main-page progress cards ===== */
+#home-stats{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+#home-stats.hidden{display:none!important}
+.hs-card{--hs:#4f46e5;--hs2:#818cf8;position:relative;min-width:0;display:flex;flex-direction:column;gap:.32rem;padding:.5rem .7rem .6rem;border-radius:var(--ds-r-card);background:var(--ds-surface);border:1px solid var(--ds-line);box-shadow:var(--ds-shadow);transition:box-shadow .4s,border-color .4s,background .4s}
+.hs-card.hs-loc{--hs:#059669;--hs2:#34d399}
+.hs-card.hs-cap{--hs:#7c3aed;--hs2:#a78bfa}
+.hs-top{display:flex;align-items:center;gap:.35rem;min-width:0;font-size:.74rem;font-weight:800;color:var(--ds-muted);line-height:1.2}
+.hs-ic{font-size:.95rem;line-height:1;flex:0 0 auto}
+.hs-lbl{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hs-mid{display:flex;align-items:baseline;justify-content:space-between;gap:.4rem;min-width:0}
+.hs-pct{font-size:1.55rem;font-weight:900;line-height:1;color:var(--hs);font-variant-numeric:tabular-nums}
+.hs-cnt{font-size:.72rem;font-weight:700;color:var(--ds-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hs-cnt b{color:var(--ds-ink);font-weight:900;font-size:.82rem}
+.hs-bar{height:.5rem;border-radius:999px;background:rgba(100,116,139,.2);overflow:hidden}
+.hs-bar>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--hs),var(--hs2));transition:width .7s cubic-bezier(.22,1,.36,1)}
+.hs-over{display:none;flex:0 0 auto;align-items:center;padding:.05rem .4rem;border-radius:999px;background:linear-gradient(90deg,#f59e0b,#fbbf24);color:#451a03;font-size:.64rem;font-weight:900;line-height:1.5;letter-spacing:.01em}
+/* overflow (> 194): golden card, glowing shimmering bar */
+.hs-card.is-over{border-color:#f59e0b;background:linear-gradient(180deg,rgba(254,243,199,.7),var(--ds-surface) 75%);box-shadow:0 0 0 1px rgba(245,158,11,.5),0 0 24px -4px rgba(245,158,11,.55),var(--ds-shadow)}
+html.dark .hs-card.is-over{background:linear-gradient(180deg,rgba(146,64,14,.38),var(--ds-surface) 80%)}
+.hs-card.is-over .hs-pct{color:#b45309}
+html.dark .hs-card.is-over .hs-pct{color:#fcd34d}
+.hs-card.is-over .hs-over{display:inline-flex}
+.hs-card.is-over .hs-bar{box-shadow:0 0 12px rgba(245,158,11,.65)}
+.hs-card.is-over .hs-bar>i{background:linear-gradient(90deg,#f59e0b,#fde047,#f59e0b,#fde047);background-size:200% 100%;animation:hs-shine 2.6s linear infinite}
+@keyframes hs-shine{to{background-position:-200% 0}}
+@media (max-width:640px){
+  #home-stats{gap:.35rem}
+  .hs-card{padding:.4rem .5rem .5rem;gap:.22rem;border-radius:1rem}
+  .hs-top{font-size:.64rem;gap:.25rem}
+  .hs-ic{font-size:.8rem}
+  .hs-mid{flex-direction:column;align-items:flex-start;gap:.12rem}
+  .hs-pct{font-size:1.3rem}
+  .hs-cnt{font-size:.64rem}
+  .hs-cnt b{font-size:.72rem}
+  .hs-bar{height:.4rem}
+  .hs-over{font-size:.56rem;padding:.02rem .3rem}
+}
+@media (orientation:landscape) and (max-height:500px){ html[data-device="phone"] #home-stats{display:none!important} }
+
+/* ===== offline-copy dialog ===== */
+.oc-ov{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(2,6,23,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.oc-box{width:min(26rem,100%);max-height:calc(100dvh - 2rem);overflow:auto;border-radius:1.25rem;background:var(--ds-surface);color:var(--ds-ink);border:1px solid var(--ds-line-strong);box-shadow:0 30px 60px -20px rgba(0,0,0,.55);padding:1.1rem;display:flex;flex-direction:column;gap:.7rem;text-align:start}
+.oc-box h3{font-size:1rem;font-weight:900;margin:0}
+.oc-box p,.oc-box li{font-size:.78rem;line-height:1.7;color:var(--ds-muted);font-weight:600;margin:0}
+.oc-box ul{margin:0;padding-inline-start:1.1rem;list-style:disc;display:flex;flex-direction:column;gap:.25rem}
+.oc-act{display:flex;gap:.5rem;flex-wrap:wrap}
+.oc-btn{flex:1 1 9rem;min-height:2.75rem;padding:.55rem .9rem;border-radius:.85rem;border:0;font:inherit;font-size:.85rem;font-weight:900;cursor:pointer;background:var(--ds-brand);color:#fff}
+.oc-btn.alt{background:rgba(100,116,139,.16);color:var(--ds-ink)}
+.oc-link{background:none;border:0;padding:0;font:inherit;font-size:.72rem;font-weight:800;color:var(--ds-brand);text-decoration:underline;cursor:pointer;align-self:flex-start}
+</style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
@@ -1291,35 +1362,21 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
           </svg>
         </button>
 
-        <div class="flex items-center gap-2 min-w-0">
-          <div class="brand-logo w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
-            </svg>
-          </div>
-          <div class="brand-text min-w-0">
-            <h1 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">أطلس العالم التفاعلي</h1>
-            <p class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 truncate">تعلّم وإتقان دول العالم الـ 194 من الصفر</p>
-          </div>
-        </div>
+        <div class="brand-logo" role="img" aria-label="أطلس العالم" data-no-translate>🌍</div>
+<button id="offline-copy-btn" type="button" title="تحميل نسخة الأوفلاين" class="offline-copy-trigger px-2.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-extrabold whitespace-nowrap"><span>📴 أوفلاين</span></button>
       </div>
 
       <!-- Primary Navigation Tabs -->
-      <nav class="flex items-center gap-1 sm:gap-1.5 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-2xl overflow-x-auto max-w-full">
-        <button type="button" data-nav="map" class="nav-tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs transition whitespace-nowrap">
-          🗺️ الخريطة والتعلّم
-        </button>
-        <button type="button" data-nav="exams" class="nav-tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap">
-          📝 الامتحانات
-        </button>
+      <nav class="flex items-center gap-1 sm:gap-1.5 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-2xl overflow-x-auto max-w-full" aria-label="التبويبات الرئيسية">
+        <button type="button" data-nav="map" data-no-translate class="nav-tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs transition whitespace-nowrap flex items-center gap-1">🗺️ الخريطة</button>
+        <button type="button" data-nav="learning" data-no-translate class="nav-tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap flex items-center gap-1">📘 التعلّم</button>
+        <button type="button" data-nav="mastery" data-no-translate class="nav-tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap flex items-center gap-1">🟣 امتحانات</button>
+        <button type="button" data-nav="disputed" data-no-translate class="nav-tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap flex items-center gap-1">🏴 الأعلام غير الرسمية والإقليمية</button>
         <button type="button" data-nav="review" class="nav-tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap flex items-center gap-1">
           <span>🔁 المراجعة الذكية</span>
           <span id="nav-review-badge" class="hidden px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[10px] font-extrabold">0</span>
         </button>
-        <button type="button" data-nav="stats" class="nav-tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap">
-          📊 الإحصائيات
-        </button>
+        <button type="button" data-nav="stats" data-no-translate class="nav-tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap flex items-center gap-1">📊 الإحصائيات</button>
       </nav>
 
       <!-- Header Actions: Mastery Counter, Quick Export/Import Backup, Theme Toggle -->
@@ -1328,26 +1385,15 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
           <span class="streak-flame is-off text-sm" aria-hidden="true">🔥</span>
           <span id="header-streak-count">0</span>
         </button>
-        <div class="hdr-pill-saved hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold">
-          <span>محفوظة:</span>
-          <span id="header-mastered-count">0</span>
-          <span>/ 194</span>
-        </div>
-        <div class="hdr-pill-exam hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-50 dark:bg-violet-950/50 border border-violet-200 dark:border-violet-800/70 text-violet-700 dark:text-violet-300 text-xs font-extrabold">
-          <span>🟣 متقنة:</span>
-          <span id="header-exam-mastered-count">0</span>
-        </div>
 
-        <button id="header-export-btn" type="button" title="تصدير التقدم كملف احتياطي" class="hdr-io hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition">
+        <div hidden><button id="header-export-btn" type="button" title="تصدير التقدم كملف احتياطي" class="hdr-io hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition">
           <span>⬇️ تصدير</span>
         </button>
         <label title="استيراد ملف التقدم المحفوظ" class="hdr-io hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer transition">
           <span>⬆️ استيراد</span>
           <input id="header-import-input" type="file" accept=".json,application/json" class="hidden" />
-        </label>
-        <button id="offline-copy-btn" type="button" title="حفظ نسخة تعمل بدون إنترنت (افتح الصفحة في المتصفح وأنت أونلاين)" class="hdr-io hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition">
-          <span>📴 نسخة أوفلاين</span>
-        </button>
+        </label></div>
+        
 
         <button id="lang-toggle-btn" type="button" data-no-translate title="Language / اللغة" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-200">EN</button>
         <button id="theme-toggle-btn" type="button" aria-label="تبديل الوضع الفاتح والداكن" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
@@ -1356,7 +1402,80 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
         </button>
       </div>
     </div>
-  </header>
+  <div id="home-stats" aria-label="مستوى التقدم والإتقان">
+      <div class="hs-card hs-loc" id="hs-loc">
+        <div class="hs-top"><span class="hs-ic" aria-hidden="true">📍</span><span class="hs-lbl" data-no-translate>الأماكن (الدول)</span></div>
+        <div class="hs-mid"><span class="hs-pct" id="hs-loc-pct">0%</span><span class="hs-cnt" dir="ltr"><b id="hs-loc-count">0</b> / 194</span></div>
+        <div class="hs-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hs-loc-track"><i id="hs-loc-bar" style="width:0%"></i></div>
+      </div>
+      <div class="hs-card hs-flag" id="hs-flag">
+        <div class="hs-top"><span class="hs-ic" aria-hidden="true">🏳️</span><span class="hs-lbl" data-no-translate>الأعلام</span><span class="hs-over" id="hs-flag-over" title="تجاوزت الحد الأساسي بإتقان أعلام الكيانات غير الرسمية والإقليمية" data-no-translate>+0</span></div>
+        <div class="hs-mid"><span class="hs-pct" id="hs-flag-pct">0%</span><span class="hs-cnt" dir="ltr"><b id="hs-flag-count">0</b> / 194</span></div>
+        <div class="hs-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hs-flag-track"><i id="hs-flag-bar" style="width:0%"></i></div>
+      </div>
+      <div class="hs-card hs-cap" id="hs-cap">
+        <div class="hs-top"><span class="hs-ic" aria-hidden="true">🏛️</span><span class="hs-lbl" data-no-translate>العواصم</span></div>
+        <div class="hs-mid"><span class="hs-pct" id="hs-cap-pct">0%</span><span class="hs-cnt" dir="ltr"><b id="hs-cap-count">0</b> / 194</span></div>
+        <div class="hs-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hs-cap-track"><i id="hs-cap-bar" style="width:0%"></i></div>
+      </div>
+      </div>
+</header>
+<style id="v3-changes">
+#header-export-btn,#stats-export-btn,label:has(>#stats-import-input),label:has(>#header-import-input),#map-filter-grid,#pm-filter-btn{display:none!important}
+#view-review > :not(h2):not(#top-mistakes):not(.fit-inner),#view-review > .fit-inner > :not(h2):not(#top-mistakes){display:none!important}
+#offline-copy-btn{display:inline-flex!important}
+header #home-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;max-width:1600px;margin:0 auto;padding:0 .6rem .4rem}
+header #home-stats .hs-card{padding:.25rem .5rem;min-width:0}
+header #home-stats .hs-top{font-size:.7rem;white-space:nowrap;overflow:hidden}
+header #home-stats .hs-mid{flex-wrap:wrap;column-gap:.35rem}
+header #home-stats .hs-pct{font-size:1.15rem}
+header #home-stats .hs-bar{height:4px}
+.cont-block{padding:.8rem 0;border-top:2px solid rgba(148,163,184,.35)}
+.cont-block:first-child{border-top:0}
+.cont-block h4{font-size:1rem;font-weight:900;margin:0 0 .5rem}.cont-block h4 small{font-size:.72rem;color:#64748b}
+.cont-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
+.cont-m{min-width:0;padding:.45rem .55rem;border-radius:.8rem;border:1px solid rgba(148,163,184,.35)}
+.cont-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 .3rem;font-size:.72rem;font-weight:700;color:#64748b}
+.cont-m b{display:block;font-size:1.45rem;font-weight:900;color:var(--c)}
+html.dark .cont-m b{filter:brightness(1.6)}
+[data-role="custom-list"]{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr))!important;grid-auto-rows:max-content!important;align-content:start;gap:.35rem!important;max-height:16rem!important;overflow-y:auto!important}
+[data-role="custom-list"].hidden{display:none!important}
+[data-role="custom-list"]>label{min-width:0;min-height:2.5rem;white-space:normal!important}
+[data-role="custom-list"]>label input{flex:0 0 auto}
+[data-role="custom-list"]>label span.truncate{white-space:normal!important;overflow-wrap:anywhere;line-height:1.25;min-width:0}
+#exam-setup-view label.qt-sw.qt-sw{min-height:0;padding:.35rem .65rem;gap:.5rem}
+#exam-setup-view .qt-sw .qt-sw-h{font-size:.82rem}
+#exam-setup-view .qt-sw .qt-sw-s{font-size:.66rem;margin-top:0}
+#exam-setup-view [data-role="scope-btns"] button,#exam-setup-view [data-role="status-btns"] button,#exam-setup-view [data-role="status-btns-extra"] button{min-height:2.75rem;padding:.5rem .85rem;font-size:.85rem}
+#exam-setup-view label.cursor-pointer:not(.qt-sw):not(.relative){min-height:2.9rem}
+#exam-setup-view input[type="number"],#exam-setup-view select{min-height:2.75rem}
+.intro-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:.35rem!important;padding-bottom:.35rem!important;font-size:.75rem}
+#exam-order-hint,#mastery-order-hint{display:none}
+.order-help{font-size:.72rem;font-weight:600;color:#64748b;margin:0}
+div:has(>div>#exam-order-hint),div:has(>div>#mastery-order-hint){padding:.4rem .7rem!important}
+#exam-setup-view label.relative{min-height:0!important;height:1.5rem}
+html[data-device="tablet"] #exam-setup-view{padding:.7rem 1rem}
+@media (orientation:landscape){
+html[data-device="tablet"] #exam-setup-view .space-y-3\.5>*+*,html[data-device="tablet"] #disputed-setup-panel{gap:.4rem;margin-top:.4rem}
+html[data-device="tablet"] #stat-continents-bars{display:grid;grid-template-columns:1fr 1fr;column-gap:1rem}
+html[data-device="tablet"] #stat-continents-bars .cont-block{margin:0;padding:.4rem 0}
+}
+.dsp-chips.scroll{grid-auto-rows:max-content;align-content:start}
+.step-stat{display:block;margin-top:.15rem;--c:#0284c7}
+label:has(.mastery-step-check) .step-stat{--c:#7c3aed}
+.step-row{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.72rem;font-weight:700;color:#64748b}
+.step-row b{font-size:.95rem;color:var(--c);font-variant-numeric:tabular-nums}
+html.dark .step-row b{filter:brightness(1.6)}
+.step-bar{display:block;height:5px;margin-top:.2rem;border-radius:9px;background:rgba(148,163,184,.3);overflow:hidden}
+.step-bar i{display:block;height:100%;background:var(--c);border-radius:9px}
+.qt-sw-t{flex:1;min-width:0}
+.arch-outline{fill:none;stroke:#0369a1;stroke-width:1.2px;stroke-dasharray:4 3;vector-effect:non-scaling-stroke;pointer-events:none}
+html.dark .arch-outline{stroke:#7dd3fc}
+.arch-outline.on,html.dark .arch-outline.on{stroke:#ea580c;stroke-width:2.4px;stroke-dasharray:none;fill:rgba(249,115,22,.16)}
+#disputed-setup-panel>div{background:var(--ds-surface,transparent);border:1px solid rgba(148,163,184,.35);border-radius:1rem;padding:.8rem}
+#disputed-setup-panel [data-act="start"]{background:#0284c7;color:#fff;border-radius:.75rem}
+</style>
+
 
   <!-- Main Workspace -->
   <div class="flex-1 flex max-w-[1600px] w-full mx-auto relative">
@@ -1412,6 +1531,9 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       <!-- =================================================================== -->
       <!-- VIEW 1: INTERACTIVE VECTOR MAP & EXPLORATION                        -->
       <!-- =================================================================== -->
+<!-- Progress & mastery cards (main page) -->
+      
+
       <section id="view-map" class="space-y-3">
 
         <!-- Map Toolbar: Modes, Continent/Subregion Focus, Isolate, Mastery Filter -->
@@ -1434,9 +1556,6 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
 
             <!-- Quick Launch Current Level Exam & Reset Map -->
             <div class="flex items-center gap-1.5">
-              <button id="quick-current-level-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition">
-                🎯 امتحان المستوى الحالي
-              </button>
               <button id="reset-map-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition">
                 إعادة ضبط الخريطة
               </button>
@@ -1444,7 +1563,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
           </div>
 
           <!-- Region Focus, Isolation & Mastery Status Filter -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+          <div id="map-filter-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
             <div>
               <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">التركيز على قارة</label>
               <select id="map-continent-filter" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold outline-none border border-transparent focus:border-sky-500">
@@ -1586,8 +1705,6 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
               <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-sky-300 dark:bg-sky-700"></span>تمت دراستها</span>
               <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-300 dark:bg-amber-600"></span>Learning — قيد التعلّم (1-2/3)</span>
               <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-rose-400 dark:bg-rose-600"></span>تحتاج مراجعة</span>
-              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500"></span>Saved — محفوظة (3/3)</span>
-              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#7c3aed"></span>🟣 متقنة بالثلاثة</span>
               <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#f97316"></span>أعلام فقط</span>
               <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#ec4899"></span>عواصم فقط</span>
               <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background:#2563eb"></span>مناطق فقط</span>
@@ -1623,9 +1740,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
         </div>
         <div id="disputed-setup-panel" data-no-translate class="hidden"></div>
         <div id="mastery-setup-panel" class="hidden space-y-3.5">
-          <div id="mastery-rule-line" class="px-3 py-2 rounded-xl bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800 font-semibold text-violet-900 dark:text-violet-200">
-            تُعدّ الدولة متقنة في مجال إذا أجبتَ صحيحاً على كل أسئلته، وتصبح بنفسجية 🟣 إذا أتقنت مجالاتها الثلاثة، وأي خطأ لاحق يُفقدك إتقان ذلك المجال فقط.
-          </div>
+          <div id="mastery-rule-line" class="intro-line px-3 py-2 rounded-xl bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800 font-semibold text-violet-900 dark:text-violet-200">أجب صح على كل أسئلة المجال لتتقنه 🟣، والخطأ يلغيه.</div>
           <div id="mastery-filter-mount"></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -1636,7 +1751,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
               </div>
             </div>
           </div>
-          <div><label class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">نوع الأسئلة</label><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><label class="qt-sw"><span class="qt-sw-t"><span class="qt-sw-h">🗺️ مكان الدولة</span><span class="qt-sw-s">أي دولة هذه؟</span></span><input type="checkbox" class="mastery-step-check qt-sw-in" value="location" checked /><span class="qt-sw-track" aria-hidden="true"></span></label><label class="qt-sw"><span class="qt-sw-t"><span class="qt-sw-h">🏳️ الأعلام</span><span class="qt-sw-s">هذا علم أي دولة؟</span></span><input type="checkbox" class="mastery-step-check qt-sw-in" value="flagname" checked /><span class="qt-sw-track" aria-hidden="true"></span></label><label class="qt-sw"><span class="qt-sw-t"><span class="qt-sw-h">🏛️ العواصم</span><span class="qt-sw-s">ما عاصمة هذه الدولة؟</span></span><input type="checkbox" class="mastery-step-check qt-sw-in" value="capital" checked /><span class="qt-sw-track" aria-hidden="true"></span></label></div>
+          <div><label class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">نوع الأسئلة <span class="qt-count mastery" data-qt-count="mastery-step-check" aria-live="polite">3/3</span></label><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><label class="qt-sw"><span class="qt-sw-t"><span class="qt-sw-h">🗺️ مكان الدولة</span><span class="qt-sw-s">أي دولة هذه؟</span></span><input type="checkbox" class="mastery-step-check qt-sw-in" value="location" checked /></label><label class="qt-sw"><span class="qt-sw-t"><span class="qt-sw-h">🏳️ الأعلام</span><span class="qt-sw-s">هذا علم أي دولة؟</span></span><input type="checkbox" class="mastery-step-check qt-sw-in" value="flagname" checked /></label><label class="qt-sw"><span class="qt-sw-t"><span class="qt-sw-h">🏛️ العواصم</span><span class="qt-sw-s">ما عاصمة هذه الدولة؟</span></span><input type="checkbox" class="mastery-step-check qt-sw-in" value="capital" checked /></label></div>
 </div>
           <label class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">
             <input id="mastery-exclude-micro" type="checkbox" class="w-4 h-4" />
@@ -1647,6 +1762,17 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
             <span>🏴 تضمين الأعلام غير الرسمية والإقليمية (أسئلة وخيارات الأعلام فقط)</span>
           </label>
           <div class="space-y-3.5">
+          <!-- Question order: ON = sequential (current order), OFF = random mix of map / flag / capital questions -->
+              <div class="opt-box px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <label for="mastery-order-toggle" class="block text-xs font-extrabold text-slate-800 dark:text-slate-100 cursor-pointer">ترتيب متسلسل للأسئلة <span class="seq-note">(<span>تعرض أسئلة الدولة بشكل متسلسل: المكان ثم العلم ثم العاصمة</span>)</span></label>
+                  <p id="mastery-order-hint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">متسلسل: أسئلة كل دولة معاً بالترتيب الحالي.</p><p class="order-help">مفعّل: أسئلة كل دولة ورا بعض. مطفأ: أسئلة مخلوطة عشوائياً بين الدول.</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input id="mastery-order-toggle" type="checkbox" checked class="sr-only peer" />
+                  <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-violet-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:right-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:-translate-x-5 shadow-xs"></div>
+                </label>
+              </div>
           <!-- Post-Answer Information Settings (mastery copy) -->
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
@@ -1674,26 +1800,10 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
             </div>
           </div>
 
-              <!-- Question order: ON = sequential (current order), OFF = random mix of map / flag / capital questions -->
-              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <label for="mastery-order-toggle" class="block text-xs font-extrabold text-slate-800 dark:text-slate-100 cursor-pointer">ترتيب متسلسل للأسئلة</label>
-                  <p id="mastery-order-hint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">متسلسل: أسئلة كل دولة معاً بالترتيب الحالي.</p>
-                </div>
-                <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                  <input id="mastery-order-toggle" type="checkbox" checked class="sr-only peer" />
-                  <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-violet-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:right-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:-translate-x-5 shadow-xs"></div>
-                </label>
               </div>
-          </div>
           <button id="start-mastery-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-gradient-to-l from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white text-sm font-extrabold shadow-sm transition">ابدأ امتحان الإتقان 🟣</button>
-          <button id="mastery-current-level-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition">🎯 امتحان المستوى الحالي مباشرة</button>
                   </div>
-          <div id="learning-setup-panel" class="space-y-3.5">
-          <div class="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-xs font-semibold text-sky-900 dark:text-sky-200 leading-relaxed">
-            امتحان التعلّم بـ <strong>4 أو 6 أو 8 خيارات</strong> لكل سؤال حسب مستوى الصعوبة.<br>
-            اختر النطاق وعدد الدول ونوع الأسئلة، وتحكّم فيما يظهر بعد الإجابة.
-          </div>
+          <div id="learning-setup-panel" class="intro-line space-y-3.5">اختبر نفسك بالخيارات أو بالبطاقات التعليمية.</div>
           <div id="exam-filter-mount"></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -1704,15 +1814,8 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
               </div>
             </div>
           </div>
-          <div><label class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">نوع الأسئلة</label><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><label class="qt-sw"><span class="qt-sw-t"><span class="qt-sw-h">🗺️ مكان الدولة</span><span class="qt-sw-s">أي دولة هذه؟</span></span><input type="checkbox" class="exam-step-check qt-sw-in" value="location" checked /><span class="qt-sw-track" aria-hidden="true"></span></label><label class="qt-sw"><span class="qt-sw-t"><span class="qt-sw-h">🏳️ الأعلام</span><span class="qt-sw-s">هذا علم أي دولة؟</span></span><input type="checkbox" class="exam-step-check qt-sw-in" value="flagname" checked /><span class="qt-sw-track" aria-hidden="true"></span></label><label class="qt-sw"><span class="qt-sw-t"><span class="qt-sw-h">🏛️ العواصم</span><span class="qt-sw-s">ما عاصمة هذه الدولة؟</span></span><input type="checkbox" class="exam-step-check qt-sw-in" value="capital" checked /><span class="qt-sw-track" aria-hidden="true"></span></label></div>
+          <div><label class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">نوع الأسئلة <span class="qt-count exam" data-qt-count="exam-step-check" aria-live="polite">3/3</span></label><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><label class="qt-sw"><span class="qt-sw-t"><span class="qt-sw-h">🗺️ مكان الدولة</span><span class="qt-sw-s">أي دولة هذه؟</span></span><input type="checkbox" class="exam-step-check qt-sw-in" value="location" checked /></label><label class="qt-sw"><span class="qt-sw-t"><span class="qt-sw-h">🏳️ الأعلام</span><span class="qt-sw-s">هذا علم أي دولة؟</span></span><input type="checkbox" class="exam-step-check qt-sw-in" value="flagname" checked /></label><label class="qt-sw"><span class="qt-sw-t"><span class="qt-sw-h">🏛️ العواصم</span><span class="qt-sw-s">ما عاصمة هذه الدولة؟</span></span><input type="checkbox" class="exam-step-check qt-sw-in" value="capital" checked /></label></div>
 </div>
-<select id="exam-type-select" style="display:none" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold outline-none border border-transparent focus:border-sky-500">
-                  <option value="comprehensive">امتحان شامل (1. الموقع على الخريطة ← 2. العلم ← 3. العاصمة)</option>
-                  <option value="current_level">امتحان المستوى الحالي (اختبار الجوانب الثلاثة لكل دولة)</option>
-                  <option value="location">اختبار تحديد المواقع على الخريطة فقط</option>
-                  <option value="flag">اختبار الأعلام فقط</option>
-                  <option value="capital">اختبار العواصم فقط</option>
-                </select>
           <div>
             <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">مستوى الصعوبة</label>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold">
@@ -1731,6 +1834,17 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
             <span>🏴 تضمين الأعلام غير الرسمية والإقليمية (أسئلة وخيارات الأعلام فقط)</span>
           </label>
           <div class="space-y-3.5">
+          <!-- Question order: ON = sequential (current order), OFF = random mix of map / flag / capital questions -->
+              <div class="opt-box px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <label for="exam-order-toggle" class="block text-xs font-extrabold text-slate-800 dark:text-slate-100 cursor-pointer">ترتيب متسلسل للأسئلة <span class="seq-note">(<span>تعرض أسئلة الدولة بشكل متسلسل: المكان ثم العلم ثم العاصمة</span>)</span></label>
+                  <p id="exam-order-hint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">متسلسل: أسئلة كل دولة معاً بالترتيب الحالي.</p><p class="order-help">مفعّل: أسئلة كل دولة ورا بعض. مطفأ: أسئلة مخلوطة عشوائياً بين الدول.</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input id="exam-order-toggle" type="checkbox" checked class="sr-only peer" />
+                  <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-sky-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:right-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:-translate-x-5 shadow-xs"></div>
+                </label>
+              </div>
           <!-- Post-Answer Information Settings (4 Independent Toggles) -->
               <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
@@ -1759,22 +1873,9 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
               </div>
 
 
-          <!-- Question order: ON = sequential (current order), OFF = random mix of map / flag / capital questions -->
-              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <label for="exam-order-toggle" class="block text-xs font-extrabold text-slate-800 dark:text-slate-100 cursor-pointer">ترتيب متسلسل للأسئلة</label>
-                  <p id="exam-order-hint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">متسلسل: أسئلة كل دولة معاً بالترتيب الحالي.</p>
-                </div>
-                <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                  <input id="exam-order-toggle" type="checkbox" checked class="sr-only peer" />
-                  <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-sky-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:right-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:-translate-x-5 shadow-xs"></div>
-                </label>
-              </div>
           </div>
           <button id="start-exam-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-gradient-to-l from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white text-sm font-extrabold shadow-sm transition">ابدأ الامتحان الآن 🚀</button>
-          <button id="preset-current-level-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition">🎯 امتحان المستوى الحالي مباشرة</button>
-          </div>
-        </div>
+                  </div>
 
         <!-- Active Exam Arena -->
         <div id="exam-active-view" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-3.5">
@@ -1911,6 +2012,8 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       <!-- VIEW 3: SMART SPACED-REPETITION REVIEW                              -->
       <!-- =================================================================== -->
       <section id="view-review" class="hidden space-y-4">
+<h2 class="text-lg font-extrabold">🔁 المراجعة الذكية</h2>
+<div id="top-mistakes" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">المراجعة الذكية والتكرار المتباعد</h2>
@@ -2036,6 +2139,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
                   ⬆️ استيراد ملف
                   <input id="stats-import-input" type="file" accept=".json,application/json" class="hidden" />
                 </label>
+                <button id="stats-offline-btn" type="button" title="تحميل نسخة الأوفلاين (تعمل بدون إنترنت)" class="offline-copy-trigger px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition"><span>📴 تحميل نسخة الأوفلاين</span></button>
                 <button id="stats-reset-btn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-extrabold transition">تصفير التقدم</button>
               </div>
             </div>
@@ -2540,6 +2644,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       [["learning", "exam-step-check", "exam-order-toggle", "exam-order-hint"], ["mastery", "mastery-step-check", "mastery-order-toggle", "mastery-order-hint"]].forEach(([kind, cls, orderId, hintId]) => {
         const on = getPreferredSteps(kind);
         document.querySelectorAll("." + cls).forEach(cb => { cb.checked = on.includes(cb.value); });
+        if (typeof window.updateQtCount === "function") window.updateQtCount();
         const ord = document.getElementById(orderId);
         if (ord) ord.checked = isSequentialOrder(kind);
         const hint = document.getElementById(hintId);
@@ -3061,6 +3166,8 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       const baseSize = new Map();
       const areaPx = new Map();
       const anchorPt = new Map();
+      const pieces = new Map();     // id -> [{ pt, size }] for countries made of several pieces
+      const landSize = new Map();   // id -> size (px) of the biggest single piece
       worldGeoFeatures.forEach(f => {
         const c = COUNTRY_BY_NUM_ID.get(Number(f.id));
         if (!c) return;
@@ -3072,6 +3179,21 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
           const ar = path.area(f);
           if (isFinite(ar)) areaPx.set(c.id, (areaPx.get(c.id) || 0) + ar);
           if (ct && isFinite(ct[0]) && isFinite(ct[1])) anchorPt.set(c.id, ct);
+          // Countries made of several separate pieces: remember the size and centre of every piece, so a label can
+          // follow whichever island the user zooms in on (the whole-country box can be as wide as the world)
+          if (f.geometry && f.geometry.type === "MultiPolygon" && f.geometry.coordinates.length > 1) {
+            const list = [];
+            f.geometry.coordinates.forEach(poly => {
+              const pf = { type: "Feature", geometry: { type: "Polygon", coordinates: poly } };
+              const pb = path.bounds(pf), pc = path.centroid(pf);
+              const psz = Math.max(pb[1][0] - pb[0][0], pb[1][1] - pb[0][1]);
+              if (isFinite(psz) && pc && isFinite(pc[0]) && isFinite(pc[1])) list.push({ pt: pc, size: psz });
+            });
+            if (list.length) {
+              pieces.set(c.id, (pieces.get(c.id) || []).concat(list));
+              landSize.set(c.id, Math.max(...pieces.get(c.id).map(q => q.size)));
+            }
+          }
         } catch (e) {}
       });
       if (!options.isExamMap) mainMapState.baseSize = baseSize;
@@ -3126,7 +3248,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
           let cls = "country-shape";
           if (c && !options.isExamMap && mainMapState.selectedCountryId === c.id) cls += " selected-country";
           if (c && options.blueHighlightId === c.id) cls += " quiz-target-blue";
-          if (c && tinySet.has(c.id)) cls += " tiny-shape";
+          if (c && tinySet.has(c.id) && !["SG","MY","ID","TL","BN","PH"].includes(c.id)) cls += " tiny-shape";
           return cls;
         })
         .attr("fill", d => {
@@ -3156,7 +3278,73 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
           .attr("d", path);
       }
 
-      // 3. Microstates & Small Islands Layer (Proportional Dots at Exact Coordinates)
+      const hulls = g.append("g").attr("class", "arch-layer");
+      // invisible hit areas (same shape as each rope) sit UNDER the countries: a tap on the water inside a rope picks that country,
+      // while land of any country still receives its own taps
+      const hitLayer = g.insert("g", ".countries-layer").attr("class", "arch-hit-layer");
+    // Rope frames: a closed outline pulled tight around the islands of ONE small island / archipelago state
+    // (like a rope around posts), with no padding at all. Only island states whose islands are scattered
+    // (two or more pieces) get one; land-connected microstates, lone islands and far-off islands of big
+    // countries get none. Frames are made of the real island outlines only, so they never exceed them.
+    const NO_FRAME_IDS = new Set([702, 458, 360, 626, 96, 608]);
+    // ISO numeric ids of the small island / archipelago states
+    const ISLAND_STATE_IDS = new Set([48, 462, 132, 678, 480, 690, 174, 470, 44, 52, 780, 212, 662, 670, 308, 28, 659, 242, 90, 548, 583, 585, 584, 296, 520, 882, 776, 798]);
+    const proj = path.projection();
+    const worldW = proj([179, 0])[0] - proj([-179, 0])[0];
+    const validPt = q => q && isFinite(q[0]) && isFinite(q[1]);
+    const addOutline = (key, pieces) => {   // pieces: one ring ([lon, lat] list) per island
+      if (NO_FRAME_IDS.has(Number(key)) || !ISLAND_STATE_IDS.has(Number(key))) return;
+      const P = pieces.map(r => r.map(ll => proj(ll)).filter(validPt)).filter(r => r.length >= 3);
+      if (P.length < 2) return;
+      const cx = P.map(r => d3.mean(r, q => q[0]));
+      const lo = Math.min(...cx), hi = Math.max(...cx), mid = (lo + hi) / 2;
+      // a chain that crosses the date line is framed separately on each side of the map
+      (hi - lo > worldW / 2 ? [P.filter((_, i) => cx[i] < mid), P.filter((_, i) => cx[i] >= mid)] : [P]).forEach(set => {
+        if (set.length < 2) return;
+        const h = d3.polygonHull(set.flat());
+        if (h && h.length >= 3) {
+          const dStr = "M" + h.join("L") + "Z";
+          hulls.append("path").attr("class", "arch-outline").attr("data-key", key).attr("d", dStr);
+          hitLayer.append("path").attr("class", "arch-hit").attr("d", dStr).datum({ id: key })
+            .on("click", () => {
+              const c = COUNTRY_BY_NUM_ID.get(Number(key));
+              if (!c) return;
+              if (options.isExamMap) { if (options.onPick) options.onPick(c); return; }
+              selectCountryOnMap(c.id, false);
+            });
+        }
+      });
+    };
+    const center = ring => d3.geoCentroid({ type: "MultiPoint", coordinates: ring });
+    const thin = (ring, max) => ring.filter((_, i) => i % Math.ceil(ring.length / max) === 0);
+    worldGeoFeatures.forEach(f => {
+      if (!f.geometry) return;
+      const key = String(f.id || (f.properties && f.properties.name) || "");
+      if (!ISLAND_STATE_IDS.has(Number(key))) return;
+      const polys = (f.geometry.type === "MultiPolygon" ? f.geometry.coordinates : [f.geometry.coordinates])
+        .map(q => ({ ring: q[0], c: center(q[0]) }));
+      if (polys.length < 2) return;
+      // group neighbouring islands (about 900 km) so one chain of islands shares one rope
+      const groups = [];
+      polys.forEach(q => {
+        const near = groups.filter(gr => gr.some(o => d3.geoDistance(o.c, q.c) < 0.14));
+        const merged = [q].concat(...near);
+        near.forEach(gr => groups.splice(groups.indexOf(gr), 1));
+        groups.push(merged);
+      });
+      groups.forEach(gr => addOutline(key, gr.map(q => thin(q.ring, 400))));
+    });
+    if (!options.isExamMap) {
+      // hovering (or tapping) any island lights up every frame that belongs to the same country
+      const light = event => {
+        const d = d3.select(event.target).datum();
+        const key = d ? String(d.numId || d.id || (d.properties && d.properties.name) || "") : "";
+        hulls.selectAll("path").classed("on", function () { return this.getAttribute("data-key").replace(/^0+/, "") === key.replace(/^0+/, ""); });
+      };
+      g.on("pointerover.arch", light).on("click.arch", light);
+    }
+
+    // 3. Microstates & Small Islands Layer (Proportional Dots at Exact Coordinates)
       const microGroup = g.append("g").attr("class", "microstates-layer");
 
       const microNodes = microGroup.selectAll("g.micro-node")
@@ -3215,6 +3403,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
           })
           .style("display", "none");
 
+        labelNodes.on("click", (event, c) => { event.stopPropagation(); selectCountryOnMap(c.id, false); });
         labelNodes.append("text")
           .attr("class", "map-label-name")
           .attr("x", 0)
@@ -3234,13 +3423,15 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
         const calloutsG = svg.append("g").attr("class", "callouts-layer").style("pointer-events", "none");
         const nodes = new Map();
         COUNTRIES_DATA.forEach(c => {
-          const gg = calloutsG.append("g").style("display", "none");
-          const line = gg.append("line").attr("class", "callout-line");
+          const gg = calloutsG.append("g").style("display", "none").style("pointer-events", "all").style("cursor", "pointer")
+            .on("click", event => { event.stopPropagation(); selectCountryOnMap(c.id, false); });
+          const hitBox = gg.append("rect").attr("class", "callout-hit").attr("fill", "transparent");
+          const line = gg.append("line").attr("class", "callout-line").style("pointer-events", "none");
           const nm = gg.append("text").attr("class", "callout-name");
           const cp = gg.append("text").attr("class", "callout-cap");
-          nodes.set(c.id, { gg, line, nm, cp, c });
+          nodes.set(c.id, { gg, line, nm, cp, c, hitBox });
         });
-        mainMapState.calloutCtx = { g: calloutsG, nodes, baseSize, anchorPt, projection };
+        mainMapState.calloutCtx = { g: calloutsG, nodes, baseSize, anchorPt, projection, pieces, landSize };
       }
 
       // 4c. Exam answer labels (country name + capital) drawn right on the map AFTER answering.
@@ -3384,7 +3575,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       const padY = 1.5;
 
       const cctx = mainMapState.calloutCtx;
-      const baseOf = c => (cctx && cctx.baseSize.get(c.id)) || 0;
+      const baseOf = c => (cctx && ((cctx.landSize && cctx.landSize.get(c.id)) || cctx.baseSize.get(c.id))) || 0;
       const calloutSet = new Set();
       // A country gets an external callout when its shape is smaller than its normal in-map label would be
       if (cctx && k >= 2.8) {
@@ -3452,36 +3643,56 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
         cctx.nodes.forEach(n => n.gg.style("display", "none"));
         const order = [...calloutSet].map(id => COUNTRY_BY_ID.get(id)).filter(Boolean)
           .sort((a, b) => (mainMapState.selectedCountryId === b.id) - (mainMapState.selectedCountryId === a.id));
-        const dirs = [-45, -135, 45, 135, 0, 180, -90, 90].map(d => [Math.cos(d * Math.PI / 180), Math.sin(d * Math.PI / 180)]);
-        const gaps = [12, 28, 46, 66];
+        const dirs = [-45, -135, 45, 135, 0, 180, -90, 90, -22, -158, 22, 158, -68, -112, 68, 112].map(d => [Math.cos(d * Math.PI / 180), Math.sin(d * Math.PI / 180)]);
+        const gaps = [12, 28, 46, 66, 92, 124, 160];
+        const hit = (a, b) => a.minX < b.maxX && a.maxX > b.minX && a.minY < b.maxY && a.maxY > b.minY;
+        const overlapArea = (a, b) => Math.max(0, Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX)) * Math.max(0, Math.min(a.maxY, b.maxY) - Math.max(a.minY, b.minY));
         order.forEach(c => {
           if (!isCountryVisibleInFilter(c)) return;
-          const ap = cctx.anchorPt.get(c.id) || cctx.projection(c.coords);
-          if (!ap) return;
-          const cx = ap[0] * transform.k + transform.x;
-          const cy = ap[1] * transform.k + transform.y;
-          if (cx < -20 || cx > viewW + 20 || cy < -20 || cy > viewH + 20) return;
-          const r = Math.max(1.5, baseOf(c) * k / 2);
+          // anchor: for a country made of several pieces, the biggest piece that is on screen right now
+          let cx, cy, pieceSize = baseOf(c);
+          const pcs = cctx.pieces && cctx.pieces.get(c.id);
+          if (pcs && pcs.length) {
+            let best = null;
+            pcs.forEach(q => {
+              const qx = q.pt[0] * transform.k + transform.x, qy = q.pt[1] * transform.k + transform.y;
+              if (qx < -20 || qx > viewW + 20 || qy < -20 || qy > viewH + 20) return;
+              if (!best || q.size > best.size) best = { x: qx, y: qy, size: q.size };
+            });
+            if (!best) return;
+            cx = best.x; cy = best.y; pieceSize = best.size;
+          } else {
+            const ap = cctx.anchorPt.get(c.id) || cctx.projection(c.coords);
+            if (!ap) return;
+            cx = ap[0] * transform.k + transform.x;
+            cy = ap[1] * transform.k + transform.y;
+            if (cx < -20 || cx > viewW + 20 || cy < -20 || cy > viewH + 20) return;
+          }
+          const r = Math.max(1.5, pieceSize * k / 2);
           const W = Math.max(c.name.length * 5.4, c.capital.length * 4.4) + 6;
           const H = 22;
-          let chosen = null;
+          let chosen = null, fallback = null;
           for (const gap of gaps) {
             for (const [dx, dy] of dirs) {
               const px = cx + dx * (r + gap), py = cy + dy * (r + gap);
               const lx = px + dx * W / 2, ly = py + dy * H / 2;
               const box = { minX: lx - W / 2, maxX: lx + W / 2, minY: ly - H / 2, maxY: ly + H / 2 };
-              if (box.minX < 2 || box.maxX > viewW - 2 || box.minY < 2 || box.maxY > viewH - 2) continue;
-              if (placedBoxes.some(b => box.minX < b.maxX && box.maxX > b.minX && box.minY < b.maxY && box.maxY > b.minY)) continue;
-              chosen = { dx, dy, px, py, lx, ly, box };
-              break;
+              const outside = box.minX < 2 || box.maxX > viewW - 2 || box.minY < 2 || box.maxY > viewH - 2;
+              const clash = placedBoxes.filter(b => hit(box, b));
+              if (!outside && !clash.length) { chosen = { dx, dy, px, py, lx, ly, box }; break; }
+              // remember the least bad spot, so a name is never left out just because the area is crowded
+              const cost = clash.reduce((t, b) => t + overlapArea(box, b), 0) + (outside ? 400 : 0) + gap;
+              if (!fallback || cost < fallback.cost) fallback = { dx, dy, px, py, lx, ly, box, cost };
             }
             if (chosen) break;
           }
+          if (!chosen) chosen = fallback;
           if (!chosen) return;
           placedBoxes.push(chosen.box);
           const n = cctx.nodes.get(c.id);
           n.gg.style("display", null);
           n.line.attr("x1", cx + chosen.dx * (r + 1.5)).attr("y1", cy + chosen.dy * (r + 1.5)).attr("x2", chosen.px).attr("y2", chosen.py);
+          n.hitBox.attr("x", chosen.box.minX).attr("y", chosen.box.minY).attr("width", chosen.box.maxX - chosen.box.minX).attr("height", chosen.box.maxY - chosen.box.minY);
           n.nm.attr("x", chosen.lx).attr("y", chosen.ly - 1.5).text(c.name);
           n.cp.attr("x", chosen.lx).attr("y", chosen.ly + 8.5).text(c.capital);
         });
@@ -4135,10 +4346,10 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
     const isSmallOrIsland = c => Boolean(c.isMicro) || EXCLUDED_SMALL_ISLAND_IDS.has(c.id);
     const EXAM_STATUSES = [
       ["all", "🌐 كل الدول"],
-      ["notStudied", "🆕 لم تُدرس بعد"],
-      ["unknown", "❓ اللي ما عرفتها"],
+      
+      
       ["previouslyIncorrect", "❌ أخطأت فيها سابقاً"],
-      ["inProgress", "🔄 قيد التعلّم"]
+      
     ];
     const MASTERY_EXTRA_STATUSES = [
       ["unmasteredLocation", "🗺️ دول غير متقنة في المكان"],
@@ -4747,6 +4958,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
     }
 
     function setExamMode(mode) {
+      currentExamTab = mode;
       const setup = document.getElementById("exam-setup-view");
       const setupBody = setup.querySelector(":scope > .fit-inner") || setup; // Part 4 wraps the form once so it can be scaled to fit
       Array.from(setupBody.children).forEach(el => {
@@ -4763,6 +4975,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       refreshResumeBanner();
       if (mode === "mastery") { masteryFilter && masteryFilter.refresh(); updateMasteryAvailableCount(); renderMasteredList(); }
       else if (learningFilter) learningFilter.refresh();
+      syncNavTabs();
     }
 
     function renderMasteredList() {
@@ -4904,6 +5117,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
     function scheduleAutoNext() {
       cancelAutoNext();
       if (!autoNextOn || !activeExam) return;
+      if (typeof isFlashcardExam === "function" && isFlashcardExam()) return; // auto-next never applies to flashcards
       const idx = activeExam.currentIndex;
       autoNextTimer = setTimeout(() => {
         autoNextTimer = null;
@@ -4994,7 +5208,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       const cs = activeExam.testedCountryIds.map(id => COUNTRY_BY_ID.get(id)).filter(Boolean);
       lastExamConfig = isM
         ? { mode: "mastery", countries: cs, count: cs.length, scope: d.scope, steps, onlyMissing: false, currentLevel: !!d.currentLevel }
-        : { countries: cs, count: cs.length, type: d.currentLevel ? "current_level" : "custom", difficulty: activeExam.difficulty, scope: d.scope, steps, currentLevel: !!d.currentLevel };
+        : { countries: cs, count: cs.length, type: d.currentLevel ? "comprehensive" : "custom", difficulty: activeExam.difficulty, scope: d.scope, steps, currentLevel: !!d.currentLevel };
       switchMainView("exams", false);
       document.getElementById("view-exams").classList.toggle("mastery-mode", isM);
       document.getElementById("exam-setup-view").classList.add("hidden");
@@ -5031,7 +5245,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
 
       const isMastery = activeExam.mode === "mastery";
       const diffRaw = activeExam.difficulty;
-      const isFlash = !isMastery && diffRaw === "flashcards";
+      const isFlash = isMastery || diffRaw === "flashcards";
       const diff = diffRaw;
       const isLocate = q.stepType === "locate";
       const kind = distractorKind(q.stepType);
@@ -5169,7 +5383,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
     // Progress is recorded exactly like a normal answer (same pillars, counters, failed list, review data).
     // =========================================================================
     function isFlashcardExam() {
-      return !!activeExam && activeExam.mode !== "mastery" && activeExam.difficulty === "flashcards";
+      return !!activeExam && (activeExam.mode === "mastery" || activeExam.difficulty === "flashcards");
     }
 
     function renderFlashcardPanel(q) {
@@ -5248,8 +5462,15 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       didnt.className = "fc-didnt";
       didnt.textContent = "❌ ما عرفتها";
       didnt.addEventListener("click", () => rateFlashcard(false));
+      const unsure = document.createElement("button");
+      unsure.type = "button";
+      unsure.id = "flash-unsure-btn";
+      unsure.className = "fc-unsure";
+      unsure.textContent = "🤔 عرفتها لكن مش متأكد";
+      unsure.addEventListener("click", () => rateFlashcard(false)); // counted as wrong, exactly like "didn't know it"
       rate.appendChild(knew);
       rate.appendChild(didnt);
+      rate.appendChild(unsure);
 
       const grid = document.getElementById("exam-options-grid");
       grid.innerHTML = "";
@@ -5268,11 +5489,21 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       if (knew) activeExam.correctCount += 1; else activeExam.wrongCount += 1;
       const pillar = PILLAR_OF[q.stepType] || q.stepType;
       recordPillarResult(q.country.id, pillar, !!knew);
+      if (knew && activeExam.mode === "mastery") {
+        const key = q.country.id + ":" + pillar;
+        const left = activeExam.queue.slice(activeExam.currentIndex + 1).some(x => x.country.id + ":" + (PILLAR_OF[x.stepType] || x.stepType) === key);
+        if (!left && !activeExam.failedKeys.has(key)) {
+          if (!isUnofficialId(q.country.id)) setMasteryDomain(q.country.id, pillar, true);
+          else if (pillar === "flag" && window.__UNOFF && window.__UNOFF.mark) window.__UNOFF.mark(q.country.id.slice(2), true);
+          saveAppState(); updateAllUIProgress(); refreshMainMapColors();
+        }
+      }
       activeExam.pendingConfidence = null;
       recordLearningAction(1);
       if (!knew) {
         if (!activeExam.failedIds) activeExam.failedIds = new Set();
         activeExam.failedIds.add(q.country.id);
+ if (activeExam.mode === "mastery") activeExam.failedKeys.add(q.country.id + ":" + pillar);
       }
       activeExam.currentIndex += 1;
       renderCurrentExamQuestion();
@@ -5492,7 +5723,8 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
     }
 
     function finishAndShowExamSummary() {
-      if (!activeExam) return;
+      if (!activeExam || activeExam.ended) return;
+      activeExam.ended = true;
       clearExamResume();
       const total = activeExam.queue.length;
       const correct = activeExam.correctCount;
@@ -5519,7 +5751,15 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
         // Wrong or "not sure" answers never add mastery (and never remove mastery of other elements).
         const earned = new Set();
         activeExam.queue.forEach(q => {
-          if (isUnofficialId(q.country.id)) return;
+          if (isUnofficialId(q.country.id)) {
+            // unofficial / regional flag asked inside a Mastery exam: tracked separately (never touches the 194-country progress)
+            const ud = PILLAR_OF[q.stepType];
+            if (ud === "flag" && window.__UNOFF && window.__UNOFF.mark) {
+              const uk = q.country.id + ":" + ud;
+              window.__UNOFF.mark(q.country.id.slice(2), !(activeExam.failedKeys.has(uk) || uncertainKeys.has(uk)));
+            }
+            return;
+          }
           const d = PILLAR_OF[q.stepType];
           const key = q.country.id + ":" + d;
           if (activeExam.failedKeys.has(key) || uncertainKeys.has(key)) return;
@@ -5599,6 +5839,66 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
     // =========================================================================
     // 7. SMART REVIEW, STATISTICS & NAVIGATION HELPERS
     // =========================================================================
+    // ---- Main-page progress cards (places / capitals / flags with overflow beyond 194) ----
+    function unoffMasteredCount() {
+      try { return window.__UNOFF && typeof window.__UNOFF.masteredCount === "function" ? window.__UNOFF.masteredCount() : 0; } catch (e) { return 0; }
+    }
+    function updateStepPercents() {
+  document.querySelectorAll(".exam-step-check,.mastery-step-check").forEach(cb => {
+    const box = cb.closest("label"); const host = box && box.querySelector(".qt-sw-t"); if (!host) return;
+    const d = PILLAR_OF[cb.value] || cb.value;
+    const n = COUNTRIES_DATA.filter(c => peekMasteryDomain(c.id, d)).length, pct = Math.round(n / 194 * 100);
+    let el = host.querySelector(".step-stat");
+    if (!el) { el = document.createElement("span"); el.className = "step-stat"; host.appendChild(el); }
+    el.innerHTML = `<span class="step-row"><span>متقن <bdi dir="ltr">${n} / 194</bdi></span><b>${pct}%</b></span><span class="step-bar"><i style="width:${Math.min(100, pct)}%"></i></span>`;
+  });
+}
+function renderTopMistakes() {
+  const root = document.getElementById("top-mistakes"); if (!root) return;
+  root.innerHTML = "";
+  [["location","📍 مواقع الدول الأكثر خطأً"],["flag","🏳️ الأعلام الأكثر خطأً"],["capital","🏛️ العواصم الأكثر خطأً"]].forEach(([pl, title]) => {
+    const n = c => ((getCountryProgress(c.id).incorrectPillars || {})[pl] || 0);
+    const list = COUNTRIES_DATA.filter(c => n(c) > 0).sort((a, b) => n(b) - n(a));
+        const practice = list.slice(0, 15);
+    const card = document.createElement("div");
+    card.className = "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-2";
+    card.innerHTML = `<h3 class="text-sm font-extrabold">${title}</h3>` + (list.length
+      ? `<button type="button" class="w-full py-2.5 rounded-xl bg-sky-600 text-white text-sm font-extrabold">تدرّب بالبطاقات (${practice.length})</button><div class="rv-scroll" tabindex="0">` + list.map(c => `<div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-bold"><img src="${getFlagUrl(c.iso2)}" alt="" class="w-8 h-5 object-contain"><span class="flex-1">${c.name}</span><span class="text-rose-600">${n(c)} ✕</span></div>`).join("") + `</div>`
+      : `<p class="text-xs text-slate-400">لا أخطاء هنا بعد. ستظهر بعد أول إجابة خاطئة.</p>`);
+    const b = card.querySelector("button");
+    if (b) b.addEventListener("click", () => launchExam({ countries: practice, count: practice.length, type: "custom", difficulty: "flashcards", scope: title, steps: [PILLAR_DEFAULT_STEP[pl]] }));
+    root.appendChild(card);
+  });
+}
+function updateHomeStats() {
+      if (!document.getElementById("home-stats") || typeof COUNTRIES_DATA === "undefined") return;
+      const BASE = 194;
+      const loc = COUNTRIES_DATA.filter(c => peekMasteryDomain(c.id, "location")).length;
+      const cap = COUNTRIES_DATA.filter(c => peekMasteryDomain(c.id, "capital")).length;
+      const flagOfficial = COUNTRIES_DATA.filter(c => peekMasteryDomain(c.id, "flag")).length;
+      const extra = unoffMasteredCount();
+      const set = (key, n, label) => {
+        const pct = Math.round(n / BASE * 100);
+        const el = (id) => document.getElementById("hs-" + key + id);
+        el("-pct").textContent = pct + "%";
+        el("-count").textContent = n;
+        el("-bar").style.width = Math.min(100, n / BASE * 100) + "%";
+        const tr = el("-track"); tr.setAttribute("aria-valuenow", String(Math.min(100, pct)));
+        const card = document.getElementById("hs-" + key);
+        const over = n > BASE;
+        card.classList.toggle("is-over", over);
+        card.title = label + ": " + n + " / " + BASE + " (" + pct + "%)";
+        return over;
+      };
+      updateStepPercents();
+ set("loc", loc, "الأماكن");
+      set("cap", cap, "العواصم");
+      const over = set("flag", flagOfficial + extra, "الأعلام");
+      const ov = document.getElementById("hs-flag-over");
+      if (ov) ov.textContent = over ? "+" + (flagOfficial + extra - BASE) + " ✨" : "";
+    }
+    document.addEventListener("unoff-progress", () => { try { updateHomeStats(); } catch (e) {} });
+
     function updateAllUIProgress() {
       const mastered = COUNTRIES_DATA.filter(c => getCountryStatus(c.id) === "mastered").length;
       // Statistics labelled "mastery" count only elements demonstrated in Mastery Exams;
@@ -5608,7 +5908,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       const capDone = COUNTRIES_DATA.filter(c => peekMasteryDomain(c.id, "capital")).length;
       const trueMastered = COUNTRIES_DATA.filter(c => MASTERY_DOMAINS.every(d => peekMasteryDomain(c.id, d))).length;
 
-      document.getElementById("header-mastered-count").textContent = mastered;
+      const savedPillEl = document.getElementById("header-mastered-count"); if (savedPillEl) savedPillEl.textContent = mastered;
       const examMasteredEl = document.getElementById("header-exam-mastered-count");
       if (examMasteredEl) examMasteredEl.textContent = COUNTRIES_DATA.filter(c => isCountryMastered(c.id)).length;
       renderMasteredList();
@@ -5626,25 +5926,18 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       document.getElementById("stat-flag-count").textContent = flagDone;
       document.getElementById("stat-cap-pct").textContent = `${Math.round((capDone / 194) * 100)}%`;
       document.getElementById("stat-cap-count").textContent = capDone;
+      updateHomeStats();
 
       const contBars = document.getElementById("stat-continents-bars");
       if (contBars) {
         contBars.innerHTML = "";
         CONTINENTS_ORDER.forEach(cont => {
           const list = COUNTRIES_DATA.filter(c => c.continent === cont);
-          const m = list.filter(c => MASTERY_DOMAINS.every(d => peekMasteryDomain(c.id, d))).length;
-          const pct = Math.round((m / list.length) * 100);
-          contBars.innerHTML += `
-            <div class="space-y-1">
-              <div class="flex justify-between text-xs font-bold">
-                <span>${cont}</span>
-                <span>${m}/${list.length} (${pct}%)</span>
-              </div>
-              <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                <div class="h-full bg-emerald-500 rounded-full transition-all" style="width:${pct}%"></div>
-              </div>
-            </div>
-          `;
+          const rows = [["location","📍 الأماكن","#059669"],["capital","🏛️ العواصم","#9333ea"],["flag","🏳️ الأعلام","#4f46e5"]].map(([d, label, color]) => {
+            const n = list.filter(c => peekMasteryDomain(c.id, d)).length, pct = Math.round(n / list.length * 100);
+            return `<div class="cont-m" style="--c:${color}"><div class="cont-top"><span>${label}</span><bdi dir="ltr">${n} / ${list.length}</bdi></div><b>${pct}%</b><span class="step-bar"><i style="width:${pct}%"></i></span></div>`;
+          }).join("");
+          contBars.innerHTML += `<div class="cont-block"><h4>${cont} <small>(${list.length} دولة)</small></h4>${cont === "أوقيانوسيا" ? `<p class="cont-note">أستراليا ونيوزيلندا وبابوا غينيا الجديدة وجزر المحيط الهادئ</p>` : ""}<div class="cont-grid">${rows}</div></div>`;
         });
       }
 
@@ -5700,7 +5993,8 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       document.getElementById("rev-partial-count").textContent = partialCountries.length;
       document.getElementById("rev-due-count").textContent = dueCountries.length;
 
-      renderReviewBucket("rev-mistakes-list", mistakeCountries);
+      renderTopMistakes();
+ renderReviewBucket("rev-mistakes-list", mistakeCountries);
       renderReviewBucket("rev-partial-list", partialCountries);
       renderReviewBucket("rev-due-list", dueCountries);
       document.getElementById("rev-unsure-count").textContent = uncertainCountries.length;
@@ -5755,18 +6049,35 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       });
     }
 
+    // Six top tabs -> four screens. Learning / Mastery / Unofficial flags all live on the "exams" screen (each tab selects its own setup panel).
+    const EXAM_TABS = { learning: true, mastery: true, disputed: true };
+    const NAV_ACTIVE = "nav-tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs transition whitespace-nowrap flex items-center gap-1";
+    const NAV_IDLE = "nav-tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap flex items-center gap-1";
+    let currentMainView = "map", currentExamTab = "learning";
+
+    function activeNavKey() {
+      if (currentMainView !== "exams") return currentMainView;
+      if (typeof activeExam !== "undefined" && activeExam) return activeExam.mode === "mastery" ? "mastery" : "learning";
+      return currentExamTab;
+    }
+    function syncNavTabs() {
+      const key = activeNavKey();
+      document.querySelectorAll(".nav-tab-btn").forEach(btn => {
+        const active = btn.dataset.nav === key;
+        btn.className = active ? NAV_ACTIVE : NAV_IDLE;
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    }
+
     function switchMainView(viewName, resetExam = true) {
+      currentMainView = viewName;
       ["map", "exams", "review", "stats"].forEach(v => {
         const sec = document.getElementById(`view-${v}`);
         if (sec) sec.classList.toggle("hidden", v !== viewName);
       });
-
-      document.querySelectorAll(".nav-tab-btn").forEach(btn => {
-        const active = btn.dataset.nav === viewName;
-        btn.className = active
-          ? "nav-tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs transition whitespace-nowrap flex items-center gap-1"
-          : "nav-tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap flex items-center gap-1";
-      });
+      const hs = document.getElementById("home-stats");
+      
+      syncNavTabs();
 
       if (viewName === "exams" && resetExam && !activeExam) {
         resetExamViewToSetup();
@@ -5786,73 +6097,161 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       refreshMainMapColors();
     }
 
-    // ---- Offline copy: downloads every online dependency and saves ONE html file that works without internet ----
+    // ---- Offline copy: gathers every online dependency and builds ONE html file that works without internet ----
+    // Step 1 (async): download + assemble.  Step 2 (fresh tap): save through share-sheet / download / new tab,
+    // so Safari and Chrome (desktop + mobile) never block the download for lacking a direct user gesture.
+    const OFFLINE_SRC = {
+      d3: ["https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js", "https://unpkg.com/d3@7/dist/d3.min.js", "https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"],
+      topojson: ["https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js", "https://unpkg.com/topojson-client@3/dist/topojson-client.min.js", "https://cdnjs.cloudflare.com/ajax/libs/topojson-client/3.1.0/topojson-client.min.js"],
+      tailwind: ["https://cdn.tailwindcss.com", "https://cdn.tailwindcss.com/3.4.17"],
+      topo110: ["https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json", "https://unpkg.com/world-atlas@2/countries-110m.json"],
+      topo10: ["https://cdn.jsdelivr.net/npm/world-atlas@2/countries-10m.json", "https://unpkg.com/world-atlas@2/countries-10m.json"],
+      fontCss: ["https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap"]
+    };
+    let offlineBusy = false;
+    function offlineFetch(urls, kind, minLen) {
+      return (async () => {
+        let lastErr = null;
+        for (const u of urls) {
+          const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const timer = ctl ? setTimeout(() => ctl.abort(), 90000) : 0;
+          try {
+            const r = await fetch(u, ctl ? { signal: ctl.signal } : undefined);
+            if (!r.ok) throw new Error(u + " -> " + r.status);
+            const v = kind === "json" ? await r.json() : kind === "buf" ? await r.arrayBuffer() : await r.text();
+            if (kind === "text" && minLen && v.length < minLen) throw new Error(u + " -> too short");
+            return v;
+          } catch (e) { lastErr = e; } finally { if (timer) clearTimeout(timer); }
+        }
+        throw lastErr || new Error("download failed");
+      })();
+    }
+
+    function closeOfflineModal() {
+      const m = document.getElementById("oc-modal");
+      if (m) { if (m._url) { try { URL.revokeObjectURL(m._url); } catch (e) {} } m.remove(); }
+    }
+
+    function showOfflineReady(html) {
+      closeOfflineModal();
+      const name = "world-atlas-offline.html";
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const mb = (blob.size / 1048576).toFixed(1);
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isMobile = isIOS || /Android/i.test(ua);
+      const ov = document.createElement("div");
+      ov.id = "oc-modal"; ov.className = "oc-ov"; ov.setAttribute("data-no-translate", ""); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+      ov._url = URL.createObjectURL(blob);
+      ov.innerHTML =
+        '<div class="oc-box">' +
+          '<h3>✅ نسخة الأوفلاين جاهزة <bdi dir="ltr">(' + mb + ' MB)</bdi></h3>' +
+          '<p>اضغط «حفظ الملف» لحفظه على جهازك، ثم افتحه في أي وقت من دون إنترنت.</p>' +
+          '<ul>' +
+            '<li>تقدّمك لا ينتقل تلقائياً بين النسختين: صدّره من تبويب «الإحصائيات» ثم استورده داخل النسخة الأوفلاين.</li>' +
+            (isIOS ? '<li>على الآيفون والآيباد احفظه في تطبيق «الملفات». وإن اكتفى «الملفات» بمعاينة الصفحة من دون تشغيلها فافتحه عبر تطبيق يدعم الصفحات المحلية مثل Documents.</li>' : '<li>افتح الملف بالنقر المزدوج عليه، وسيعمل في Safari وChrome وغيرهما.</li>') +
+          '</ul>' +
+          '<div class="oc-act"><button type="button" class="oc-btn" id="oc-save">💾 حفظ الملف</button><button type="button" class="oc-btn alt" id="oc-close">إغلاق</button></div>' +
+          '<button type="button" class="oc-link" id="oc-open">لم يبدأ التحميل؟ افتح النسخة في تبويب جديد</button>' +
+        '</div>';
+      document.body.appendChild(ov);
+      ov.addEventListener("click", (e) => { if (e.target === ov) closeOfflineModal(); });
+      ov.querySelector("#oc-close").addEventListener("click", closeOfflineModal);
+      ov.querySelector("#oc-open").addEventListener("click", () => { try { window.open(ov._url, "_blank"); } catch (e) {} });
+      ov.querySelector("#oc-save").addEventListener("click", async () => {
+        // mobile: native share sheet ("Save to Files") is the most reliable route on iOS Safari and Chrome Android
+        if (isMobile && typeof File === "function" && navigator.share && navigator.canShare) {
+          try {
+            const file = new File([blob], name, { type: "text/html" });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: "أطلس العالم - نسخة أوفلاين" });
+              showToast("✅ تم تجهيز الملف. افتحه من مكان الحفظ وسيعمل بدون إنترنت");
+              return;
+            }
+          } catch (e) { if (e && e.name === "AbortError") return; }
+        }
+        try {
+          const a = document.createElement("a");
+          a.href = ov._url; a.download = name; a.rel = "noopener"; a.style.display = "none";
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => a.remove(), 1000);
+          showToast("⬇️ بدأ تحميل الملف world-atlas-offline.html");
+        } catch (e) {
+          try { window.open(ov._url, "_blank"); } catch (e2) {}
+        }
+      });
+    }
+
     async function buildOfflineCopy() {
-      const btn = document.getElementById("offline-copy-btn");
-      const label = btn ? btn.querySelector("span") : null;
-      const setLabel = (t) => { if (label) label.textContent = t; };
-      if (btn) btn.disabled = true;
+      if (offlineBusy) return;
+      if (window.__OFFLINE_BUILD) { showToast("أنت تستخدم نسخة الأوفلاين بالفعل ✅"); return; }
+      if (navigator.onLine === false) { showToast("اتصل بالإنترنت أولاً ثم أعد المحاولة (التحميل يحتاج اتصالاً لمرة واحدة)."); return; }
+      offlineBusy = true;
+      const btns = Array.from(document.querySelectorAll(".offline-copy-trigger"));
+      const saved = btns.map(b => { const l = b.querySelector("span"); return l ? l.textContent : ""; });
+      const setLabel = (t) => btns.forEach(b => { const l = b.querySelector("span"); if (l) l.textContent = t; });
+      btns.forEach(b => { b.disabled = true; });
+      showToast("⏳ جارٍ تجهيز النسخة… لا تغلق الصفحة (قد يستغرق دقيقة)");
       try {
-        const getText = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u); return r.text(); };
-        const getJson = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u); return r.json(); };
-        const toDataUrl = (buf, type) => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(new Blob([buf], { type })); });
-        const safeJs = (t) => t.replace(/<\/script/gi, "<\\/script");
-
-        setLabel("⏳ جارٍ التحميل…");
-        const cssUrl = "https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap";
-        const [d3js, topojs, twjs, fontCss, topo110, topo10] = await Promise.all([
-          getText("https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"),
-          getText("https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"),
-          getText("https://cdn.tailwindcss.com"),
-          getText(cssUrl),
-          getJson("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json"),
-          getJson("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-10m.json").catch(() => null)
+        const total = 6; let done = 0;
+        const tick = (what) => { done++; setLabel("⏳ " + done + "/" + total + " " + what); };
+        setLabel("⏳ 0/" + total);
+        const job = (p, what) => p.then(v => { tick(what); return v; });
+        const [d3js, topojs, twjs] = await Promise.all([
+          job(offlineFetch(OFFLINE_SRC.d3, "text", 50000), "d3"),
+          job(offlineFetch(OFFLINE_SRC.topojson, "text", 2000), "topojson"),
+          job(offlineFetch(OFFLINE_SRC.tailwind, "text", 20000), "tailwind")
         ]);
+        const topo110 = await job(offlineFetch(OFFLINE_SRC.topo110, "json"), "map");
+        const topo10 = await job(offlineFetch(OFFLINE_SRC.topo10, "json").catch(() => null), "map HD");
 
-        setLabel("⏳ الخطوط…");
-        // keep only the Arabic + Latin font files and embed them
-        const blocks = [];
-        const re = /\/\*\s*([a-z-]+)\s*\*\/\s*(@font-face\s*\{[^}]*\})/g;
-        let m;
-        while ((m = re.exec(fontCss))) { if (m[1] === "arabic" || m[1] === "latin") blocks.push(m[2]); }
-        const fontFaces = await Promise.all(blocks.map(async (b) => {
-          const um = /url\((https:[^)]+)\)/.exec(b);
-          if (!um) return b;
-          const buf = await (await fetch(um[1])).arrayBuffer();
-          const data = await toDataUrl(buf, "font/woff2");
-          return b.replace(um[1], () => data);
-        }));
+        // fonts are nice-to-have: failure falls back to system Arabic fonts
+        let fontFaces = [];
+        try {
+          const fontCss = await offlineFetch(OFFLINE_SRC.fontCss, "text", 100);
+          const blocks = [];
+          const re = /\/\*\s*([a-z-]+)\s*\*\/\s*(@font-face\s*\{[^}]*\})/g;
+          let m;
+          while ((m = re.exec(fontCss))) { if (m[1] === "arabic" || m[1] === "latin") blocks.push(m[2]); }
+          const toDataUrl = (buf) => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(new Blob([buf], { type: "font/woff2" })); });
+          fontFaces = await Promise.all(blocks.map(async (b) => {
+            const um = /url\((https:[^)]+)\)/.exec(b);
+            if (!um) return b;
+            const data = await toDataUrl(await offlineFetch([um[1]], "buf"));
+            return b.replace(um[1], () => data);
+          }));
+        } catch (e) { console.warn("Offline fonts skipped:", e); }
+        tick("fonts");
 
-        setLabel("⏳ تجهيز الملف…");
         let html = window.__PRISTINE_HTML;
-        if (!html) { html = await getText(location.href.split("#")[0]); }
+        if (!html) {
+          try { html = await offlineFetch([location.href.split("#")[0]], "text", 1000); }
+          catch (e) { throw new Error("page source unavailable"); }
+        }
+        const safeJs = (t) => t.replace(/<\/script/gi, "<\\/script");
+        const jsonJs = (o) => JSON.stringify(o).replace(/<\//g, "<\\/");
         html = html
           .replace(/<link[^>]+rel="manifest"[^>]*>/gi, "")
           .replace(/<link[^>]+fonts\.(googleapis|gstatic)\.com[^>]*>/gi, "")
           .replace(/<script[^>]+src="https:\/\/cdn\.tailwindcss\.com[^"]*"[^>]*><\/script>/i, () => "<script>" + safeJs(twjs) + "<\/script>")
           .replace(/<script[^>]+src="https:\/\/cdn\.jsdelivr\.net\/npm\/d3@7[^"]*"[^>]*><\/script>/i, () => "<script>" + safeJs(d3js) + "<\/script>")
           .replace(/<script[^>]+src="https:\/\/cdn\.jsdelivr\.net\/npm\/topojson-client@3[^"]*"[^>]*><\/script>/i, () => "<script>" + safeJs(topojs) + "<\/script>");
-        const jsonJs = (o) => JSON.stringify(o).replace(/<\//g, "<\\/");
+        if (/<script[^>]+src="https:\/\/(cdn\.tailwindcss\.com|cdn\.jsdelivr\.net)/i.test(html)) throw new Error("external scripts left in page");
         const extra = "<style id=\"offline-fonts\">" + fontFaces.join("\n") + "</style>\n<script>window.__OFFLINE_BUILD=true;window.__OFFLINE_TOPO=" + jsonJs(topo110) + ";" + (topo10 ? "window.__OFFLINE_TOPO10=" + jsonJs(topo10) + ";" : "") + "<\/script>\n";
-        html = html.replace("</head>", () => extra + "</head>");
-
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
-        a.download = "world-atlas-offline.html";
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-        showToast("✅ تم حفظ النسخة الأوفلاين. افتح الملف الجديد وسيعمل بدون إنترنت");
+        html = html.replace(/<head[^>]*>/i, (h) => h + "\n" + extra);
+        closeOfflineModal();
+        showOfflineReady(html);
       } catch (e) {
         console.warn("Offline copy failed:", e);
-        showToast("تعذّر التحميل. افتح الصفحة في المتصفح (Safari/Chrome) وأنت أونلاين ثم جرّب مجدداً");
+        showToast("تعذّر تجهيز النسخة. تأكد من اتصالك بالإنترنت وافتح الصفحة من المتصفح (Safari/Chrome) ثم أعد المحاولة.");
       } finally {
-        setLabel("📴 نسخة أوفلاين");
-        if (btn) btn.disabled = false;
+        btns.forEach((b, i) => { const l = b.querySelector("span"); if (l) l.textContent = saved[i]; b.disabled = false; });
+        offlineBusy = false;
       }
     }
 
-    function showToast(msg) {
+        function showToast(msg) {
       const el = document.getElementById("toast-notification");
       if (!el) return;
       el.textContent = msg;
@@ -5880,7 +6279,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
 
     function exportProgressJson() {
       try {
-        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+        const blob = new Blob([JSON.stringify(Object.assign({}, appState, { unoffMastered: (window.__UNOFF && window.__UNOFF.getMastered) ? window.__UNOFF.getMastered() : {} }), null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -5921,6 +6320,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
               examPrefs: imported.examPrefs ? normExamPrefs(imported.examPrefs) : normExamPrefs(appState.examPrefs)
             };
             migrateProgressHistory();
+            if (window.__UNOFF && window.__UNOFF.setMastered) window.__UNOFF.setMastered(imported.unoffMastered || {});
             saveAppState();
             syncExamSettingsUI();
             applyTheme(appState.theme, false);
@@ -5998,6 +6398,8 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       ["لكل سؤال حسب مستوى الصعوبة.", "per question, depending on the difficulty level."],
       ["اختر النطاق وعدد الدول ونوع الأسئلة، وتحكّم فيما يظهر بعد الإجابة.", "Choose the scope, number of countries and question types, and control what is shown after answering."],
       ["امتحان المستوى الحالي مباشرة", "Current level exam now"],
+      ["تعرض أسئلة الدولة بشكل متسلسل: المكان ثم العلم ثم العاصمة", "Shows each country’s questions in sequence: location, then flag, then capital"],
+      ["أستراليا ونيوزيلندا وبابوا غينيا الجديدة وجزر المحيط الهادئ", "Australia, New Zealand, Papua New Guinea and the Pacific islands"],
       ["امتحان على كل دول العالم وكل القارات، بترتيب عشوائي.", "An exam on every country in the world, from every continent, in random order."],
       ["عدد الأسئلة", "Number of questions"],
       ["ماذا تريد أن تختبر؟ (اضغط لبدء الامتحان)", "What do you want to be tested on? (tap to start)"],
@@ -6024,7 +6426,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       ["فكّر في الإجابة ثم اضغط «أظهر الإجابة»", "Think of the answer, then tap “Show Answer”"],
       ["أظهر الإجابة", "Show Answer"],
       ["ما عرفتها", "I Didn't Know It"],
-      ["عرفتها", "I Knew It"]
+      ["عرفتها لكن مش متأكد", "Knew it, not sure"], ["عرفتها", "I Knew It"]
     );
     const I18N_MAP = new Map(I18N_UI);
     const I18N_RE = new RegExp("(^|[^\\u0600-\\u06FF])(" + Array.from(I18N_MAP.keys()).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![\\u0600-\\u06FF])", "g");
@@ -6104,9 +6506,14 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      const offBtn = document.getElementById("offline-copy-btn");
-      if (offBtn) { if (window.__OFFLINE_BUILD) offBtn.remove(); else offBtn.addEventListener("click", buildOfflineCopy); }
+      document.querySelectorAll(".offline-copy-trigger").forEach(offBtn => { if (window.__OFFLINE_BUILD) offBtn.remove(); else offBtn.addEventListener("click", buildOfflineCopy); });
       initLanguage();
+      if (LANG === "en") {
+        const L = { '[data-nav="map"]': "🗺️ Map", '[data-nav="learning"]': "📘 Learning", '[data-nav="mastery"]': "🟣 Exams", '[data-nav="disputed"]': "🏴 Unofficial & Regional Flags", '[data-nav="stats"]': "📊 Statistics",
+          "#hs-loc .hs-lbl": "Places (Countries)", "#hs-cap .hs-lbl": "Capitals", "#hs-flag .hs-lbl": "Flags" };
+        Object.keys(L).forEach(sel => { const n = document.querySelector(sel); if (n) n.textContent = L[sel]; });
+        document.querySelectorAll(".offline-copy-trigger span").forEach(n => { n.textContent = "📴 Download offline copy"; });
+      }
       try {
         verifyCountriesDataset();
         loadAppState();
@@ -6125,10 +6532,13 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       document.querySelectorAll(".nav-tab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           const target = btn.dataset.nav;
-          if (target === "exams" && activeExam) {
-            resetExamViewToSetup();
+          if (EXAM_TABS[target]) {
+            resetExamViewToSetup();      // leave any running / finished exam and return to its setup
+            setExamMode(target);         // learning | mastery | disputed
+            switchMainView("exams", false);
+          } else {
+            switchMainView(target, true);
           }
-          switchMainView(target, true);
         });
       });
 
@@ -6179,7 +6589,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
           showToast("جميع دول مجموعة التعلّم مستبعدة بسبب تفعيل فلتر الدول الجزرية الصغيرة.");
           return;
         }
-        launchExam({ countries: pool, count: pool.length, type: "current_level", difficulty: getSelectedDifficulty(), scope: "مجموعة التعلّم" });
+        launchExam({ countries: pool, count: pool.length, type: "comprehensive", difficulty: getSelectedDifficulty(), scope: "مجموعة التعلّم" });
       });
 
       document.getElementById("clear-study-set-btn").addEventListener("click", () => {
@@ -6413,72 +6823,6 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       // ===== "Current level" exam: pick what to test (places / flags / capitals / all), same for Learning and Mastery =====
       const CL_CATS = { location: ["location"], flag: ["flagname"], capital: ["capital"] };
       const CL_DEFAULT = { location: "location", flag: "flagname", capital: "capital" };
-      const clModal = document.getElementById("cl-modal");
-      let clMode = "learning";
-      function openCurrentLevelModal(mode) {
-        clMode = mode === "mastery" ? "mastery" : "learning";
-        document.getElementById("cl-sub-learning").classList.toggle("hidden", clMode !== "learning");
-        document.getElementById("cl-sub-mastery").classList.toggle("hidden", clMode !== "mastery");
-        fillCurrentLevelCounts();
-        clModal.classList.remove("hidden");
-      }
-      function closeCurrentLevelModal() { clModal.classList.add("hidden"); }
-      function currentLevelSteps(kind, cat) {
-        const pref = getPreferredSteps(kind);
-        const cats = cat === "all" ? ["location", "flag", "capital"] : [cat];
-        const out = [];
-        cats.forEach(k => {
-          const f = pref.filter(st => CL_CATS[k].includes(st));
-          (f.length ? f : [CL_DEFAULT[k]]).forEach(st => out.push(st));
-        });
-        return out;
-      }
-      // Random countries, spread over ALL continents (round-robin between continents), then fully shuffled: no geographic / alphabetical order
-      function sampleAcrossContinents(pool, count) {
-        const groups = new Map();
-        shuffleArray(pool).forEach(c => { if (!groups.has(c.continent)) groups.set(c.continent, []); groups.get(c.continent).push(c); });
-        const lists = shuffleArray(Array.from(groups.values()));
-        const out = [];
-        while (out.length < count && lists.some(l => l.length)) {
-          lists.forEach(l => { if (out.length < count && l.length) out.push(l.shift()); });
-        }
-        return shuffleArray(out);
-      }
-      // The pool of the current-level exam: EVERY country of the world (every continent)
-      function currentLevelPool(mode) {
-        if (mode === "mastery") {
-          const noMicro = document.getElementById("mastery-exclude-micro").checked;
-          return COUNTRIES_DATA.filter(c => !(noMicro && c.isMicro));
-        }
-        return COUNTRIES_DATA.filter(isCountryAllowedInExam);
-      }
-      function fillCurrentLevelCounts() {
-        const kind = clMode === "mastery" ? "mastery" : "learning";
-        const n = currentLevelPool(clMode).length;
-        const word = (typeof LANG !== "undefined" && LANG === "en") ? "questions" : "سؤال";
-        ["location", "flag", "capital", "all"].forEach(cat => {
-          const el = clModal.querySelector(`[data-cl-n="${cat}"]`);
-          if (el) el.textContent = `${n * currentLevelSteps(kind, cat).length} ${word}`;
-        });
-      }
-      // One exam over ALL countries: every country is asked in the chosen category (or in all three), in fully random order
-      function launchCurrentLevel(mode, cat) {
-        const isM = mode === "mastery";
-        const steps = currentLevelSteps(isM ? "mastery" : "learning", cat);
-        const pool = currentLevelPool(mode);
-        if (!pool.length) { showToast("لا توجد دول متاحة لامتحان المستوى الحالي."); return; }
-        if (isM) launchMasteryExam({ countries: pool, count: pool.length, scope: "امتحان المستوى الحالي", steps, currentLevel: true });
-        else launchExam({ countries: pool, count: pool.length, type: "current_level", difficulty: getSelectedDifficulty(), scope: "امتحان المستوى الحالي", steps, currentLevel: true });
-      }
-      clModal.querySelectorAll("[data-cl]").forEach(b => b.addEventListener("click", () => { const m = clMode; closeCurrentLevelModal(); launchCurrentLevel(m, b.dataset.cl); }));
-      document.getElementById("cl-close").addEventListener("click", closeCurrentLevelModal);
-      clModal.addEventListener("click", e => { if (e.target === clModal) closeCurrentLevelModal(); });
-      document.addEventListener("keydown", e => { if (e.key === "Escape" && !clModal.classList.contains("hidden")) closeCurrentLevelModal(); });
-
-      document.getElementById("quick-current-level-btn").addEventListener("click", () => openCurrentLevelModal("learning"));
-      document.getElementById("preset-current-level-btn").addEventListener("click", () => openCurrentLevelModal("learning"));
-      document.getElementById("mastery-current-level-btn").addEventListener("click", () => openCurrentLevelModal("mastery"));
-
       // Active Exam Controls
       document.getElementById("exam-next-btn").addEventListener("click", () => {
         if (!activeExam) return;
@@ -6503,7 +6847,20 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
         if (autoNextOn && activeExam && activeExam.answeredCurrent) scheduleAutoNext(); else cancelAutoNext();
       });
 
-      document.getElementById("end-exam-btn").addEventListener("click", () => { cancelAutoNext(); clearExamResume(); resetExamViewToSetup(); });
+      document.getElementById("end-exam-btn").addEventListener("click", () => {
+      cancelAutoNext();
+      const a = activeExam;
+      const done = a ? a.currentIndex + ((a.answeredCurrent || a.flashRated) ? 1 : 0) : 0;
+      if (a && !a.ended && done > 0) {
+        const rest = a.queue.slice(done);
+        a.queue = a.queue.slice(0, done);
+        const unfinished = new Set(rest.map(q => q.country.id));
+        if (a.testedCountryIds) a.testedCountryIds = a.testedCountryIds.filter(id => !unfinished.has(id) && a.queue.some(q => q.country.id === id));
+        const keys = new Set(rest.map(q => q.country.id + ":" + PILLAR_OF[q.stepType]));
+        if (a.failedKeys) keys.forEach(k => a.failedKeys.add(k));
+        finishAndShowExamSummary();
+      } else { clearExamResume(); resetExamViewToSetup(); }
+    });
       document.getElementById("save-exit-exam-btn").addEventListener("click", () => {
         cancelAutoNext();
         saveExamResume();
@@ -6595,6 +6952,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
         appState.examHistory = [];
         appState.mostMissed = {};
         appState.dayStreak = normStreak(null);
+        if (window.__UNOFF && window.__UNOFF.setMastered) window.__UNOFF.setMastered({});
         saveAppState();
         updateAllUIProgress();
         renderSidebarTree();
@@ -6618,7 +6976,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
   <script>
     /* Part 4 (layout only): one-screen fit. Long forms are wrapped once and scaled down only if they would not fit. */
     (function () {
-      var HOSTS = ["exam-setup-view", "exam-summary-view", "view-review", "view-stats"];
+      var HOSTS = ["exam-setup-view", "exam-summary-view", "view-stats"];
       function wrap(host) {
         if (!host || host.querySelector(":scope > .fit-inner")) return;
         var inner = document.createElement("div");
@@ -6629,8 +6987,9 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       function fit(host) {
         var inner = host && host.querySelector(":scope > .fit-inner");
         if (!inner || host.classList.contains("hidden") || host.offsetParent === null) return;
-        host.style.overflowY = "hidden";
         inner.style.zoom = "";
+        if (host.id === "exam-setup-view" && document.documentElement.getAttribute("data-device") !== "tablet") { host.style.overflowY = "auto"; return; }
+        host.style.overflowY = "hidden";
         var z = 1;
         for (var i = 0; i < 8 && host.scrollHeight > host.clientHeight + 1; i++) {
           z = Math.max(0.72, z * Math.min(0.99, host.clientHeight / host.scrollHeight));
@@ -6677,23 +7036,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       });
     })();
   </script>
-<div id="cl-modal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="cl-title">
-  <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-4 space-y-3.5">
-    <div class="flex items-center justify-between gap-2">
-      <h3 id="cl-title" class="text-base font-extrabold text-slate-900 dark:text-white">🎯 امتحان المستوى الحالي</h3>
-      <button id="cl-close" type="button" aria-label="إغلاق" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-extrabold">✕</button>
-    </div>
-    <div id="cl-sub-learning" class="text-xs font-semibold text-slate-600 dark:text-slate-300 leading-relaxed">امتحان على كل دول العالم وكل القارات، بترتيب عشوائي.<br>عند إكمال الامتحان تُحفظ معرفتك الكاملة بالدولة (المكان والعلم والعاصمة).<br>لا تُعتبر الدولة متقنة بعد.</div>
-    <div id="cl-sub-mastery" class="hidden text-xs font-semibold text-slate-600 dark:text-slate-300 leading-relaxed">امتحان على كل دول العالم وكل القارات، بترتيب عشوائي.<br>عند إكمال الامتحان تصبح الدولة متقنة 🟣.</div>
-    <div class="text-xs font-extrabold text-slate-700 dark:text-slate-200">ماذا تريد أن تختبر؟ (اضغط لبدء الامتحان)</div>
-    <div class="grid grid-cols-2 gap-2.5">
-      <button type="button" data-cl="location" class="py-4 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-200 text-sm font-extrabold hover:brightness-95 transition">📍 الأماكن<span data-cl-n="location" class="block mt-0.5 text-[11px] font-bold opacity-75"></span></button>
-      <button type="button" data-cl="flag" class="py-4 rounded-xl border border-orange-200 dark:border-orange-800 bg-orange-50 dark:bg-orange-950/40 text-orange-800 dark:text-orange-200 text-sm font-extrabold hover:brightness-95 transition">🏳️ الأعلام<span data-cl-n="flag" class="block mt-0.5 text-[11px] font-bold opacity-75"></span></button>
-      <button type="button" data-cl="capital" class="py-4 rounded-xl border border-pink-200 dark:border-pink-800 bg-pink-50 dark:bg-pink-950/40 text-pink-800 dark:text-pink-200 text-sm font-extrabold hover:brightness-95 transition">🏛️ العواصم<span data-cl-n="capital" class="block mt-0.5 text-[11px] font-bold opacity-75"></span></button>
-      <button type="button" data-cl="all" class="py-4 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-600 text-white text-sm font-extrabold hover:bg-emerald-700 transition">✨ الكل<span data-cl-n="all" class="block mt-0.5 text-[11px] font-bold opacity-80"></span></button>
-    </div>
-  </div>
-</div>
+
 <script>
 /* Disputed & Partially Recognized Entities Flags Exams: an independent third exam section.
    Own data, own settings (localStorage "atlas_disputed_flags_v1"), own resume slot; never touches country progress, mastery or appState. */
@@ -6803,6 +7146,15 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
   function loadW() { try { var r = JSON.parse(localStorage.getItem(WKEY) || "null"); if (r && typeof r === "object") { var o = {}; Object.keys(r).forEach(function (k) { if (BY[k]) o[k] = r[k]; }); return o; } } catch (e) {} return {}; }
   var W = loadW();
   function saveW() { try { localStorage.setItem(WKEY, JSON.stringify(W)); } catch (e) {} }
+  /* mastered unofficial / regional flags (own key): answered correctly, lost again by a later mistake. Feeds the "Flags" card on the main page. */
+  var MKEY = "atlas_disputed_mastered_v1";
+  function loadM() { try { var r = JSON.parse(localStorage.getItem(MKEY) || "null"); if (r && typeof r === "object") { var o = {}; Object.keys(r).forEach(function (k) { if (BY[k]) o[k] = r[k]; }); return o; } } catch (e) {} return {}; }
+  var M = loadM();
+  function saveM() { try { localStorage.setItem(MKEY, JSON.stringify(M)); } catch (e) {} try { document.dispatchEvent(new Event("unoff-progress")); } catch (e) {} }
+  window.__UNOFF.masteredCount = function () { return Object.keys(M).length; };
+  window.__UNOFF.getMastered = function () { return JSON.parse(JSON.stringify(M)); };
+  window.__UNOFF.setMastered = function (o) { M = {}; if (o && typeof o === "object") Object.keys(o).forEach(function (k) { if (BY[k]) M[k] = o[k] || Date.now(); }); saveM(); };
+  window.__UNOFF.mark = function (id, ok) { if (!BY[id]) return; if (ok) { if (!M[id]) { M[id] = Date.now(); saveM(); } } else if (M[id]) { delete M[id]; saveM(); } };
   var S = loadS();
   function saveS() { try { S.v2 = true; S.v3 = true; localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} }
   var autoNext = false; try { autoNext = localStorage.getItem(AKEY) === "1"; } catch (e) {}
@@ -6825,33 +7177,35 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
     var nWeak = basePool().filter(function (id) { return W[id]; }).length;
     var n = pool().length, cnt = Math.max(1, Math.min(S.count, Math.max(1, n)));
     var rs = loadResume();
-    function chipOf(e) { var on = S.custom.indexOf(e.id) >= 0; return '<button type="button" class="dsp-chip' + (on ? " on" : "") + '" data-chip="' + e.id + '" aria-pressed="' + on + '"><span class="dsp-mini"><img src="' + flag(e.id) + '" alt="" draggable="false"></span><span>' + esc(L(e.name)) + '</span></button>'; }
+    function chipOf(e) { var on = S.custom.indexOf(e.id) >= 0; return '<button type="button" class="dsp-chip' + (on ? " on" : "") + '" data-chip="' + e.id + '" aria-pressed="' + on + '"><span class="dsp-mini"><img src="' + flag(e.id) + '" alt="" loading="lazy" decoding="async" draggable="false"></span><span>' + esc(L(e.name)) + '</span></button>'; }
     var chips = CATS.map(function (c) { var es = ENT.filter(function (e) { return e.cat === c.k; }); return es.length ? '<h4>' + c.ic + ' ' + esc(L(c)) + ' (' + es.length + ')</h4>' + es.map(chipOf).join("") : ""; }).join("");
     var catBtns = CATS.map(function (c) { var m = ENT.filter(function (e) { return e.cat === c.k; }).length, on = S.cats.indexOf(c.k) >= 0; return '<button type="button" class="dsp-pillbtn' + (on ? " on" : "") + '" data-cat="' + c.k + '" aria-pressed="' + on + '"><span>' + (on ? '✓ ' : '') + c.ic + ' ' + esc(L(c)) + '</span><span>' + m + '</span></button>'; }).join("");
     function diffRadio(v, label) { return '<label class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70 flex items-center justify-center gap-1.5 cursor-pointer"><input type="radio" name="dsp-diff" value="' + v + '"' + (S.diff === v ? " checked" : "") + ' class="text-teal-600"><span>' + label + '</span></label>'; }
     function checkbox(id, on, label) { return '<label class="' + CBX + '"><input type="checkbox" id="' + id + '"' + (on ? " checked" : "") + ' class="w-4 h-4 shrink-0"><span>' + label + '</span></label>'; }
-    p.innerHTML =
-      '<div class="p-3 rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 text-xs font-semibold text-teal-900 dark:text-teal-200 leading-relaxed">' + T('امتحان مستقل بمجموعة خاصة من ' + ENT.length + ' كياناً في سبع فئات: دول ذات اعتراف جزئي، أقاليم متنازع عليها، مناطق ذاتية الحكم، حركات انفصالية، كيانات تاريخية، أعلام إقليمية وللشعوب الأصلية، ودول مصغّرة. لا يرتبط بدول العالم الـ 194 ولا بامتحانات التعلّم والإتقان، ولا يغيّر تقدّمك أو إتقانك. الكيانات هنا ليست كلها دولاً مستقلة؛ تعرض بطاقات المعلومات وضع كل كيان السياسي ومدى الاعتراف به بصورة محايدة.', 'A standalone exam on its own set of ' + ENT.length + ' entities in seven categories: partially recognized states, disputed territories, autonomous regions, separatist movements, historical states, regional and indigenous flags, and micronations. It is not linked to the 194 countries or to the Learning and Mastery exams and never changes your progress or mastery. The entities are not all independent countries; the information cards describe each one’s political status and level of recognition neutrally.') + '</div>' +
+    var oldList = p.querySelector(".dsp-chips.scroll"), keepTop = oldList ? oldList.scrollTop : 0;
+      p.innerHTML =
+      '<div class="intro-line p-3 rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 text-xs font-semibold text-teal-900 dark:text-teal-200">' + T(ENT.length + ' علماً غير رسمي، ولا يغيّر تقدّمك.', ENT.length + ' unofficial flags. Your progress is unaffected.') + '</div>' +
       (rs ? '<div class="dsp-resume"><div>⏸️ ' + T('لديك امتحان غير مكتمل (', 'You have an unfinished exam (') + (rs.index + 1) + '/' + rs.queue.length + ')</div><div class="dsp-row"><button type="button" class="dsp-btn amber" data-act="resume">▶ ' + T('متابعة الامتحان', 'Resume exam') + '</button><button type="button" class="dsp-btn" data-act="discard">🗑 ' + T('حذف المحفوظ', 'Delete saved') + '</button></div><div class="dsp-sub">' + T('بدء امتحان جديد يستبدل الامتحان المحفوظ.', 'Starting a new exam replaces the saved exam.') + '</div></div>' : '') +
       '<div><label class="' + LBL + '">1. ' + T('نطاق الكيانات', 'Entity scope') + '</label><div data-role="scope-btns" class="flex flex-wrap items-center gap-1.5">' +
         pill(S.scope === "all", 'data-scope="all"', '🏴 ' + T('كل الكيانات (' + ENT.length + ')', 'All entities (' + ENT.length + ')')) +
         pill(S.scope === "cats", 'data-scope="cats"', '🗂️ ' + T('حسب الفئة', 'By category')) +
-        pill(S.scope === "custom", 'data-scope="custom"', '✅ ' + T('كيانات أختارها بنفسي', 'Entities I choose')) + + '</div></div>' +
+        pill(S.scope === "custom", 'data-scope="custom"', '✅ ' + T('كيانات أختارها بنفسي', 'Entities I choose')) + '</div></div>' +
       (S.scope === "cats" ? '<div class="space-y-1.5"><div class="dsp-sub">' + T('اختر فئة واحدة أو أكثر', 'Pick one or more categories') + ' (' + S.cats.length + ' ' + T('مختارة', 'selected') + ')</div><div class="dsp-cats">' + catBtns + '</div><div class="dsp-row"><button type="button" class="dsp-btn" data-act="catall">' + T('تحديد كل الفئات', 'Select all categories') + '</button><button type="button" class="dsp-btn" data-act="catnone">' + T('مسح الاختيار', 'Clear selection') + '</button></div></div>' : '') +
-      (S.scope === "custom" ? '<div class="space-y-1.5"><div class="dsp-sub">' + T('حدّد أي كيانات بأي ترتيب', 'Pick any entities in any order') + ' (' + S.custom.length + ' ' + T('مختارة', 'selected') + ')</div><div class="dsp-chips scroll">' + chips + '</div><div class="dsp-row"><button type="button" class="dsp-btn" data-act="selall">' + T('تحديد الكل', 'Select all') + '</button><button type="button" class="dsp-btn" data-act="selnone">' + T('مسح الاختيار', 'Clear selection') + '</button></div></div>' : '') +
+      (S.scope === "custom" ? '<div class="space-y-1.5"><div class="dsp-sub">' + T('حدّد أي كيانات بأي ترتيب', 'Pick any entities in any order') + ' (<span id="dsp-nsel">' + S.custom.length + '</span> ' + T('مختارة', 'selected') + ')</div><div class="dsp-chips scroll">' + chips + '</div><div class="dsp-row"><button type="button" class="dsp-btn" data-act="selall">' + T('تحديد الكل', 'Select all') + '</button><button type="button" class="dsp-btn" data-act="selnone">' + T('مسح الاختيار', 'Clear selection') + '</button></div></div>' : '') +
       '<div><label class="' + LBL + '">2. ' + T('عدد الدول في الاختبار', 'Number of countries in the test') + ' (<span id="dsp-avail">' + n + '</span> ' + T('متاحة', 'available') + ')</label><div class="flex items-center gap-2"><input id="dsp-count" type="number" min="1" max="' + Math.max(1, n) + '" value="' + cnt + '" class="w-28 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-extrabold outline-none border border-slate-200 dark:border-slate-700"><button type="button" data-act="countall" class="quick-count-btn px-3 py-2 rounded-xl bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 text-xs font-extrabold">' + T('الكل', 'All') + '</button></div><div class="mt-2">' + checkbox("dsp-weak", S.weakOnly, '❌ ' + T('أخطأت فيها سابقاً', 'Previously incorrect') + ' (' + nWeak + ')') + '</div></div>' +
             '<div><label class="' + LBL + '">' + T('مستوى الصعوبة', 'Difficulty level') + '</label><div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold">' +
         diffRadio("easy", T('سهل (4 خيارات)', 'Easy (4 options)')) + diffRadio("medium", T('متوسط (6 خيارات)', 'Medium (6 options)')) + diffRadio("hard", T('صعب (8 خيارات)', 'Hard (8 options)')) + diffRadio("flashcards", T('بطاقات تعليمية 🃏', 'Flashcards 🃏')) + '</div></div>' +
       '<div class="space-y-3.5">' +
+        '<div class="' + BOX + ' opt-box flex items-center justify-between gap-3"><div class="min-w-0"><label for="dsp-seq" class="block text-xs font-extrabold text-slate-800 dark:text-slate-100 cursor-pointer">' + T('ترتيب متسلسل للأسئلة', 'Sequential question order') + '</label><p id="dsp-order-hint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"></p></div><label class="relative inline-flex items-center cursor-pointer shrink-0"><input id="dsp-seq" type="checkbox"' + (S.sequential ? " checked" : "") + ' class="sr-only peer"><div class="' + KNOB + '"></div></label></div>' +
         '<div class="' + BOX + ' space-y-2.5"><div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-slate-800 dark:text-slate-100">' + T('إعدادات إظهار المعلومات بعد الإجابة', 'Post-answer information') + '</span><span class="text-[10px] font-bold text-slate-400">' + T('للإجابات الصحيحة والخاطئة', 'For correct and wrong answers') + '</span></div>' +
           '<div class="grid grid-cols-1 gap-2"><label class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 cursor-pointer"><span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">' + T('إظهار بطاقة المعلومات على اليمين (العلم والاسم والاعتراف)', 'Show the information card on the right (flag, name, recognition)') + '</span><span class="relative inline-flex items-center shrink-0"><input id="dsp-info" type="checkbox"' + (S.showInfo ? " checked" : "") + ' class="sr-only peer"><span class="' + KNOB_S + '"></span></span></label></div></div>' +
-        '<div class="' + BOX + ' flex items-center justify-between gap-3"><div class="min-w-0"><label for="dsp-seq" class="block text-xs font-extrabold text-slate-800 dark:text-slate-100 cursor-pointer">' + T('ترتيب متسلسل للأسئلة', 'Sequential question order') + '</label><p id="dsp-order-hint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"></p></div><label class="relative inline-flex items-center cursor-pointer shrink-0"><input id="dsp-seq" type="checkbox"' + (S.sequential ? " checked" : "") + ' class="sr-only peer"><div class="' + KNOB + '"></div></label></div>' +
       '</div>' +
       '<button id="dsp-start-btn" type="button" data-act="start" class="w-full py-3 px-4 rounded-xl bg-gradient-to-l from-teal-600 to-cyan-700 hover:from-teal-700 hover:to-cyan-800 text-white text-sm font-extrabold shadow-sm transition">' + T('ابدأ الامتحان الآن 🚀', 'Start exam now 🚀') + '</button>' +
       (S.last ? '<div class="dsp-sub" style="text-align:center">' + T('آخر نتيجة: ', 'Last result: ') + S.last.pct + '% (' + S.last.ok + '/' + S.last.total + ') · ' + esc(S.last.date || "") + '</div>' : '');
+    var newList = p.querySelector(".dsp-chips.scroll"); if (newList) newList.scrollTop = keepTop;
     hint();
   }
-  function hint() { var h = $("dsp-order-hint"); if (h) h.textContent = S.sequential ? T('متسلسل: أسئلة كل كيان معاً بترتيب القائمة.', 'Sequential: each entity’s questions together, in list order.') : T('عشوائي: خلط الكيانات وصيغ الأسئلة.', 'Random: entities and question formats are mixed.'); }
+  function hint() { var h = $("dsp-order-hint"); if (h) h.textContent = S.sequential ? T('مفعّل: أسئلة كل كيان ورا بعض. مطفأ: أسئلة مخلوطة عشوائياً.', 'Sequential: each entity’s questions together, in list order.') : T('مفعّل: أسئلة كل كيان ورا بعض. مطفأ: أسئلة مخلوطة عشوائياً.', 'Random: entities and question formats are mixed.'); }
 
   /* ---------- building an exam ---------- */
   function formats() { return ["identify"]; }
@@ -6914,7 +7268,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
       '</div>';
     $("dsp-auto").addEventListener("click", function () { autoNext = !autoNext; try { localStorage.setItem(AKEY, autoNext ? "1" : "0"); } catch (e) {} syncAuto(); if (!autoNext) cancelAuto(); });
     $("dsp-save").addEventListener("click", function () { cancelAuto(); saveResume(); leave(); toast(T("💾 تم حفظ الامتحان، يمكنك إكماله لاحقاً من صفحة الامتحانات", "💾 Exam saved. You can finish it later from the Exams page.")); });
-    $("dsp-end").addEventListener("click", function () { cancelAuto(); clearResume(); leave(); });
+    $("dsp-end").addEventListener("click", function () { cancelAuto(); if (ex && ex.results.length) finish(); else { clearResume(); leave(); } });
     $("dsp-q-info").addEventListener("change", function (e) {
       S.showInfo = e.target.checked; saveS(); if (!ex) return; ex.showInfo = S.showInfo;
       renderInfoCard(ex.infoId || null);
@@ -7011,8 +7365,8 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
   function record(q, ok, chosen) {
     ex.answered = true; ex.results.push({ id: q.id, fmt: q.fmt, ok: ok, chosen: chosen || null });
     ex.missed = ex.missed || {};
-    if (!ok) { W[q.id] = Date.now(); ex.missed[q.id] = 1; saveW(); }
-    else if (W[q.id] && !ex.missed[q.id]) { delete W[q.id]; saveW(); }
+    if (!ok) { W[q.id] = Date.now(); ex.missed[q.id] = 1; saveW(); window.__UNOFF.mark(q.id, false); }
+    else if (!ex.missed[q.id]) { if (W[q.id]) { delete W[q.id]; saveW(); } window.__UNOFF.mark(q.id, true); }
     if (ok) ex.ok++; else ex.bad++;
     $("dsp-ok").textContent = ex.ok; $("dsp-bad").textContent = ex.bad;
   }
@@ -7107,13 +7461,19 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
     if (built || !$("disputed-setup-panel")) return;
     built = true; buildActive();
     $("disputed-setup-panel").classList.add("space-y-3.5"); /* same compact spacing rules as the Learning setup */
-    if (!EN) { [["learning", "📘 تعلّم"], ["mastery", "🟣 امتحانات الإتقان"], ["disputed", "🏴 الأعلام غير الرسمية والإقليمية"]].forEach(function (x) { var b = document.querySelector('.exam-mode-btn[data-exam-mode="' + x[0] + '"]'); if (b) b.textContent = x[1]; }); }
+    if (!EN) { [["learning", "📘 تعلّم"], ["mastery", "🟣 امتحانات"], ["disputed", "🏴 الأعلام غير الرسمية والإقليمية"]].forEach(function (x) { var b = document.querySelector('.exam-mode-btn[data-exam-mode="' + x[0] + '"]'); if (b) b.textContent = x[1]; }); }
     var p = $("disputed-setup-panel");
     p.addEventListener("click", function (e) {
       var t = e.target.closest("[data-scope],[data-chip],[data-cat],[data-act]"); if (!t) return;
       if (t.dataset.scope) { S.scope = t.dataset.scope; if (S.scope === "custom" && !S.custom.length) S.custom = ENT.map(function (x) { return x.id; }); saveS(); renderSetup(); return; }
       if (t.dataset.cat) { var ci = S.cats.indexOf(t.dataset.cat); if (ci >= 0) S.cats.splice(ci, 1); else S.cats.push(t.dataset.cat); saveS(); renderSetup(); return; }
-      if (t.dataset.chip) { var i = S.custom.indexOf(t.dataset.chip); if (i >= 0) S.custom.splice(i, 1); else S.custom.push(t.dataset.chip); saveS(); renderSetup(); return; }
+      if (t.dataset.chip) { var i = S.custom.indexOf(t.dataset.chip); if (i >= 0) S.custom.splice(i, 1); else S.custom.push(t.dataset.chip); saveS();
+          var on = i < 0, n = pool().length, inp = p.querySelector('input[type="number"]');
+          t.classList.toggle("on", on); t.setAttribute("aria-pressed", on);
+          if ($("dsp-nsel")) $("dsp-nsel").textContent = S.custom.length;
+          if ($("dsp-avail")) $("dsp-avail").textContent = n;
+          if (inp) { inp.max = Math.max(1, n); inp.value = Math.max(1, Math.min(S.count, Math.max(1, n))); }
+          return; }
       var a = t.dataset.act;
       if (a === "catall") { S.cats = CATS.map(function (c) { return c.k; }); saveS(); renderSetup(); }
       else if (a === "catnone") { S.cats = []; saveS(); renderSetup(); }
@@ -7151,13 +7511,13 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
   var EN = false;
   try { EN = localStorage.getItem("atlas_lang") === "en"; } catch (e) {}
   var T = EN
-    ? { map: "Map", exams: "Exams", review: "Review", stats: "Stats", filters: "Filters", opts: "Display options",
+    ? { map: "Map", learning: "Learn", mastery: "Mastery", disputed: "Regional", review: "Review", stats: "Stats", filters: "Filters", opts: "Display options",
         dev: "Display mode", auto: "Automatic", autoSub: "Detect this device", phone: "Phone", phoneSub: "Compact touch layout",
         tablet: "Tablet / iPad", tabletSub: "Medium screen layout", desktop: "Laptop / Desktop", desktopSub: "Full wide layout", detected: "now" }
-    : { map: "الخريطة", exams: "الامتحانات", review: "المراجعة", stats: "الإحصائيات", filters: "فلاتر", opts: "خيارات العرض",
+    : { map: "الخريطة", learning: "التعلّم", mastery: "الإتقان", disputed: "الإقليمية", review: "المراجعة", stats: "الإحصاء", filters: "فلاتر", opts: "خيارات العرض",
         dev: "نمط العرض", auto: "تلقائي", autoSub: "يتعرّف على الجهاز بنفسه", phone: "هاتف", phoneSub: "واجهة مضغوطة للمس",
         tablet: "آيباد / تابلت", tabletSub: "واجهة الشاشة المتوسطة", desktop: "لابتوب / حاسوب", desktopSub: "الواجهة العريضة الكاملة", detected: "حالياً" };
-  var ICONS = { map: "🗺️", exams: "📝", review: "🔁", stats: "📊" };
+  var ICONS = { map: "🗺️", learning: "📘", mastery: "🟣", disputed: "🏴", review: "🔁", stats: "📊" };
 
   function build() {
     var D = window.__atlasDevice;
@@ -7169,7 +7529,7 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
     bar.id = "phone-nav";
     bar.setAttribute("data-no-translate", "");
     bar.setAttribute("aria-label", EN ? "Main navigation" : "التنقل الرئيسي");
-    ["map", "exams", "review", "stats"].forEach(function (k) {
+    ["map", "learning", "mastery", "disputed", "review", "stats"].forEach(function (k) {
       var b = document.createElement("button");
       b.type = "button";
       b.dataset.pn = k;
@@ -7264,7 +7624,20 @@ html.dark .qt-sw:has(.mastery-step-check:checked){background:rgba(139,92,246,.18
         menu.innerHTML = html;
       }
       renderMenu();
-      db.addEventListener("click", function (e) { e.stopPropagation(); renderMenu(); menu.classList.toggle("open"); });
+      function placeMenu() {
+        var r = db.getBoundingClientRect();
+        var vw = document.documentElement.clientWidth || window.innerWidth;
+        var w = menu.offsetWidth || 272;
+        var left = Math.max(8, Math.min(r.left, vw - w - 8));
+        menu.style.insetInlineStart = "auto";
+        menu.style.right = "auto";
+        menu.style.setProperty("right", "auto", "important");
+ menu.style.setProperty("left", left + "px", "important");
+        menu.style.top = Math.round(r.bottom + 6) + "px";
+      }
+      db.addEventListener("click", function (e) { e.stopPropagation(); renderMenu(); menu.classList.toggle("open"); if (menu.classList.contains("open")) placeMenu(); });
+      window.addEventListener("resize", function () { if (menu.classList.contains("open")) placeMenu(); });
+      window.addEventListener("scroll", function () { if (menu.classList.contains("open")) placeMenu(); }, true);
       menu.addEventListener("click", function (e) {
         var b = e.target.closest("[data-dm]");
         if (!b) return;
@@ -7358,6 +7731,111 @@ document.addEventListener("change", function (e) {
   if (typeof showToast === "function") showToast(en ? "Keep at least one question type on." : "لازم يبقى نوع سؤال واحد مفعّل على الأقل.");
 });
 </script>
+<script id="qtype-counter">
+/* "n/3" counter beside the "Question types" heading, kept in sync with the switches */
+(function () {
+  function update() {
+    document.querySelectorAll("[data-qt-count]").forEach(function (el) {
+      var cls = el.getAttribute("data-qt-count");
+      el.textContent = document.querySelectorAll("." + cls + ":checked").length + "/3";
+    });
+  }
+  window.updateQtCount = update;
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t && t.classList && (t.classList.contains("exam-step-check") || t.classList.contains("mastery-step-check"))) update();
+  });
+  update();
+  document.addEventListener("DOMContentLoaded", update);
+  window.addEventListener("load", update);
+})();
+</script>
 
+<style id="v3-edits">
+/* option boxes: same size and design */
+#view-exams label:has(>#mastery-exclude-micro),#view-exams label:has(>#mastery-include-unofficial),#view-exams label:has(>#exam-exclude-small-islands),#view-exams label:has(>#exam-include-unofficial),#view-exams .opt-box{box-sizing:border-box;min-height:3.25rem!important;padding:.55rem .75rem!important;border-radius:.75rem!important;border:0!important;background:#f1f5f9!important}
+html.dark #view-exams label:has(>#mastery-exclude-micro),html.dark #view-exams label:has(>#mastery-include-unofficial),html.dark #view-exams label:has(>#exam-exclude-small-islands),html.dark #view-exams label:has(>#exam-include-unofficial),html.dark #view-exams .opt-box{background:#1e293b!important}
+#view-exams .opt-box .order-help{display:none}
+/* one standard On/Off switch size everywhere */
+#view-exams .peer~.rounded-full{display:block;position:relative;width:2.9rem!important;height:1.6rem!important}
+#view-exams .peer~.rounded-full::after{width:1.2rem!important;height:1.2rem!important;top:.2rem!important}
+#view-exams .peer~.rounded-full::after{right:.2rem!important}
+#view-exams .peer:checked~.rounded-full::after{transform:translateX(-1.3rem)!important}
+#view-exams .dsp-knob{width:2.9rem!important;height:1.6rem!important}
+#view-exams .dsp-knob::after{width:1.2rem;height:1.2rem;top:.2rem;inset-inline-start:.2rem}
+#view-exams .dsp-switch input:checked+.dsp-knob::after{inset-inline-start:calc(100% - 1.4rem)}
+#exam-setup-view label.relative{height:1.6rem!important}
+</style>
+<style id="v4-edits">
+.rv-scroll{height:20rem;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.rv-scroll>*+*{margin-top:.5rem}
+.cont-note{margin:-.3rem 0 .5rem;font-size:.75rem;font-weight:600;color:#64748b}
+html.dark .cont-note{color:#94a3b8}
+/* unofficial flags: lighter, smoother */
+#disputed-setup-panel>div{border-color:transparent}
+#disputed-setup-panel .dsp-chip{border-color:transparent;content-visibility:auto;contain-intrinsic-size:auto 6rem;transition:none}
+#disputed-setup-panel .dsp-chip.on{border-color:#0d9488}
+#disputed-setup-panel .dsp-chips.scroll{border:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+</style>
+<style id="v5-checkboxes">
+/* every On/Off switch is drawn as a checkbox */
+#view-exams .peer~.rounded-full,#view-exams .qt-sw-track,#view-exams .dsp-knob{display:block;position:relative;flex:0 0 auto;box-sizing:border-box;width:1rem!important;height:1rem!important;border-radius:.2rem!important;border:2px solid #94a3b8;background-color:#fff}
+html.dark #view-exams .peer~.rounded-full,html.dark #view-exams .qt-sw-track,html.dark #view-exams .dsp-knob{background-color:#0f172a}
+#view-exams .peer~.rounded-full::after,#view-exams .qt-sw-track::after,#view-exams .dsp-knob::after{content:""!important;position:absolute!important;inset:auto!important;left:.22rem!important;top:0!important;translate:none!important;width:.3rem!important;height:.6rem!important;border:solid #fff!important;border-width:0 .16rem .16rem 0!important;border-radius:0!important;background:none!important;box-shadow:none!important;transform:rotate(45deg)!important;transition:none!important;opacity:0}
+#view-exams .peer:checked~.rounded-full::after,#view-exams input:checked~.qt-sw-track::after,#view-exams input:checked+.dsp-knob::after{opacity:1}
+#view-exams .peer:checked~.rounded-full,#view-exams input:checked~.qt-sw-track,#view-exams input:checked+.dsp-knob{border-color:#0284c7;background-color:#0284c7!important}
+#view-exams .peer:focus-visible~.rounded-full{outline:3px solid rgba(14,165,233,.45);outline-offset:2px}
+#exam-setup-view label.relative{height:1rem!important}
+#view-exams .peer:checked~.rounded-full::after,#view-exams input:checked~.qt-sw-track::after,#view-exams input:checked+.dsp-knob::after{transform:rotate(45deg)!important;inset:auto!important;left:.22rem!important;top:0!important}
+/* sequential order: same size and layout as the two options above it */
+#view-exams label:has(>#mastery-exclude-micro),#view-exams label:has(>#mastery-include-unofficial),#view-exams label:has(>#exam-exclude-small-islands),#view-exams label:has(>#exam-include-unofficial),#view-exams .opt-box{min-height:4.25rem!important}
+#view-exams .opt-box{flex-direction:row-reverse!important;justify-content:flex-end!important;gap:.5rem!important}
+#view-exams .opt-box label[for$="seq"],#view-exams .opt-box label[for$="order-toggle"]{font-weight:700}
+#view-exams .opt-box #dsp-order-hint{display:none}
+.seq-note{font-size:.68rem;font-weight:600;color:#64748b}
+html.dark .seq-note{color:#94a3b8}
+</style>
+<style id="v6-next">
+/* keep the Next button reachable without scrolling */
+#exam-active-view>#exam-next-btn,#exam-active-view>:has(#exam-next-btn){position:sticky!important;bottom:0;z-index:30}
+</style>
+<style id="v7-edits">
+/* question types: "n/3" counter next to the heading */
+.qt-count{display:inline-block;margin-inline-start:.4rem;padding:.05rem .5rem;border-radius:999px;font-size:.7rem;font-weight:800;line-height:1.4;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;background:#e0f2fe;color:#0369a1;vertical-align:middle}
+.qt-count.mastery{background:#ede9fe;color:#6d28d9}
+html.dark .qt-count{background:rgba(14,165,233,.2);color:#7dd3fc}
+html.dark .qt-count.mastery{background:rgba(139,92,246,.22);color:#c4b5fd}
+/* sequential order: text block and checkbox share one vertical centre line */
+#view-exams .opt-box{align-items:center!important}
+#view-exams .opt-box>div.min-w-0{display:flex;flex-direction:column;justify-content:center;align-self:center}
+#view-exams .opt-box label[for$="seq"],#view-exams .opt-box label[for$="order-toggle"]{min-height:0!important;display:block;line-height:1.4}
+#view-exams .opt-box>div.min-w-0>p{margin-top:.15rem!important;line-height:1.4}
+#view-exams .opt-box>label.relative{align-self:center;margin:0}
+</style>
+<style id="v8-flashcards">
+/* flashcards: no auto-next button */
+html body #view-exams.flash-q #auto-next-btn{display:none!important}
+/* flashcards: the answer row uses the full width; the card itself keeps its old 56rem width */
+html body #view-exams.flash-q #exam-active-view #exam-answer-area{max-width:none!important}
+.flash-panel{container-type:inline-size}
+.flash-panel .fc-show,.flash-panel .fc-answer{width:100%;max-width:56rem;align-self:center}
+/* rating row: "I knew it" grows to the far left, "I didn't know it" stays put, "knew it but not sure" fills the right side */
+.flash-panel .fc-rate{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,2fr) minmax(0,1fr)}
+.flash-panel .fc-rate .fc-unsure{grid-column:1/-1}
+.flash-panel .fc-unsure{background:#f59e0b;box-shadow:0 8px 16px -8px rgba(217,119,6,.7);font-size:clamp(1rem,2.4vw,1.5rem)!important}
+.flash-panel .fc-unsure:active{background:#d97706}
+@container (min-width:67rem){
+  .flash-panel .fc-rate{--fc-h:calc((min(56rem,100%) - var(--ex-gap)) / 2);grid-template-columns:minmax(0,1fr) var(--fc-h) var(--fc-h) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .flash-panel .fc-rate .fc-knew{grid-column:1/3}
+  .flash-panel .fc-rate .fc-didnt{grid-column:3}
+  .flash-panel .fc-rate .fc-unsure{grid-column:4;font-size:clamp(.9rem,1.5vw,1.35rem)!important}
+}
+html[data-device="phone"]:not(#_p) .flash-panel .fc-rate{grid-template-rows:auto auto}
+html[data-device="phone"]:not(#_p) .flash-panel .fc-rate .fc-unsure{min-height:3.4rem;font-size:1rem!important}
+</style>
+<style id="v9-clicks">
+.arch-hit{fill:transparent;stroke:none;pointer-events:all;cursor:pointer}
+.map-label-group{pointer-events:all;cursor:pointer}
+</style>
 </body>
 </html>

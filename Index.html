@@ -8158,6 +8158,29 @@ html:is([data-device="phone"],[data-device="tablet"]):not(#_p) .dsp-fc-rate > *{
   .country-shape:hover, html.dark .country-shape:hover { filter: none !important; }
 }
 .country-shape.selected-country, .country-shape.selected-country:hover { filter: none !important; }
+
+/* Map labels: the halo around the text was far too wide for the tiny label sizes (about 26% of the font size), so on
+   iPad/Safari it smeared into a grey glow. Keep the same colours, make the halo thin and crisp. */
+.map-label-name { stroke-width: .12em !important; stroke: rgba(255,255,255,.96); }
+html.dark .map-label-name { stroke: rgba(15,23,42,.96); }
+.map-label-capital { stroke-width: .10em !important; stroke: rgba(255,255,255,.92); }
+html.dark .map-label-capital { stroke: rgba(15,23,42,.92); }
+.callout-name { stroke-width: 1.2px; }
+.callout-cap { stroke-width: 1.1px; }
+
+/* Exams tab: purple when it is the selected tab (header tabs + phone bottom bar) */
+html body > header .nav-tab-btn[data-nav="mastery"][aria-selected="true"],
+html body > header .nav-tab-btn[data-nav="mastery"].bg-white {
+  background: #ede9fe !important; color: #6d28d9 !important;
+  box-shadow: 0 1px 2px rgba(15,23,42,.1), 0 0 0 1px rgba(124,58,237,.25) !important;
+}
+html.dark body > header .nav-tab-btn[data-nav="mastery"][aria-selected="true"],
+html.dark body > header .nav-tab-btn[data-nav="mastery"].bg-white {
+  background: rgba(124,58,237,.28) !important; color: #c4b5fd !important;
+  box-shadow: 0 0 0 1px rgba(167,139,250,.4) !important;
+}
+#phone-nav button.on[data-pn="mastery"] { background: #ede9fe; color: #6d28d9; }
+html.dark #phone-nav button.on[data-pn="mastery"] { background: rgba(124,58,237,.28); color: #c4b5fd; }
 </style>
 
 <script id="flag-preloader">

@@ -8151,6 +8151,15 @@ html:is([data-device="phone"],[data-device="tablet"]):not(#_p) .dsp-fc-rate{
 html:is([data-device="phone"],[data-device="tablet"]):not(#_p) #view-exams.flash-q .fc-rate > *,
 html:is([data-device="phone"],[data-device="tablet"]):not(#_p) .dsp-fc-rate > *{border-radius:0!important}
 </style>
+<style id="touch-color-fix">
+/* Touch screens (iPad / phones): the map's hover brightness filter stays "stuck" on the last tapped country and
+   (Safari) mis-renders on SVG paths, so the selected / state colours looked different. Keep the exact fill colours on touch. */
+@media (hover: none), (pointer: coarse) {
+  .country-shape:hover, html.dark .country-shape:hover { filter: none !important; }
+}
+.country-shape.selected-country, .country-shape.selected-country:hover { filter: none !important; }
+</style>
+
 <script id="flag-preloader">
 /* Background flag download (no service worker, no extra files).
    After the page has loaded and the browser is idle, every flag is fetched from the external host a few at a time,

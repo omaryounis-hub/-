@@ -993,7 +993,7 @@ html[data-device="phone"]:not(#_p) #theme-toggle-btn,
 html[data-device="phone"]:not(#_p) #header-streak-btn{min-height:2.5rem;padding:.3rem .55rem}
 
 /* ---------- bottom tab bar ---------- */
-html[data-device="phone"]:not(#_p) #phone-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:45;height:calc(var(--pn-h) + var(--pn-safe));padding:.3rem .35rem calc(.3rem + var(--pn-safe));gap:.25rem;background:var(--ds-surface);border-top:1px solid var(--ds-line-strong);box-shadow:0 -10px 30px -18px rgba(15,23,42,.45)}
+html[data-device="phone"]:not(#_p) #phone-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:45;height:calc(var(--pn-h) + var(--pn-safe));padding:.3rem .35rem calc(.3rem + var(--pn-safe));gap:.25rem;background:var(--ds-surface);border-top:1px solid var(--ds-line-strong);box-shadow:0 -10px 30px -18px rgba(15,23,42,.45)}
 #phone-nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;border:0;border-radius:.9rem;background:transparent;color:var(--ds-muted);font-family:inherit;font-weight:800;font-size:.72rem;line-height:1.15;padding:.2rem .1rem;min-width:0;-webkit-tap-highlight-color:transparent}
 #phone-nav button .pn-ic{font-size:1.35rem;line-height:1}
 #phone-nav button{font-size:.62rem}
@@ -1295,6 +1295,7 @@ html.dark .hs-card.is-over .hs-pct{color:#fcd34d}
         <button type="button" data-nav="learning" data-no-translate class="nav-tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap flex items-center gap-1">📘 التعلّم</button>
         <button type="button" data-nav="mastery" data-no-translate class="nav-tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap flex items-center gap-1">🟣 امتحانات</button>
         <button type="button" data-nav="disputed" data-no-translate class="nav-tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap flex items-center gap-1">🏴 أعلام غير رسمية</button>
+        <button type="button" data-nav="extra" data-no-translate class="nav-tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap flex items-center gap-1">✨ إكسترا</button>
         <button type="button" data-nav="review" class="nav-tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap flex items-center gap-1">
           <span data-no-translate>🔁 المراجعة</span>
           <span id="nav-review-badge" class="hidden px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[10px] font-extrabold">0</span>
@@ -1999,6 +2000,8 @@ html.dark .arch-outline{stroke:#7dd3fc}
       <!-- =================================================================== -->
       <!-- VIEW 3: SMART SPACED-REPETITION REVIEW                              -->
       <!-- =================================================================== -->
+      <section id="view-extra" class="hidden" data-no-translate></section>
+
       <section id="view-review" class="hidden space-y-4">
 <h2 class="text-lg font-extrabold">🔁 المراجعة الذكية</h2>
 <div id="top-mistakes" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
@@ -6630,7 +6633,7 @@ function updateHomeStats() {
 
     function switchMainView(viewName, resetExam = true) {
       currentMainView = viewName;
-      ["map", "exams", "review", "stats"].forEach(v => {
+      ["map", "exams", "extra", "review", "stats"].forEach(v => {
         const sec = document.getElementById(`view-${v}`);
         if (sec) sec.classList.toggle("hidden", v !== viewName);
       });
@@ -6921,7 +6924,7 @@ function updateHomeStats() {
       initLanguage();
       initAppMenu();
       if (LANG === "en") {
-        const L = { '[data-nav="map"]': "🗺️ Map", '[data-nav="learning"]': "📘 Learning", '[data-nav="mastery"]': "🟣 Exams", '[data-nav="disputed"]': "🏴 Unofficial flags", '[data-nav="review"] > span:first-child': "🔁 Review", '[data-nav="stats"]': "📊 Statistics",
+        const L = { '[data-nav="map"]': "🗺️ Map", '[data-nav="learning"]': "📘 Learning", '[data-nav="mastery"]': "🟣 Exams", '[data-nav="disputed"]': "🏴 Unofficial flags", '[data-nav="review"] > span:first-child': "🔁 Review", '[data-nav="stats"]': "📊 Statistics", '[data-nav="extra"]': "✨ Extra",
           "#hs-loc .hs-lbl": "Places (Countries)", "#hs-cap .hs-lbl": "Capitals", "#hs-flag .hs-lbl": "Official flags", "#hs-flag-un .hs-sublbl": "Unofficial & regional" };
         Object.keys(L).forEach(sel => { const n = document.querySelector(sel); if (n) n.textContent = L[sel]; });
       }
@@ -7914,9 +7917,9 @@ function updateHomeStats() {
   var EN = false;
   try { EN = localStorage.getItem("atlas_lang") === "en"; } catch (e) {}
   var T = EN
-    ? { map: "Map", learning: "Learn", mastery: "Mastery", disputed: "Regional", review: "Review", stats: "Stats", filters: "Filters", opts: "Display options", }
-    : { map: "الخريطة", learning: "التعلّم", mastery: "الإتقان", disputed: "الإقليمية", review: "المراجعة", stats: "الإحصاء", filters: "فلاتر", opts: "خيارات العرض", };
-  var ICONS = { map: "🗺️", learning: "📘", mastery: "🟣", disputed: "🏴", review: "🔁", stats: "📊" };
+    ? { map: "Map", learning: "Learn", mastery: "Mastery", disputed: "Regional", extra: "Extra", review: "Review", stats: "Stats", filters: "Filters", opts: "Display options", }
+    : { map: "الخريطة", learning: "التعلّم", mastery: "الإتقان", disputed: "الإقليمية", extra: "إكسترا", review: "المراجعة", stats: "الإحصاء", filters: "فلاتر", opts: "خيارات العرض", };
+  var ICONS = { map: "🗺️", learning: "📘", mastery: "🟣", disputed: "🏴", extra: "✨", review: "🔁", stats: "📊" };
 
   function build() {
 
@@ -7927,7 +7930,7 @@ function updateHomeStats() {
     bar.id = "phone-nav";
     bar.setAttribute("data-no-translate", "");
     bar.setAttribute("aria-label", EN ? "Main navigation" : "التنقل الرئيسي");
-    ["map", "learning", "mastery", "disputed", "review", "stats"].forEach(function (k) {
+    ["map", "learning", "mastery", "disputed", "extra", "review", "stats"].forEach(function (k) {
       var b = document.createElement("button");
       b.type = "button";
       b.dataset.pn = k;
@@ -8469,5 +8472,1574 @@ html:is([data-device="phone"],[data-device="tablet"]):not(#_p) .dsp-fc-rate{
 html:is([data-device="phone"],[data-device="tablet"]):not(#_p) #view-exams.flash-q .fc-rate > *,
 html:is([data-device="phone"],[data-device="tablet"]):not(#_p) .dsp-fc-rate > *{border-radius:0!important}
 </style>
+<style id="extra-learning">
+#view-extra{min-width:0}
+#view-extra .xl-card-box{background:#fff;border:1px solid #e2e8f0;border-radius:1rem}
+html.dark #view-extra .xl-card-box{background:#0f172a;border-color:#1e293b}
+#xl-run[hidden],#xl-setup[hidden]{display:none!important}
+body.xl-running #home-stats{display:none!important}
+
+/* ---------- setup ---------- */
+#xl-setup{display:flex;flex-direction:column;gap:.6em;padding:.8em;font-size:16px;overflow-y:auto;max-width:56rem;margin:0 auto}
+#xl-setup > *{flex:0 0 auto;min-width:0}
+#view-extra .xl-title{font-size:1.1em;font-weight:900;line-height:1.4}
+#view-extra .xl-sub{font-size:.7em;font-weight:700;color:#64748b}
+#view-extra .xl-h{display:block;font-size:.76em;font-weight:800;margin-bottom:.3em}
+#view-extra .xl-seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3em}
+#view-extra .xl-chip{min-height:2.5em;padding:.25em .4em;border-radius:.7em;font-size:.78em;font-weight:800;line-height:1.25;border:1px solid #e2e8f0;background:#f1f5f9;color:#334155}
+html.dark #view-extra .xl-chip{background:#1e293b;border-color:#334155;color:#e2e8f0}
+#view-extra .xl-chip[aria-pressed="true"]{background:#0f766e;border-color:transparent;color:#fff}
+#view-extra .xl-input{min-width:0;width:100%;min-height:2.2em;padding:.2em .5em;border-radius:.6em;border:1px solid #e2e8f0;background:#f1f5f9;font-size:16px;font-weight:800;text-align:center;outline:none}
+html.dark #view-extra .xl-input{background:#1e293b;border-color:#334155}
+#view-extra .xl-places{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5em,1fr));gap:.25em}
+#view-extra .xl-places .xl-chip{font-size:.7em;min-height:2.4em}
+#xl-setup > .xl-grow{flex:1 1 0;display:flex;flex-direction:column;min-height:11em}
+#view-extra .xl-types{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:.3em;max-height:26em}
+#view-extra .xl-types .xl-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;padding:.1em;font-size:.72em;overflow:hidden}
+#view-extra .xl-types .xl-ic{font-size:1.35em;line-height:1.1}
+#xl-setup.xl-has-places > .xl-grow{flex:0 0 auto;min-height:0}
+#xl-setup.xl-has-places .xl-types{flex:0 0 auto;grid-auto-rows:2.6em}
+#xl-setup.xl-has-places .xl-types .xl-ic{display:none}
+#xl-setup.xl-custom > .xl-pick{flex:1 1 0;display:flex;flex-direction:column;min-height:6em}
+#view-extra .xl-tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.3em;margin-bottom:.3em}
+#view-extra .xl-list{flex:1 1 0;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(8em,1fr));grid-auto-rows:max-content;gap:.25em;padding:.3em;border-radius:.7em;border:1px solid #e2e8f0}
+html.dark #view-extra .xl-list{border-color:#334155}
+#view-extra .xl-list label{display:flex;align-items:center;gap:.35em;min-height:2.5em;padding:.2em .4em;border-radius:.5em;border:1px solid #e2e8f0;font-size:.74em;font-weight:700;cursor:pointer}
+html.dark #view-extra .xl-list label{border-color:#334155}
+#view-extra .xl-main{width:100%;min-height:2.8em;border-radius:.8em;background:#0f766e;color:#fff;font-weight:900;font-size:.95em}
+#view-extra .xl-main:disabled{opacity:.45}
+@media (max-height:600px){
+  #xl-setup{gap:.35em;padding:.5em}
+  #xl-setup p.xl-sub:not(.text-rose-600){display:none}
+  #view-extra .xl-chip{min-height:2.1em}
+  #view-extra .xl-types .xl-ic{display:none}
+  #xl-setup > .xl-grow{min-height:9em}
+  #view-extra .xl-places .xl-chip{min-height:2em;line-height:1.1}
+}
+
+/* ---------- the card ---------- */
+#xl-run{display:flex;flex-direction:column;gap:.45rem;max-width:74rem;margin:0 auto}
+#xl-card{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:.5em;padding:.6em;font-size:16px}
+#xl-card .xl-head{flex:0 0 auto;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"count tabs exit" "title title title";align-items:center;gap:.3em}
+#xl-card .xl-count-pill{grid-area:count;font-size:.75em;font-weight:900;color:#0f766e;background:rgba(13,148,136,.1);border-radius:999px;padding:.35em .8em;white-space:nowrap}
+#xl-card .xl-exit{grid-area:exit;font-size:.75em;font-weight:900;border:1px solid #e2e8f0;border-radius:999px;padding:.35em .8em;white-space:nowrap}
+html.dark #xl-card .xl-exit{border-color:#334155}
+#xl-card .xl-tabs{grid-area:tabs;justify-self:center;display:flex;gap:.15em;padding:.15em;border-radius:.8em;background:rgba(100,116,139,.12)}
+#xl-card .xl-tabs button{font-size:.72em;font-weight:900;padding:.45em .7em;border-radius:.8em;opacity:.7;white-space:nowrap}
+#xl-card .xl-tabs button[aria-selected="true"]{background:#fff;opacity:1;box-shadow:0 1px 3px rgba(15,23,42,.15)}
+html.dark #xl-card .xl-tabs button[aria-selected="true"]{background:#1e293b}
+#xl-card .xl-title-box{grid-area:title;display:flex;flex-direction:column;align-items:center;gap:.1em;text-align:center;min-width:0}
+#xl-card .xl-origin{font-size:.68em;font-weight:800;color:#0f766e;background:rgba(13,148,136,.09);border-radius:999px;padding:.15em .8em;line-height:1.5}
+#xl-card .xl-name{font-size:1.45em;font-weight:900;line-height:1.35}
+#xl-card .xl-tags{display:flex;gap:.3em;justify-content:center}
+#xl-card .xl-tags span{font-size:.65em;font-weight:800;border-radius:999px;padding:.1em .7em;background:rgba(100,116,139,.12)}
+#xl-card .xl-tags span.geo{background:rgba(14,165,233,.14);color:#0369a1}
+
+#xl-card .xl-body{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:.45em}
+#xl-card .xl-box{position:relative;min-width:0;min-height:0;overflow:hidden;border:1px solid #e2e8f0;border-radius:.9em;padding:.4em;display:flex;flex-direction:column;gap:.25em}
+html.dark #xl-card .xl-box{border-color:#1e293b;background:rgba(30,41,59,.45)}
+#xl-card .xl-box > h4{flex:0 0 auto;margin:0;font-size:.75em;font-weight:900;text-align:center;line-height:1.4}
+#xl-card .xl-shot{flex:1 1 0;min-height:2.6em;position:relative;border-radius:.6em;overflow:hidden;background:rgba(100,116,139,.09)}
+#xl-card .xl-shot > img{position:absolute;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;object-fit:contain;padding:.3em}
+#xl-card .xl-shot.photo > img{object-fit:cover;padding:0}
+#xl-card .xl-shot.photo > b{position:absolute;inset-inline:0;bottom:0;text-align:center;font-size:.72em;padding:.2em;background:rgba(15,23,42,.65);color:#fff}
+#xl-card .xl-dots{display:flex;align-items:center;justify-content:center;gap:.3em;font-size:.72em;font-weight:900}
+#xl-card .xl-dots i{width:.9em;height:.9em;border-radius:50%;border:1px solid rgba(100,116,139,.5)}
+#xl-card .xl-mean{margin:0;font-size:.68em;font-weight:700;text-align:center;line-height:1.5}
+#xl-card .xl-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:.4em;min-height:0}
+#xl-card .xl-fact{flex-direction:row;align-items:center;gap:.4em;padding:.2em .45em}
+#xl-card .xl-fact > i{flex:0 0 auto;font-style:normal;width:2em;height:2em;border-radius:.55em;display:flex;align-items:center;justify-content:center;background:rgba(13,148,136,.1)}
+#xl-card .xl-fact > div{min-width:0;display:flex;flex-direction:column;text-align:start}
+#xl-card .xl-fact small{font-size:.62em;font-weight:800;color:#64748b;line-height:1.35}
+#xl-card .xl-fact b{font-size:.9em;font-weight:900;line-height:1.35;overflow-wrap:anywhere}
+#xl-card .xl-fact b.long{font-size:.72em}
+#xl-card .xl-code{font-style:normal;font-size:.65em;font-weight:800;background:rgba(100,116,139,.14);border-radius:999px;padding:0 .5em;margin-inline-start:.4em;white-space:nowrap}
+#xl-card .xl-mapbox{padding:.3em}
+#xl-card .xl-mapwrap{flex:1 1 0;min-height:5em;position:relative;border-radius:.6em;overflow:hidden;background:#d8ebfa}
+html.dark #xl-card .xl-mapwrap{background:#10273d}
+#xl-card .xl-mapwrap > svg,#xl-zoom svg{position:absolute;inset:0;width:100%;height:100%}
+#xl-card .xl-expand{position:absolute;top:.4em;inset-inline-end:.5em;z-index:2;font-size:.8em;font-weight:900;border:1px solid #e2e8f0;background:rgba(255,255,255,.85);color:#0f172a;border-radius:.5em;width:2em;height:2em}
+.xl-land{fill:#fbf7ec;stroke:#8b93a1;stroke-width:.7;vector-effect:non-scaling-stroke}
+.xl-land.on{fill:#f49b8f;stroke:#b91c1c;stroke-width:1.2}
+html.dark .xl-land{fill:#263446;stroke:#64748b}
+html.dark .xl-land.on{fill:#e11d48;stroke:#fecdd3}
+.xl-lbl{font-weight:700;fill:#475569;text-anchor:middle;paint-order:stroke;stroke:rgba(255,255,255,.8);stroke-width:2.5px}
+.xl-lbl.me{font-weight:900;fill:#0f172a}
+.xl-lbl.sea{fill:#2b6cb0;stroke:none;font-style:normal}
+html.dark .xl-lbl{fill:#cbd5e1;stroke:rgba(15,23,42,.85)}
+html.dark .xl-lbl.me{fill:#fff}
+#xl-zoom{position:fixed;inset:0;z-index:80;background:#d8ebfa;touch-action:none}
+html.dark #xl-zoom{background:#10273d}
+#xl-zoom > button{position:absolute;top:calc(env(safe-area-inset-top,0px) + .8rem);inset-inline-end:.8rem;z-index:2;background:#fff;color:#0f172a;border-radius:999px;padding:.6rem 1rem;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#xl-card .xl-sims{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5em),1fr));gap:.3em}
+#xl-card .xl-sim{display:flex;align-items:center;gap:.35em;border:1px solid #e2e8f0;border-radius:.6em;padding:.2em .35em;min-width:0}
+html.dark #xl-card .xl-sim{border-color:#334155}
+#xl-card .xl-sim img{width:2em;height:1.4em;object-fit:contain;flex:0 0 auto}
+#xl-card .xl-sim b{display:block;font-size:.72em;font-weight:900;line-height:1.3}
+#xl-card .xl-sim small{display:block;font-size:.58em;font-weight:700;color:#64748b;line-height:1.35}
+#xl-card .xl-funfact{background:rgba(13,148,136,.08);border-color:rgba(13,148,136,.3);justify-content:center;text-align:center}
+#xl-card .xl-funfact p{margin:0;font-size:.78em;font-weight:700;line-height:1.6}
+#xl-card .xl-culture{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"hist hist" "day gov" "dish dish" "fig fig" "reg reg" "nb nb";grid-template-rows:auto auto minmax(5.5em,1fr) minmax(8em,1.35fr) auto auto;gap:.4em}
+#xl-card .xl-culture .xl-box{justify-content:center;text-align:center;gap:.1em;padding:.3em .4em}
+#xl-card .xl-culture p{margin:0;font-size:.88em;font-weight:900;line-height:1.45}
+#xl-card .c-hist{grid-area:hist}#xl-card .c-day{grid-area:day}#xl-card .c-gov{grid-area:gov}#xl-card .c-reg{grid-area:reg}#xl-card .c-nb{grid-area:nb}
+#xl-card .xl-culture .c-nb p{font-size:.75em}
+#xl-card .xl-culture .xl-media{flex-direction:row;align-items:stretch;gap:.5em}
+#xl-card .xl-dish{grid-area:dish}#xl-card .xl-figure{grid-area:fig}
+#xl-card .xl-media > .xl-shot{flex:0 0 40%;min-height:0}
+#xl-card .xl-media > .xl-shot > img{z-index:1}
+#xl-card .xl-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2em;opacity:.35}
+#xl-card .xl-cap{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.1em}
+#xl-card .xl-cap h4{margin:0;font-size:.68em;font-weight:900;color:#64748b}
+#xl-card .xl-cap small{font-size:.7em;font-weight:700;line-height:1.5}
+#xl-card .xl-more{font-size:.62em;font-weight:800;color:#0f766e;text-decoration:underline}
+#xl-card .xl-add{position:absolute;z-index:2;bottom:.3em;inset-inline:.3em;margin:auto;font-size:.65em;font-weight:900;border-radius:999px;padding:.35em .5em;background:#0f766e;color:#fff}
+#xl-card .xl-add.small{inset-inline:auto;inset-inline-end:.3em;background:rgba(15,23,42,.65)}
+#xl-card.lay-m .xl-culture{grid-template-areas:"hist hist" "day gov" "dish fig" "reg nb";grid-template-rows:auto auto minmax(0,1fr) auto}
+#xl-card.lay-m .xl-culture .xl-media{flex-direction:column}
+#xl-card.lay-m .xl-culture .xl-media > .xl-shot{flex:1 1 0}
+#xl-card.lay-m .xl-culture .xl-cap{flex:0 0 auto}
+#xl-card.lay-l .xl-body > .xl-culture{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"dish fig hist hist" "dish fig day gov" "dish fig reg nb";grid-template-rows:repeat(3,minmax(min-content,1fr))}
+#xl-card.lay-l .xl-culture .xl-media{flex-direction:column}
+#xl-card.lay-l .xl-culture .xl-media > .xl-shot{flex:1 1 0}
+#xl-card.lay-l .xl-culture .xl-cap{flex:0 0 auto}
+#xl-card .xl-empty{margin:auto;font-size:.85em;font-weight:800;color:#64748b;text-align:center}
+#xl-card.is-front{align-items:center;justify-content:center;cursor:pointer;text-align:center}
+#xl-card.is-front .xl-name{font-size:2.4em}
+
+/* phone: three tabs, each fills the screen */
+#xl-card .xl-row-pics{flex:1 1 0;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.45em}
+#xl-card.lay-s .xl-body > .xl-facts{flex:1.5 1 0}
+#xl-card.lay-s .xl-mapbox{flex:1.6 1 0}
+#xl-card.lay-s .xl-simbox{flex:0 0 auto}
+/* iPad portrait */
+#xl-card.lay-m{font-size:16px}
+#xl-card.lay-m .xl-row-pics{flex:1.2 1 0}
+#xl-card.lay-m .xl-body > .xl-facts{flex:1 1 0}
+#xl-card.lay-m .xl-mapbox{flex:1.3 1 0}
+#xl-card.lay-m .xl-row-extra{flex:0 0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.45em}
+/* iPad landscape / laptop: like the reference design */
+#xl-card.lay-l .xl-body{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1.3fr) minmax(0,1fr)}
+#xl-card.lay-l .xl-facts{grid-column:span 2}
+#xl-card.lay-l .xl-side{display:flex;flex-direction:column;gap:.45em;min-height:0}
+#xl-card.lay-l .xl-side > *{flex:1 1 auto}
+#xl-card.lay-l .xl-mapbox{grid-column:span 3}
+#xl-card.lay-l .xl-body > .xl-culture{grid-column:1/-1;grid-row:1/-1}
+#xl-card.lay-l .xl-head{grid-template-columns:1fr auto 1fr;grid-template-areas:"lead title exit"}
+#xl-card.lay-l .xl-lead{grid-area:lead;display:flex;gap:.5em;align-items:center;justify-self:start}
+#xl-card.lay-l .xl-exit{justify-self:end}
+
+#xl-run .xl-nav{flex:0 0 auto;display:flex;gap:.5rem;direction:ltr}
+#xl-run .xl-nav button{min-height:3.1rem;border-radius:.9rem;font-size:1rem;font-weight:900}
+#xl-next{flex:2;background:#0f766e;color:#fff}
+#xl-prev{flex:1;background:rgba(100,116,139,.18)}
+#xl-prev:disabled{opacity:.4}
+html.btn-right #xl-next{order:2}
+@media (orientation:landscape){ #view-extra .xl-types{grid-template-columns:repeat(5,minmax(0,1fr))} }
+</style>
+<style>#xl-card .xl-figure > .xl-shot > img{object-position:50% 25%}</style>
+<style>
+#xl-card .xl-funfact ul{margin:0;padding-inline-start:1.1em;list-style:disc;text-align:start;font-size:.76em;font-weight:700;line-height:1.55}
+#xl-card .xl-culture{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:.5em;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#xl-card .xl-pics{flex:0 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em}
+#xl-card .xl-culture .xl-pics .xl-media{flex-direction:column;overflow:visible}
+#xl-card .xl-culture .xl-pics .xl-shot{flex:0 0 13em}
+#xl-card .xl-texts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em;align-content:start}
+#xl-card .xl-culture .xl-box{min-height:auto;overflow:visible;flex-shrink:0}
+#xl-card .xl-story,#xl-card .xl-texts .xl-funfact{grid-column:1/-1}
+#xl-card .xl-culture .xl-story{text-align:start;padding:.7em .9em}
+#xl-card .xl-culture .xl-story p{white-space:pre-line;margin:.2em 0}
+#xl-card .xl-culture .xl-long{font-weight:600;font-size:.86em;line-height:1.85}
+#xl-card .xl-texts > .xl-box{grid-area:auto}
+#xl-card .xl-texts > .xl-story,#xl-card .xl-texts > .xl-funfact{grid-column:1/-1}
+#xl-card.xl-card-box .xl-culture .xl-pics .xl-media > .xl-shot{flex:0 0 13em;min-height:13em}
+#xl-card .xl-src,#xl-card .xl-bio{font-size:.62em;color:#64748b}
+#xl-card .xl-culture .xl-bio{font-size:.72em;line-height:1.7}
+#xl-card.lay-l .xl-body > .xl-culture{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);grid-template-rows:minmax(0,1fr);grid-template-areas:none;overflow:hidden}
+#xl-card.lay-l .xl-pics,#xl-card.lay-l .xl-texts{display:flex;flex-direction:column;min-height:0;overflow-y:auto}
+#xl-card.lay-l .xl-texts{display:grid;grid-auto-rows:max-content}
+</style>
+<style>#view-extra #xl-run{width:100%!important;max-width:none!important;margin:0!important;align-self:stretch}#view-extra #xl-run{box-sizing:border-box}#view-extra #xl-setup .xl-types{max-height:none}</style>
+<style>#view-extra #xl-setup{box-sizing:border-box;width:100%!important;max-width:none!important;margin:0!important;align-self:stretch}#view-extra #xl-run{box-sizing:border-box}#view-extra #xl-setup .xl-types{max-height:none}</style>
+<style>
+/* selected state must also win in dark mode */
+html body #view-extra .xl-chip[aria-pressed="true"],html.dark body #view-extra .xl-chip[aria-pressed="true"]{background:#0f766e!important;border-color:#5eead4!important;color:#fff!important}
+#view-extra #xl-setup .xl-types{flex:0 0 auto;grid-auto-rows:4.2em;max-height:none}
+#view-extra #xl-setup > .xl-grow{flex:0 0 auto;min-height:0}
+#xl-card .xl-money{flex:0 0 auto;margin-inline-start:auto;width:7.5em;max-width:40%;height:4em;object-fit:contain;border-radius:.35em}
+</style>
+<style>#xl-card .xl-figure > .xl-shot > img{object-fit:contain!important;object-position:50% 50%!important}</style>
+<script id="extra-learning-js">
+/* Extra Learning: flashcards only. Own settings (localStorage "atlas_extra_v2").
+   Never reads or writes progress, mastery, review lists, streak or statistics. */
+(function () {
+  var EN = LANG === "en";
+  function T(a, e) { return EN ? e : a; }
+  var KEY = "atlas_extra_v2";
+
+  /* currency code -> [ar, en] */
+  var CUR = {};
+  ("SAR:ريال سعودي:Saudi riyal|AED:درهم إماراتي:UAE dirham|KWD:دينار كويتي:Kuwaiti dinar|QAR:ريال قطري:Qatari riyal|BHD:دينار بحريني:Bahraini dinar|OMR:ريال عُماني:Omani rial|YER:ريال يمني:Yemeni rial|IQD:دينار عراقي:Iraqi dinar|JOD:دينار أردني:Jordanian dinar|SYP:ليرة سورية:Syrian pound|LBP:ليرة لبنانية:Lebanese pound|ILS:شيكل:Shekel|TRY:ليرة تركية:Turkish lira|IRR:ريال إيراني:Iranian rial|GEL:لاري جورجي:Georgian lari|AMD:درام أرميني:Armenian dram|AZN:مانات أذربيجاني:Azerbaijani manat|KZT:تينغ كازاخستاني:Kazakhstani tenge|UZS:سوم أوزبكي:Uzbek som|TMT:مانات تركماني:Turkmen manat|KGS:سوم قيرغيزي:Kyrgyz som|TJS:سوموني طاجيكي:Tajik somoni|AFN:أفغاني:Afghan afghani|PKR:روبية باكستانية:Pakistani rupee|INR:روبية هندية:Indian rupee|BDT:تاكا:Bangladeshi taka|LKR:روبية سريلانكية:Sri Lankan rupee|NPR:روبية نيبالية:Nepalese rupee|BTN:نغولترم:Ngultrum|MVR:روفية مالديفية:Maldivian rufiyaa|CNY:يوان صيني:Chinese yuan|JPY:ين ياباني:Japanese yen|KRW:وون كوري جنوبي:South Korean won|KPW:وون كوري شمالي:North Korean won|MNT:توغروغ:Mongolian tugrik|MMK:كيات:Myanmar kyat|THB:بات تايلندي:Thai baht|VND:دونغ فيتنامي:Vietnamese dong|LAK:كيب لاوسي:Lao kip|KHR:رييل كمبودي:Cambodian riel|MYR:رينغيت:Malaysian ringgit|SGD:دولار سنغافوري:Singapore dollar|IDR:روبية إندونيسية:Indonesian rupiah|PHP:بيزو فلبيني:Philippine peso|BND:دولار بروناي:Brunei dollar|USD:دولار أمريكي:US dollar|EUR:يورو:Euro|GBP:جنيه إسترليني:Pound sterling|CHF:فرنك سويسري:Swiss franc|NOK:كرونة نرويجية:Norwegian krone|SEK:كرونة سويدية:Swedish krona|DKK:كرونة دنماركية:Danish krone|ISK:كرونة آيسلندية:Icelandic króna|PLN:زلوتي:Polish złoty|CZK:كرونة تشيكية:Czech koruna|HUF:فورنت:Hungarian forint|RON:ليو روماني:Romanian leu|MDL:ليو مولدوفي:Moldovan leu|UAH:هريفنا:Ukrainian hryvnia|BYN:روبل بيلاروسي:Belarusian ruble|RUB:روبل روسي:Russian ruble|RSD:دينار صربي:Serbian dinar|BAM:مارك قابل للتحويل:Convertible mark|MKD:دينار مقدوني:Macedonian denar|ALL:ليك ألباني:Albanian lek|EGP:جنيه مصري:Egyptian pound|LYD:دينار ليبي:Libyan dinar|TND:دينار تونسي:Tunisian dinar|DZD:دينار جزائري:Algerian dinar|MAD:درهم مغربي:Moroccan dirham|MRU:أوقية موريتانية:Mauritanian ouguiya|SDG:جنيه سوداني:Sudanese pound|SSP:جنيه جنوب سوداني:South Sudanese pound|SOS:شلن صومالي:Somali shilling|DJF:فرنك جيبوتي:Djiboutian franc|KMF:فرنك قمري:Comorian franc|ETB:بير إثيوبي:Ethiopian birr|ERN:ناكفا:Eritrean nakfa|KES:شلن كيني:Kenyan shilling|UGX:شلن أوغندي:Ugandan shilling|TZS:شلن تنزاني:Tanzanian shilling|RWF:فرنك رواندي:Rwandan franc|BIF:فرنك بوروندي:Burundian franc|XOF:فرنك غرب أفريقي (CFA):West African CFA franc|XAF:فرنك وسط أفريقي (CFA):Central African CFA franc|NGN:نايرا:Nigerian naira|GHS:سيدي غاني:Ghanaian cedi|GMD:دالاسي:Gambian dalasi|GNF:فرنك غيني:Guinean franc|SLE:ليون:Sierra Leonean leone|LRD:دولار ليبيري:Liberian dollar|CVE:إسكودو الرأس الأخضر:Cape Verdean escudo|CDF:فرنك كونغولي:Congolese franc|STN:دوبرا:São Tomé dobra|AOA:كوانزا:Angolan kwanza|ZMW:كواتشا زامبية:Zambian kwacha|MWK:كواتشا ملاوية:Malawian kwacha|MZN:ميتيكال:Mozambican metical|ZWG:ذهب زيمبابوي (ZiG):Zimbabwe Gold (ZiG)|BWP:بولا:Botswana pula|NAD:دولار ناميبي:Namibian dollar|ZAR:راند:South African rand|LSL:لوتي:Lesotho loti|SZL:ليلانغيني:Swazi lilangeni|MGA:أرياري:Malagasy ariary|MUR:روبية موريشيوسية:Mauritian rupee|SCR:روبية سيشلية:Seychellois rupee|CAD:دولار كندي:Canadian dollar|MXN:بيزو مكسيكي:Mexican peso|GTQ:كيتزال:Guatemalan quetzal|BZD:دولار بليزي:Belize dollar|HNL:ليمبيرا:Honduran lempira|NIO:كوردوبا:Nicaraguan córdoba|CRC:كولون كوستاريكي:Costa Rican colón|PAB:بالبوا:Panamanian balboa|CUP:بيزو كوبي:Cuban peso|JMD:دولار جامايكي:Jamaican dollar|HTG:غورد:Haitian gourde|DOP:بيزو دومينيكي:Dominican peso|BSD:دولار باهامي:Bahamian dollar|BBD:دولار بربادوسي:Barbadian dollar|TTD:دولار ترينيدادي:Trinidad and Tobago dollar|XCD:دولار شرق الكاريبي:East Caribbean dollar|COP:بيزو كولومبي:Colombian peso|VES:بوليفار:Venezuelan bolívar|GYD:دولار غياني:Guyanese dollar|SRD:دولار سورينامي:Surinamese dollar|BRL:ريال برازيلي:Brazilian real|PEN:سول:Peruvian sol|BOB:بوليفيانو:Boliviano|PYG:غواراني:Paraguayan guaraní|UYU:بيزو أوروغواياني:Uruguayan peso|ARS:بيزو أرجنتيني:Argentine peso|CLP:بيزو تشيلي:Chilean peso|AUD:دولار أسترالي:Australian dollar|NZD:دولار نيوزيلندي:New Zealand dollar|FJD:دولار فيجي:Fijian dollar|PGK:كينا:Papua New Guinean kina|SBD:دولار جزر سليمان:Solomon Islands dollar|VUV:فاتو:Vanuatu vatu|WST:تالا:Samoan tālā|TOP:بانغا:Tongan paʻanga").split("|").forEach(function (x) { var p = x.split(":"); CUR[p[0]] = [p[1], p[2]]; });
+
+  /* language code -> [ar, en] */
+  var LG = {};
+  ("ar:العربية:Arabic|en:الإنجليزية:English|fr:الفرنسية:French|es:الإسبانية:Spanish|pt:البرتغالية:Portuguese|de:الألمانية:German|it:الإيطالية:Italian|nl:الهولندية:Dutch|ru:الروسية:Russian|zh:الصينية (الماندرين):Mandarin Chinese|ja:اليابانية:Japanese|ko:الكورية:Korean|hi:الهندية:Hindi|ur:الأردية:Urdu|bn:البنغالية:Bengali|fa:الفارسية:Persian|ps:البشتوية:Pashto|da_:الدرية:Dari|tr:التركية:Turkish|ku:الكردية:Kurdish|he:العبرية:Hebrew|ka:الجورجية:Georgian|hy:الأرمينية:Armenian|az:الأذربيجانية:Azerbaijani|kk:الكازاخية:Kazakh|uz:الأوزبكية:Uzbek|tk:التركمانية:Turkmen|ky:القيرغيزية:Kyrgyz|tg:الطاجيكية:Tajik|ta:التاميلية:Tamil|si:السنهالية:Sinhala|ne:النيبالية:Nepali|dz:الزونخا:Dzongkha|dv:الديفيهية:Dhivehi|mn:المنغولية:Mongolian|my:البورمية:Burmese|th:التايلندية:Thai|vi:الفيتنامية:Vietnamese|lo:اللاوية:Lao|km:الخميرية:Khmer|ms:الملايوية:Malay|id:الإندونيسية:Indonesian|tl:الفلبينية:Filipino|tet:التيتومية:Tetum|el:اليونانية:Greek|sv:السويدية:Swedish|no:النرويجية:Norwegian|da:الدنماركية:Danish|fi:الفنلندية:Finnish|is:الآيسلندية:Icelandic|et:الإستونية:Estonian|lv:اللاتفية:Latvian|lt:الليتوانية:Lithuanian|pl:البولندية:Polish|cs:التشيكية:Czech|sk:السلوفاكية:Slovak|hu:المجرية:Hungarian|ro:الرومانية:Romanian|bg:البلغارية:Bulgarian|uk:الأوكرانية:Ukrainian|be:البيلاروسية:Belarusian|sr:الصربية:Serbian|hr:الكرواتية:Croatian|bs:البوسنية:Bosnian|sl:السلوفينية:Slovene|mk:المقدونية:Macedonian|sq:الألبانية:Albanian|cnr:المونتينيغرية:Montenegrin|ga:الأيرلندية:Irish|mt:المالطية:Maltese|lb:اللوكسمبورغية:Luxembourgish|rm:الرومانشية:Romansh|ca:الكتالانية:Catalan|la:اللاتينية:Latin|ber:الأمازيغية:Amazigh|so:الصومالية:Somali|am:الأمهرية:Amharic|ti:التغرينية:Tigrinya|sw:السواحيلية:Swahili|rw:الكينيارواندية:Kinyarwanda|rn:الكيروندية:Kirundi|com:القمرية:Comorian|sg:السانغو:Sango|ha:الهوسا:Hausa|bm:البامبارية:Bambara|mg:الملغاشية:Malagasy|st:السوتو:Sesotho|ss:السوازية:Swazi|tn:التسوانية:Setswana|af:الأفريكانية:Afrikaans|zu:الزولو:Zulu|xh:الكوسا:Xhosa|sn:الشونا:Shona|ny:الشيشيوا:Chichewa|crs:الكريولية السيشلية:Seychellois Creole|ht:الكريولية الهايتية:Haitian Creole|qu:الكيتشوا:Quechua|ay:الأيمارا:Aymara|gn:الغوارانية:Guarani|bi:البيسلاما:Bislama|fj:الفيجية:Fijian|hif:الهندية الفيجية:Fiji Hindi|sm:الساموية:Samoan|to:التونغية:Tongan|mi:الماورية:Māori|gil:الكيريباتية:Gilbertese|mh:المارشالية:Marshallese|pau:البالاوية:Palauan|na:الناورية:Nauruan|tvl:التوفالية:Tuvaluan|tpi:التوك بيسين:Tok Pisin|ho:الهيري موتو:Hiri Motu|nat:لغات وطنية محلية:national local languages").split("|").forEach(function (x) { var p = x.split(":"); LG[p[0]] = [p[1], p[2]]; });
+
+  /* country id: currency(ies) , official / main state language(s) , calling code */
+  var F = {};
+  ("SA SAR ar 966;AE AED ar 971;KW KWD ar 965;QA QAR ar 974;BH BHD ar 973;OM OMR ar 968;YE YER ar 967;IQ IQD ar,ku 964;JO JOD ar 962;SY SYP ar 963;LB LBP ar 961;PS ILS,JOD ar 970;TR TRY tr 90;IR IRR fa 98;CY EUR el,tr 357;GE GEL ka 995;AM AMD hy 374;AZ AZN az 994;KZ KZT kk,ru 7;UZ UZS uz 998;TM TMT tk 993;KG KGS ky,ru 996;TJ TJS tg 992;AF AFN ps,da_ 93;PK PKR ur,en 92;IN INR hi,en 91;BD BDT bn 880;LK LKR si,ta 94;NP NPR ne 977;BT BTN,INR dz 975;MV MVR dv 960;CN CNY zh 86;JP JPY ja 81;KR KRW ko 82;KP KPW ko 850;MN MNT mn 976;MM MMK my 95;TH THB th 66;VN VND vi 84;LA LAK lo 856;KH KHR km 855;MY MYR ms 60;SG SGD en,ms,zh,ta 65;ID IDR id 62;PH PHP tl,en 63;BN BND ms 673;TL USD tet,pt 670;"
+  + "EG EGP ar 20;LY LYD ar 218;TN TND ar 216;DZ DZD ar,ber 213;MA MAD ar,ber 212;MR MRU ar 222;SD SDG ar,en 249;SS SSP en 211;SO SOS so,ar 252;DJ DJF ar,fr 253;KM KMF com,ar,fr 269;ET ETB am 251;ER ERN ti,ar,en 291;KE KES sw,en 254;UG UGX en,sw 256;TZ TZS sw,en 255;RW RWF rw,en,fr,sw 250;BI BIF rn,fr,en 257;NG NGN en 234;GH GHS en 233;CI XOF fr 225;SN XOF fr 221;ML XOF bm,nat 223;BF XOF nat 226;NE XOF ha 227;BJ XOF fr 229;TG XOF fr 228;GM GMD en 220;GN GNF fr 224;GW XOF pt 245;SL SLE en 232;LR LRD en 231;CV CVE pt 238;CD CDF fr 243;CG XAF fr 242;CM XAF fr,en 237;CF XAF sg,fr 236;TD XAF ar,fr 235;GA XAF fr 241;GQ XAF es,fr,pt 240;ST STN pt 239;AO AOA pt 244;ZM ZMW en 260;MW MWK en 265;MZ MZN pt 258;ZW ZWG,USD en,sn,nat 263;BW BWP en,tn 267;NA NAD,ZAR en 264;ZA ZAR zu,xh,af,en,nat 27;LS LSL,ZAR st,en 266;SZ SZL,ZAR en,ss 268;MG MGA mg,fr 261;MU MUR en,fr 230;SC SCR crs,en,fr 248;"
+  + "GB GBP en 44;FR EUR fr 33;DE EUR de 49;IT EUR it 39;ES EUR es 34;PT EUR pt 351;NL EUR nl 31;BE EUR nl,fr,de 32;CH CHF de,fr,it,rm 41;AT EUR de 43;SE SEK sv 46;NO NOK no 47;DK DKK da 45;FI EUR fi,sv 358;IS ISK is 354;IE EUR ga,en 353;LU EUR lb,fr,de 352;GR EUR el 30;PL PLN pl 48;CZ CZK cs 420;SK EUR sk 421;HU HUF hu 36;RO RON ro 40;BG EUR bg 359;UA UAH uk 380;BY BYN be,ru 375;RU RUB ru 7;EE EUR et 372;LV EUR lv 371;LT EUR lt 370;MD MDL ro 373;HR EUR hr 385;RS RSD sr 381;BA BAM bs,sr,hr 387;ME EUR cnr 382;MK MKD mk,sq 389;AL ALL sq 355;SI EUR sl 386;MT EUR mt,en 356;AD EUR ca 376;MC EUR fr 377;SM EUR it 378;LI CHF de 423;VA EUR it,la 39;"
+  + "US USD en 1;CA CAD en,fr 1;MX MXN es 52;GT GTQ es 502;BZ BZD en 501;HN HNL es 504;SV USD es 503;NI NIO es 505;CR CRC es 506;PA PAB,USD es 507;CU CUP es 53;JM JMD en 1-876;HT HTG ht,fr 509;DO DOP es 1-809;BS BSD en 1-242;BB BBD en 1-246;TT TTD en 1-868;AG XCD en 1-268;DM XCD en 1-767;GD XCD en 1-473;KN XCD en 1-869;LC XCD en 1-758;VC XCD en 1-784;"
+  + "BR BRL pt 55;AR ARS es 54;CL CLP es 56;CO COP es 57;PE PEN es,qu,ay 51;VE VES es 58;EC USD es 593;BO BOB es,qu,ay,gn,nat 591;PY PYG es,gn 595;UY UYU es 598;GY GYD en 592;SR SRD nl 597;"
+  + "AU AUD en 61;NZ NZD en,mi 64;PG PGK en,tpi,ho 675;FJ FJD en,fj,hif 679;SB SBD en 677;VU VUV bi,en,fr 678;WS WST sm,en 685;TO TOP to,en 676;KI AUD en,gil 686;MH USD mh,en 692;FM USD en 691;PW USD pau,en 680;NR AUD na,en 674;TV AUD tvl,en 688").split(";").forEach(function (x) { var p = x.split(" "); F[p[0]] = { cur: p[1].split(","), lang: p[2].split(","), dial: p[3] }; });
+
+
+  /* ID|iso3|geo|area km2|population (millions, approx.)|UTC offsets|land borders|flag colours|name origin|colour meaning|fun fact|history|national day|government|dish|figure */
+  var INFO = {};
+  `
+EG|EGY|C|1,002,450|118|+2/+3|LY SD PS|RWKY|من «مِصر» الاسم السامي القديم أي الحدّ أو البلد|الأحمر للكفاح والأبيض للمستقبل والأسود لانتهاء الظلم ونسر صلاح الدين|هرم خوفو آخر عجائب العالم القديم الباقية|قامت الجمهورية عام 1953|23 يوليو|جمهورية رئاسية|الكشري|نجيب محفوظ
+LY|LBY|C|1,759,541|7.4|+2|EG SD TD NE DZ TN|RKGW|من قبيلة «الليبو» القديمة|ألوان علم الاستقلال مع الهلال والنجمة|أغلب مساحتها صحراء|استقلت عام 1951|24 ديسمبر|حكومة انتقالية|البازين|عمر المختار
+TN|TUN|C|163,610|12.3|+1|DZ LY|RW|نسبةً إلى مدينة تونس|الأحمر للشهداء والهلال والنجمة للإسلام|فيها آثار قرطاج|استقلت عن فرنسا عام 1956|20 مارس|جمهورية رئاسية|الكسكسي|ابن خلدون
+DZ|DZA|C|2,381,741|47|+1|MA TN LY NE ML MR|GWR|من «الجزائر» أي الجزر قبالة العاصمة|الأخضر للإسلام والأبيض للسلام والأحمر للشهداء|أكبر دولة في أفريقيا|استقلت عن فرنسا عام 1962|5 يوليو|جمهورية|الكسكسي|الأمير عبدالقادر
+MA|MAR|C|446,550|38|+1|DZ MR ES|RG|من اسم مدينة مراكش، والعربية «المغرب» أي جهة الغروب|الأحمر للأسرة العلوية والنجمة الخضراء لأركان الإسلام|جامعة القرويين من أقدم جامعات العالم|استقلت عام 1956|30 يوليو|ملكية دستورية|الطاجين|ابن بطوطة
+MR|MRT|C|1,030,700|5.2|+0|MA DZ ML SN|GYR|أرض المور|الأخضر والذهبي للإسلام والصحراء والأحمر للشهداء|«عين الصحراء» تكوين دائري يُرى من الفضاء|استقلت عام 1960|28 نوفمبر|جمهورية إسلامية|التيبوجن|المختار ولد داداه
+SD|SDN|C|1,861,484|51|+2|EG LY TD CF SS ET ER|RWKG|من «بلاد السودان»|الأحمر للكفاح والأبيض للسلام والأسود للسودان والأخضر للزراعة|أهراماته أكثر عدداً من أهرامات مصر|استقل عام 1956|1 يناير|حكم انتقالي (نزاع مسلح)|العصيدة|الطيب صالح
+SS|SSD|L|619,745|12|+2|SD ET KE UG CD CF|KRGWBY|الجزء الجنوبي من بلاد السودان|النجمة لوحدة الولايات والأزرق للنيل|أحدث دولة عضو في الأمم المتحدة (2011)|استقل عن السودان عام 2011|9 يوليو|جمهورية رئاسية|العصيدة|جون قرنق
+SO|SOM|C|637,657|19|+3|DJ ET KE|LW|أرض الصوماليين|الأزرق من لون الأمم المتحدة ونجمة بخمسة أقاليم صومالية|من أطول سواحل أفريقيا القارية|اتحد الشمال والجنوب عام 1960|1 يوليو|جمهورية اتحادية|العنجيرو|آدن عبدالله عثمان
+DJ|DJI|C|23,200|1.2|+3|ER ET SO|LGWR|قيل من كلمة عفرية تعني القِدر أو الهضبة|الأزرق والأخضر للشعبين والنجمة للوحدة|بحيرة عسل أخفض نقطة في أفريقيا|استقلت عن فرنسا عام 1977|27 يونيو|جمهورية رئاسية|سكوديه كاريس|حسن غوليد
+KM|COM|I|1,861|0.87|+3||YWRBG|من «جزر القمر» بالعربية|أربعة ألوان ونجوم للجزر الأربع|من أكبر منتجي زيت الإيلنغ العطري|استقلت عام 1975|6 يوليو|جمهورية رئاسية|لانغوستا بالفانيلا|أحمد عبدالله
+ET|ETH|L|1,104,300|135|+3|ER DJ SO KE SS SD|GYRB|من اليونانية «الوجوه المحروقة»|الأخضر للأرض والأصفر للأمل والأحمر للتضحية|لها تقويم خاص يتأخر نحو 7 سنوات|لم تُستعمر سوى احتلال إيطالي قصير|28 مايو|جمهورية اتحادية|الإنجيرا|هيلا سيلاسي
+ER|ERI|C|117,600|3.7|+3|SD ET DJ|GBRY|من اليونانية «البحر الأحمر»|الأخضر للزراعة والأزرق للبحر والأحمر للكفاح|عاصمتها أسمرة تشتهر بعمارة الحداثة الإيطالية|استقلت عن إثيوبيا عام 1993|24 مايو|جمهورية رئاسية|الإنجيرا|أسياس أفورقي
+KE|KEN|C|580,367|57|+3|ET SO TZ UG SS|KRGW|نسبةً إلى جبل كينيا|الأسود للشعب والأحمر للكفاح والأخضر للأرض ودرع الماساي|مشهورة بهجرة الحيوانات في ماساي مارا|استقلت عن بريطانيا 1963|12 ديسمبر|جمهورية رئاسية|الأوغالي|جومو كينياتا
+UG|UGA|L|241,550|51|+3|KE TZ RW CD SS|KYRW|أرض البوغندا|الأسود للشعب والأصفر للشمس والأحمر للأخوّة وطائر الكركي|فيها منابع النيل الأبيض|استقلت عام 1962|9 أكتوبر|جمهورية رئاسية|الماتوكي|ميلتون أوبوتي
+TZ|TZA|C|945,087|70|+3|KE UG RW BI CD ZM MW MZ|GBKY|دمج تنجانيقا وزنجبار|الأخضر للأرض والأزرق للماء والأسود للشعب والأصفر للمعادن|فيها كليمنجارو أعلى قمة في أفريقيا|اتحاد تنجانيقا وزنجبار 1964|26 أبريل|جمهورية رئاسية|الأوغالي|جوليوس نيريري
+RW|RWA|L|26,338|14.5|+2|UG TZ BI CD|LYG|من «رواندا» أي الاتساع|الأزرق للسلام والأصفر للتنمية والأخضر للازدهار|تلقّب «بلد الألف تل»|استقلت عام 1962|1 يوليو|جمهورية رئاسية|الأوغالي|بول كاغامي
+BI|BDI|L|27,834|14|+2|RW TZ CD|WRG|أرض الناطقين بالكيروندي|الأبيض للسلام والأحمر للنضال والأخضر للأمل|طبول بوروندي الملكية تراث عالمي|استقل عام 1962|1 يوليو|جمهورية رئاسية|الفاصولياء مع الأوغالي|الأمير لويس رواغاسوري
+NG|NGA|C|923,768|237|+1|BJ NE TD CM|GW|نسبةً إلى نهر النيجر|الأخضر للزراعة والأبيض للسلام|أكثر دول أفريقيا سكاناً|استقلت عام 1960|1 أكتوبر|جمهورية اتحادية رئاسية|الجولوف|وولي سوينكا
+GH|GHA|C|238,533|35|+0|CI BF TG|RYGK|من لقب ملوك إمبراطورية غانا القديمة|الأحمر للتضحية والذهبي للمعادن والأخضر للغابات|من أكبر منتجي الكاكاو|أول دولة جنوب الصحراء تستقل (1957)|6 مارس|جمهورية رئاسية|الفوفو|كوامي نكروما
+CI|CIV|C|322,463|32|+0|LR GN ML BF GH|OWG|نسبةً إلى تجارة العاج|البرتقالي للسافانا والأبيض للسلام والأخضر للغابات|أكبر منتج للكاكاو في العالم|استقلت عام 1960|7 أغسطس|جمهورية رئاسية|الأتيكي|فيليكس هوفويه بوانيي
+SN|SEN|C|196,722|19|+0|MR ML GN GW GM|GYR|نسبةً إلى نهر السنغال|ألوان الوحدة الأفريقية والنجمة للأمل|بحيرة ريتبا وردية اللون|استقلت عام 1960|4 أبريل|جمهورية رئاسية|التيبوديين|ليوبولد سنغور
+ML|MLI|L|1,240,192|25|+0|DZ NE BF CI GN SN MR|GYR|من إمبراطورية مالي، وتعني فرس النهر|الأخضر للخصب والذهبي للثروة والأحمر للتضحية|مانسا موسى يُعد من أغنى من عاش|استقلت عام 1960|22 سبتمبر|حكم عسكري|التيغاديغينا|مانسا موسى
+BF|BFA|L|274,200|24|+0|ML NE BJ TG GH CI|RGY|«أرض الشرفاء»|الأحمر للثورة والأخضر للزراعة والنجمة نور الهداية|تستضيف أكبر مهرجان سينما أفريقي|استقلت عام 1960|5 أغسطس|حكم عسكري|التو|توماس سانكارا
+NE|NER|L|1,267,000|28|+1|DZ LY TD NG BJ BF ML|OWG|نسبةً إلى نهر النيجر|البرتقالي للصحراء والأبيض للنقاء والأخضر للخصب والقرص للشمس|من أعلى معدلات الخصوبة في العالم|استقل عام 1960|3 أغسطس|حكم عسكري|الدامبو|حماني ديوري
+BJ|BEN|C|114,763|14.8|+1|TG BF NE NG|GYR|نسبةً إلى خليج بنين|الأخضر للأمل والأصفر للثروة والأحمر لشجاعة الأجداد|مهد ديانة الفودو|استقلت عام 1960|1 أغسطس|جمهورية رئاسية|الأكاسا|بيهانزين
+TG|TGO|C|56,785|9.5|+0|GH BF BJ|GYRW|من قرية «توغو» أي ما وراء الماء|خمسة خطوط لأقاليمها والنجمة للأمل|شريط طولي ضيق بساحل قصير|استقلت عام 1960|27 أبريل|جمهورية برلمانية|الفوفو|سيلفانوس أوليمبيو
+GM|GMB|C|11,295|2.8|+0|SN|RBGW|نسبةً إلى نهر غامبيا|الأزرق للنهر والأحمر للشمس والأخضر للزراعة|أصغر دولة في البر الأفريقي|استقلت عام 1965|18 فبراير|جمهورية رئاسية|الدومودا|داودا جاوارا
+GN|GIN|C|245,857|15|+0|GW SN ML CI LR SL|RYG|اسم أطلقه الأوروبيون على ساحل غرب أفريقيا|الأحمر للتضحية والأصفر للشمس والأخضر للغابات|من أغنى دول العالم بالبوكسيت|استقلت عام 1958|2 أكتوبر|جمهورية رئاسية|الأرز بصلصة أوراق الكسافا|أحمد سيكو توري
+GW|GNB|C|36,125|2.2|+0|SN GN|RYGK|غينيا نسبةً لعاصمتها بيساو|ألوان أفريقية مع النجمة السوداء|من أكبر مصدّري الكاجو|استقلت عن البرتغال 1973|24 سبتمبر|حكم عسكري|الأرز بالسمك|أميلكار كابرال
+SL|SLE|C|71,740|8.8|+0|GN LR|GWB|من البرتغالية «جبل الأسود»|الأخضر للزراعة والأبيض للسلام والأزرق للبحر|عاصمتها أُسست للعبيد المحررين|استقلت عام 1961|27 أبريل|جمهورية رئاسية|أوراق الكسافا|ميلتون مارغاي
+LR|LBR|C|111,369|5.7|+0|SL GN CI|RWB|من اللاتينية «ليبر» أي حر|يشبه العلم الأمريكي بنجمة واحدة للحرية|أقدم جمهورية في أفريقيا|استقلت عام 1847|26 يوليو|جمهورية رئاسية|الدومبوي|إلين جونسون سيرليف
+CV|CPV|I|4,033|0.52|-1||BWRY|«الرأس الأخضر» نسبةً لرأس مقابل في السنغال|الأزرق للبحر والنجوم العشر لجزرها|موسيقى المورنا من أشهر تراثها|استقلت عام 1975|5 يوليو|جمهورية|الكاتشوبا|سيزاريا إيفورا
+CD|COD|C|2,344,858|112|+1/+2|CG CF SS UG RW BI TZ ZM AO|LRY|نسبةً إلى نهر الكونغو|الأزرق للسلام والأحمر للشهداء والنجمة للمستقبل|نهر الكونغو أعمق أنهار العالم|استقلت عن بلجيكا 1960|30 يونيو|جمهورية|الموامبا|باتريس لومومبا
+CG|COG|C|342,000|6.4|+1|GA CM CF CD AO|GYR|نسبةً إلى مملكة الكونغو|الأخضر للغابات والأصفر للصداقة والأحمر للكفاح|عاصمتها تقابل كينشاسا عبر النهر|استقلت عام 1960|15 أغسطس|جمهورية رئاسية|الموامبا|فولبير يولو
+CM|CMR|C|475,442|29|+1|NG TD CF CG GA GQ|GRY|من البرتغالية «نهر الجمبري»|الأخضر للغابات والأحمر للوحدة والأصفر للسافانا|تلقّب «أفريقيا المصغّرة» لتنوعها|استقلت عام 1960|20 مايو|جمهورية رئاسية|الندولي|روجيه ميلا
+CF|CAF|L|622,984|5.5|+1|TD SD SS CD CG CM|BWGYR|نسبةً إلى موقعها وسط القارة|يمزج ألوان فرنسا بألوان أفريقيا|غاباتها موطن فيلة الغابات|استقلت عام 1960|1 ديسمبر|جمهورية رئاسية|الكسافا|بارتيليمي بوغاندا
+TD|TCD|L|1,284,000|21|+1|LY SD CF CM NG NE|BYR|نسبةً إلى بحيرة تشاد|الأزرق للسماء والأصفر للصحراء والأحمر للتضحية|علمها يكاد يطابق علم رومانيا|استقلت عام 1960|11 أغسطس|جمهورية رئاسية|العصيدة|فرنسوا تومبالباي
+GA|GAB|C|267,668|2.6|+1|GQ CM CG|GYB|من البرتغالية «المعطف» لشكل مصبّ نهر|الأخضر للغابات والأصفر لخط الاستواء والأزرق للبحر|تغطي الغابات معظم أرضها|استقل عام 1960|17 أغسطس|جمهورية رئاسية|دجاج النيمبوي|ليون مبا
+GQ|GNQ|C|28,051|1.9|+1|CM GA|GWRB|غينيا القريبة من خط الاستواء|الأخضر للموارد والأبيض للسلام والمثلث الأزرق للبحر|الدولة الأفريقية الوحيدة ذات الإسبانية رسمياً|استقلت عام 1968|12 أكتوبر|جمهورية رئاسية|سوب بيبر|لياندرو مبومو
+ST|STP|I|1,001|0.24|+0||GYKR|نسبةً إلى القديس توما والأمير (برينسيبي)|النجمتان للجزيرتين|اشتهرت بلقب «جزر الشوكولاتة»|استقلت عام 1975|12 يوليو|جمهورية|الكالولو|مانويل بينتو دا كوستا
+AO|AGO|C|1,246,700|39|+1|CD CG ZM NA|RKY|من «نغولا» لقب ملك محلي|المنجل والترس للفلاحين والعمال|عاصمتها لواندا من أغلى المدن للأجانب|استقلت عام 1975|11 نوفمبر|جمهورية رئاسية|الموامبا|أغوستينو نيتو
+ZM|ZMB|L|752,618|22|+2|CD TZ MW MZ ZW BW NA AO|GRKO|نسبةً إلى نهر زامبيزي|الأخضر للطبيعة والنسر للحرية|تشترك في شلالات فيكتوريا|استقلت عام 1964|24 أكتوبر|جمهورية رئاسية|النشيما|كينيث كاوندا
+MW|MWI|L|118,484|22|+2|TZ MZ ZM|KRG|من «مارافي» أي ألسنة اللهب|الأسود للشعب والأحمر للدماء والأخضر للطبيعة|بحيرة مالاوي من أغنى البحيرات بأنواع السمك|استقلت عام 1964|6 يوليو|جمهورية رئاسية|النسيما|هاستينغز باندا
+MZ|MOZ|C|801,590|35|+2|TZ MW ZM ZW ZA SZ|GKYRW|من اسم تاجر عربي: موسى بن بيك|يحمل بندقية وكتاباً ومعولاً|من الأعلام النادرة التي فيها سلاح حديث|استقلت عام 1975|25 يونيو|جمهورية رئاسية|دجاج بيري بيري|سامورا ماشيل
+ZW|ZWE|L|390,757|17|+2|ZM MZ ZA BW|GYRKW|«بيوت الحجر» بلغة الشونا|طائر زيمبابوي رمز وطني|فيها أطلال زيمبابوي العظمى|استقلت عام 1980|18 أبريل|جمهورية رئاسية|السادزا|روبرت موغابي
+BW|BWA|L|581,730|2.5|+2|ZA NA ZW ZM|LKW|أرض شعب التسوانا|الأزرق للمطر والأسود والأبيض للتعايش|دلتا أوكافانغو تصب في الصحراء|استقلت عام 1966|30 سبتمبر|جمهورية برلمانية|السيسوا|سيريتسي خاما
+NA|NAM|C|825,615|3.1|+2|AO ZM BW ZA|BRGWY|نسبةً إلى صحراء ناميب|الشمس للحياة والأحمر للشعب|صحراء ناميب من أقدم صحاري العالم|استقلت عام 1990|21 مارس|جمهورية رئاسية|الأوشيفيما|سام نجوما
+ZA|ZAF|C|1,221,037|63|+2|NA BW ZW MZ SZ LS|RWGBKY|نسبةً إلى موقعها جنوب القارة|ستة ألوان ترمز لالتقاء مكونات الشعب|لها ثلاث عواصم|انتهى الفصل العنصري وجرت أول انتخابات شاملة 1994|27 أبريل|جمهورية برلمانية|البوبوتي|نيلسون مانديلا
+LS|LSO|L|30,355|2.3|+2|ZA|BWG|أرض المتحدثين بالسوتو|القبعة التقليدية رمز الأمة|الدولة الوحيدة كلها فوق 1400 متر|استقلت عام 1966|4 أكتوبر|ملكية دستورية|البابا|الملك موشوشو الأول
+SZ|SWZ|L|17,364|1.2|+2|ZA MZ|BYR|أرض شعب السوازي، واسمها إسواتيني|الدرع والرماح للدفاع عن البلاد|من آخر الملكيات المطلقة|استقلت عام 1968|6 سبتمبر|ملكية مطلقة|السيشوالا|الملك سوبوزا الثاني
+MG|MDG|I|587,041|32|+3||WRG|يُربط باسم أورده ماركو بولو|الأبيض والأحمر للملكية القديمة والأخضر للساحل|معظم حيواناتها لا توجد في غيرها|استقلت عام 1960|26 يونيو|حكم عسكري انتقالي|الرومازافا|الملكة رانافالونا الأولى
+MU|MUS|I|2,040|1.26|+4||RBYG|نسبةً إلى الأمير موريس الهولندي|أربعة خطوط: الكفاح والبحر والنور والزراعة|كانت موطن طائر الدودو المنقرض|استقلت عام 1968|12 مارس|جمهورية برلمانية|دول بوري|سيووساغور رامغولام
+SC|SYC|I|459|0.12|+4||BYRWG|نسبةً إلى وزير مالية فرنسي: سيشيل|خطوط مائلة تعبّر عن أمة متجددة|فيها جوز البحر أكبر بذرة في العالم|استقلت عام 1976|29 يونيو|جمهورية رئاسية|كاري السمك|جيمس مانشام
+US|USA|C|9,833,517|342|-10/-4|CA MX|RWB|نسبةً إلى المستكشف أمريغو فسبوتشي|13 خطاً للمستعمرات الأولى و50 نجمة للولايات|يلوستون أول حديقة وطنية في العالم|أعلنت استقلالها عام 1776|4 يوليو|جمهورية اتحادية رئاسية|البرغر|جورج واشنطن
+CA|CAN|C|9,984,670|41.5|-8/-2:30|US|RW|من كلمة محلية «كاناتا» أي القرية|ورقة القيقب رمز البلاد|أطول ساحل في العالم|اتحاد كندا عام 1867|1 يوليو|ملكية دستورية اتحادية|البوتين|تيري فوكس
+MX|MEX|C|1,964,375|132|-8/-5|US GT BZ|GWR|نسبةً إلى شعب «المكسيكا» (الأزتيك)|النسر والأفعى من أسطورة تأسيس العاصمة|موطن الكاكاو والذرة الأول|أعلنت استقلالها عام 1810|16 سبتمبر|جمهورية اتحادية رئاسية|التاكو|فريدا كاهلو
+GT|GTM|C|108,889|18.7|-6|MX BZ HN SV|LW|من الناواتلية «أرض الأشجار»|الأزرق للمحيطين والأبيض للسلام وطائر الكيتزال|مركز حضارة المايا|استقلت عام 1821|15 سبتمبر|جمهورية رئاسية|البيبيان|ريغوبرتا منتشو
+BZ|BLZ|C|22,966|0.42|-6|MX GT|BRW|يُربط بنهر بليز|شعار يضم حطّابين وشجرة ماهوغني|فيها الثقب الأزرق العظيم|استقلت عام 1981|21 سبتمبر|ملكية دستورية|الأرز والفاصولياء|جورج برايس
+HN|HND|C|112,492|10.8|-6|GT SV NI|BW|«الأعماق» نسبةً لمياه سواحلها|خمس نجوم لدول أمريكا الوسطى|تشتهر بـ«مطر السمك» في مدينة يورو|استقلت عام 1821|15 سبتمبر|جمهورية رئاسية|البالياداس|فرانسيسكو مورازان
+SV|SLV|C|21,041|6.3|-6|GT HN|BW|«المخلّص» بالإسبانية|مثلث بخمسة براكين لدول الاتحاد القديم|أصغر دول أمريكا الوسطى|استقلت عام 1821|15 سبتمبر|جمهورية رئاسية|البوبوساس|أوسكار روميرو
+NI|NIC|C|130,373|7|-6|HN CR|BW|من اسم زعيم محلي «نيكاراو» والماء|يشبه علم السلفادور وفيه قوس قزح|بحيرتها فيها أسماك قرش نادرة|استقلت عام 1821|15 سبتمبر|جمهورية رئاسية|الغالو بينتو|روبين داريو
+CR|CRI|C|51,100|5.2|-6|NI PA|BWR|«الساحل الغني»|الأزرق للسماء والأبيض للسلام والأحمر للدماء|ألغت جيشها عام 1948|استقلت عام 1821|15 سبتمبر|جمهورية رئاسية|الغالو بينتو|أوسكار أرياس
+PA|PAN|C|75,417|4.5|-5|CR CO|RWB|يُربط بكلمة محلية تعني وفرة السمك|الأزرق والأحمر للحزبين والأبيض للسلام بينهما|قناتها تصل المحيطين|انفصلت عن كولومبيا عام 1903|3 نوفمبر|جمهورية رئاسية|السانكوتشو|روبن بليدس
+CU|CUB|I|109,884|10|-5/-4||BWR|من لغة التاينو، ومعناها غير مؤكد|خطوط زرقاء ونجمة الحرية|أكبر جزر الكاريبي|ثورة 1959|1 يناير|جمهورية اشتراكية|روبا فييخا|خوسيه مارتي
+JM|JAM|I|10,991|2.8|-5||GYK|من التاينو «أرض الخشب والماء»|صليب مائل أصفر للشمس والأخضر للأمل|علمها بلا أحمر ولا أبيض ولا أزرق|استقلت عام 1962|6 أغسطس|ملكية دستورية|الأكي والسمك المملح|بوب مارلي
+HT|HTI|C|27,750|11.8|-5/-4|DO|BR|من التاينو «أرض الجبال»|الأزرق والأحمر من العلم الفرنسي بعد نزع الأبيض|أول جمهورية قادها السود|استقلت عام 1804|1 يناير|جمهورية (حكم انتقالي)|الغريو|توسان لوفرتور
+DO|DOM|C|48,671|11.4|-4|HT|BRW|نسبةً إلى مدينة سانتو دومينغو|صليب أبيض يفصل الأزرق والأحمر|علمها يحمل صورة الكتاب المقدس|استقلت عن هايتي 1844|27 فبراير|جمهورية رئاسية|لا بانديرا|خوان بابلو دوارتي
+BS|BHS|I|13,943|0.4|-5/-4||LYK|من الإسبانية «المياه الضحلة»|الأزرق المائي للبحر والذهبي للشمس|أول ما وصله كولومبوس في العالم الجديد كان فيها|استقلت عام 1973|10 يوليو|ملكية دستورية|الكونش|سيدني بواتييه
+BB|BRB|I|430|0.28|-4||BYK|«الملتحون» نسبةً لأشجار التين|ثلاثي الرمح رمز البحر|صارت جمهورية عام 2021|استقلت عام 1966|30 نوفمبر|جمهورية برلمانية|كو كو والسمك الطائر|ريهانا
+TT|TTO|I|5,131|1.5|-4||RWK|ترينيداد أي الثالوث، وتوباغو من التبغ غالباً|الأحمر للحيوية والأبيض للبحر والأسود للوحدة|مهد آلة الطبل الفولاذي|استقلت عام 1962|31 أغسطس|جمهورية برلمانية|الدبلز|إريك ويليامز
+AG|ATG|I|442|0.094|-4||RKBWY|أنتيغوا «العتيقة» وباربودا «الملتحية»|الشمس المشرقة لعهد جديد|يقال إن فيها 365 شاطئاً|استقلت عام 1981|1 نوفمبر|ملكية دستورية|الفونجي والسمك|فيفيان ريتشاردز
+DM|DMA|I|751|0.066|-4||GYKWR|من اللاتينية «يوم الأحد»|يتوسطه ببغاء سيسيرو الوطني|علمها من القلائل فيها اللون البنفسجي|استقلت عام 1978|3 نوفمبر|جمهورية برلمانية|كالالو|يوجينيا تشارلز
+GD|GRD|I|344|0.117|-4||RYG|نسبةً إلى غرناطة الإسبانية|جوزة الطيب رمز محصولها|تلقّب «جزيرة التوابل»|استقلت عام 1974|7 فبراير|ملكية دستورية|أويل داون|كيراني جيمس
+KN|KNA|I|261|0.047|-4||GRKYW|كريستوفر كولومبوس، ونيفيس من «الثلوج»|نجمتان للأمل والحرية|أصغر دولة في الأمريكتين|استقلت عام 1983|19 سبتمبر|ملكية دستورية اتحادية|يخنة السمك المملح|روبرت برادشو
+LC|LCA|I|616|0.18|-4||LYKW|نسبةً إلى القديسة لوسيا|المثلثات ترمز لجبلي البيتون|خرج منها حائزا نوبل|استقلت عام 1979|22 فبراير|ملكية دستورية|التين الأخضر والسمك المملح|ديريك والكوت
+VC|VCT|I|389|0.1|-4||BYG|نسبةً إلى القديس فنسنت|ثلاث معينات خضراء للجزر|مناطق صُوّر فيها «قراصنة الكاريبي»|استقلت عام 1979|27 أكتوبر|ملكية دستورية|ثمرة الخبز والسمك|جيمس ميتشل
+BR|BRA|C|8,515,767|213|-5/-2|UY AR PY BO PE CO VE GY SR|GYBW|من شجرة «باو برازيل» الحمراء|الأخضر للغابات والأصفر للذهب والكرة سماء ريو|معظم غابة الأمازون فيها|استقلت عن البرتغال 1822|7 سبتمبر|جمهورية اتحادية رئاسية|الفيجوادا|بيليه
+AR|ARG|C|2,780,400|46|-3|CL BO PY BR UY|LWY|من اللاتينية «الفضة»|الأزرق والأبيض مع «شمس مايو»|موطن رقصة التانغو|أعلنت استقلالها 1816|9 يوليو|جمهورية اتحادية رئاسية|الأسادو|ليونيل ميسي
+CL|CHL|C|756,102|20|-6/-3|PE BO AR|RWB|يُرجّح أنه من كلمة محلية|الأزرق للسماء والأبيض للثلج والأحمر للدم|صحراء أتاكاما من أجف أماكن العالم|استقلت عام 1818|18 سبتمبر|جمهورية رئاسية|الإمباناداس|بابلو نيرودا
+CO|COL|C|1,141,748|53|-5|PA VE BR PE EC|YBR|نسبةً إلى كولومبوس|الأصفر للثروة والأزرق للبحار والأحمر للدماء|من أشهر مصدّري القهوة والزمرد|استقلت عام 1810|20 يوليو|جمهورية رئاسية|البانديخا بايسا|غابرييل غارسيا ماركيز
+PE|PER|C|1,285,216|34.5|-5|EC CO BR BO CL|RW|يُربط باسم نهر أو زعيم محلي «بيرو»|الأحمر للدم والأبيض للسلام|ماتشو بيتشو مدينة الإنكا المفقودة|استقلت عام 1821|28 يوليو|جمهورية رئاسية|السيفيتشي|ماريو فارغاس يوسا
+VE|VEN|C|916,445|28.5|-4|CO BR GY|YBR|«البندقية الصغيرة»|ألوان كولومبيا الكبرى ونجوم المقاطعات|فيها شلالات آنجل أعلى شلال في العالم|أعلنت استقلالها 1811|5 يوليو|جمهورية رئاسية|الأريبا|سيمون بوليفار
+EC|ECU|C|256,370|18|-6/-5|CO PE|YBR|«خط الاستواء»|يشبه علم كولومبيا وفيه شعار الكوندور|جزر غالاباغوس ألهمت داروين|استقلت عام 1822|10 أغسطس|جمهورية رئاسية|الإنسيبويادو|أوزوالدو غواياسامين
+BO|BOL|L|1,098,581|12.5|-4|BR PY AR CL PE|RYG|نسبةً إلى سيمون بوليفار|الأحمر للشجاعة والأصفر للمعادن والأخضر للخصب|سالار أويوني أكبر سهل ملحي|استقلت عام 1825|6 أغسطس|جمهورية رئاسية|السالتينياس|أنطونيو خوسيه دي سوكري
+PY|PRY|L|406,752|6.2|-3|BO BR AR|RWB|يُربط بنهر باراغواي|لكلٍّ من وجهيه شعار مختلف|من أكبر مصدّري الكهرباء المائية|استقلت عام 1811|15 مايو|جمهورية رئاسية|سوبا باراغوايا|أوغستو روا باستوس
+UY|URY|C|176,215|3.5|-3|AR BR|WBY|من الغوارانية، نهر الطيور الملونة غالباً|خطوط للأقاليم التسعة و«شمس مايو»|استضافت وفازت بأول كأس عالم 1930|أعلنت استقلالها 1825|25 أغسطس|جمهورية رئاسية|التشيفيتو|خوسيه أرتيغاس
+GY|GUY|C|214,969|0.83|-4|VE BR SR|GYRKW|«أرض المياه الكثيرة»|رأس السهم الذهبي للتقدم|الدولة الوحيدة في أمريكا الجنوبية إنجليزيتها رسمية|استقلت عام 1966|23 فبراير|جمهورية|البيبر بوت|تشيدي جاغان
+SR|SUR|C|163,820|0.63|-3|GY BR|GWRY|نسبةً إلى شعب «السورينين»|النجمة للوحدة والأمل|أعلى الدول نسبةً في الغابات تقريباً|استقلت عن هولندا 1975|25 نوفمبر|جمهورية|البوم|يوهان فيرير
+SA|SAU|C|2,149,690|35|+3|JO IQ KW QA AE OM YE|GW|نسبةً إلى الأسرة المالكة آل سعود|الأخضر رمز الإسلام، والسيف رمز العدل والقوة|من أكبر دول العالم بلا أنهار دائمة|وحّدها الملك عبدالعزيز وأُعلنت المملكة عام 1932|23 سبتمبر|ملكي|الكبسة|الملك عبدالعزيز آل سعود
+AE|ARE|C|83,600|11|+4|SA OM|RGWK|اتحاد سبع إمارات عربية|ألوان الوحدة العربية|برج خليفة أطول مبنى في العالم|اتحدت الإمارات السبع بين 1971 و1972|2 ديسمبر|اتحاد ملكي دستوري|الهريس|الشيخ زايد بن سلطان
+KW|KWT|C|17,818|4.9|+3|IQ SA|GWRK|تصغير كلمة «كوت» أي الحصن|الأخضر للمروج والأبيض للأعمال والأحمر للدماء والأسود للمعارك|الدينار الكويتي أعلى عملة قيمةً في العالم|استقلت عن الحماية البريطانية عام 1961|25 فبراير|إمارة وراثية دستورية|المجبوس|الشيخ عبدالله السالم
+QA|QAT|C|11,586|3|+3|SA|MW|قيل نسبةً إلى مدينة «قطرا» القديمة|العنابي لدماء الشهداء والأبيض للسلام|أول دولة عربية تستضيف كأس العالم (2022)|استقلت عن الحماية البريطانية عام 1971|18 ديسمبر|إمارة وراثية|المجبوس|الشيخ جاسم بن محمد
+BH|BHR|I|786|1.6|+3||RW|مثنى «بحر»|الأحمر راية أهل الخليج والأبيض للسلام|كانت مركز حضارة دلمون القديمة|استقلت عام 1971|16 ديسمبر|ملكية دستورية|المحمّر|الشيخ عيسى بن سلمان
+OM|OMN|C|309,500|5.2|+4|AE SA YE|RWG|اسم عربي قديم ارتبط بقبائل نزحت من اليمن|الأبيض للسلام والأحمر للكفاح والأخضر للخصب|من أقدم الدول المستقلة في العالم العربي|إمبراطورية بحرية امتدت حتى زنجبار|18 نوفمبر|سلطنة|الشواء العماني|السلطان قابوس
+YE|YEM|C|527,968|40|+3|SA OM|RWK|قيل من «اليُمن» أي البركة أو من جهة اليمين|ألوان التحرر العربي|سقطرى فيها أشجار دم الأخوين الفريدة|توحّد الشمال والجنوب عام 1990|22 مايو|جمهورية|المندي|الملكة أروى الصليحية
+IQ|IRQ|C|438,317|46|+3|TR IR KW SA JO SY|RWKG|قيل من العِرق أي الشاطئ أو من مدينة أوروك|ألوان عربية وعبارة «الله أكبر»|في بلاد الرافدين ظهرت أقدم كتابة معروفة|قامت المملكة 1921 والجمهورية 1958|3 أكتوبر|جمهورية برلمانية اتحادية|المسكوف|حمورابي
+JO|JOR|C|89,342|11.5|+3|SY IQ SA PS|KWGR|نسبةً إلى نهر الأردن|ألوان الثورة العربية، والنجمة السباعية للسبع المثاني|البحر الميت أخفض نقطة على اليابسة|استقلت المملكة عام 1946|25 مايو|ملكية دستورية|المنسف|الملك الحسين بن طلال
+SY|SYR|C|185,180|25|+3|TR IQ JO LB PS|GWKR|اسم قديم يُربط بـ«آشور»|الأخضر والأبيض والأسود مع ثلاث نجوم حمراء، علم الاستقلال|دمشق من أقدم العواصم المأهولة باستمرار|استقلت عن الانتداب الفرنسي عام 1946|17 أبريل|جمهورية (مرحلة انتقالية)|الكبة|زنوبيا
+LB|LBN|C|10,452|5.8|+2/+3|SY PS|RWG|من «لَبَن» أي الأبيض لبياض ثلوج جباله|الأرزة للخلود والأحمر للتضحية والأبيض للسلام|لا توجد فيه صحراء|استقل عن فرنسا عام 1943|22 نوفمبر|جمهورية برلمانية|التبولة|جبران خليل جبران
+PS|PSE|C|27,027|5.4|+2/+3|LB SY JO EG|RKWG|الساحل القديم (فلسطيا)|الأحمر، الأسود، الأبيض، والأخضر: ألوان الثورة العربية|تُعدّ مدينة أريحا في فلسطين من أقدم المدن المأهولة في العالم|أُعلن استقلال دولة فلسطين عام 1988|15 نوفمبر|جمهورية|المسخّن|محمود درويش
+TR|TUR|C|783,562|86|+3|GR BG GE AM AZ IR IQ SY|RW|أرض الأتراك|الأحمر مع الهلال والنجمة من الإرث العثماني|إسطنبول تقع في قارتين|قامت الجمهورية عام 1923|29 أكتوبر|جمهورية رئاسية|الكباب|مصطفى كمال أتاتورك
+IR|IRN|C|1,648,195|91|+3:30|IQ TR AM AZ TM AF PK|GWR|أرض الآريين|الأخضر للإسلام والأبيض للسلام والأحمر للشجاعة|من أكبر منتجي الزعفران والفستق|قامت الجمهورية الإسلامية عام 1979|11 فبراير|جمهورية إسلامية|الچلو كباب|الفردوسي
+CY|CYP|I|9,251|1.3|+2/+3||WOG|يُربط بالنحاس الذي اشتهرت به|خريطة الجزيرة بلون النحاس وغصنا زيتون للسلام|من الأعلام القليلة التي تحمل خريطة البلد|استقلت عن بريطانيا عام 1960|1 أكتوبر|جمهورية رئاسية|جبنة الحلوم|المطران مكاريوس
+GE|GEO|C|69,700|3.7|+4|RU TR AM AZ|WR|من الفارسية «گرج»، ويسميها أهلها ساكارتفيلو|خمسة صلبان حمراء، رمز مسيحي من العصور الوسطى|من أقدم مناطق صناعة النبيذ في العالم|استقلت عن الاتحاد السوفيتي 1991|26 مايو|جمهورية برلمانية|خاتشابوري|الملكة تامار
+AM|ARM|L|29,743|3|+4|GE AZ IR TR|RBO|يُنسب إلى البطل الأسطوري أرام|الأحمر للأرض والأزرق للسماء والبرتقالي للعمل|أول دولة تتبنى المسيحية ديناً رسمياً|استقلت عن الاتحاد السوفيتي 1991|21 سبتمبر|جمهورية برلمانية|الخوروفاتس|أرام خاتشاتوريان
+AZ|AZE|L|86,600|10.2|+4|RU GE AM IR TR|BRG|أرض النار، من الفارسية القديمة|الأزرق للأتراك والأحمر للحداثة والأخضر للإسلام|مشهورة بالنيران الطبيعية المشتعلة من الأرض|استقلت عن الاتحاد السوفيتي 1991|28 مايو|جمهورية رئاسية|البلوف|نظامي الكنجوي
+KZ|KAZ|L|2,724,900|20|+5|RU CN KG UZ TM|LY|أرض القازاق أي الأحرار الرحّل|الأزرق للسماء والشمس والنسر للحرية|أكبر دولة حبيسة في العالم|استقلت عن الاتحاد السوفيتي 1991|16 ديسمبر|جمهورية رئاسية|بشبرمق|أباي قونانباييف
+UZ|UZB|L|448,978|37|+5|KZ KG TJ AF TM|LWGR|أرض الأوزبك|الأزرق للماء والأبيض للسلام والأخضر للطبيعة|دولة حبيسة محاطة كلها بدول حبيسة|استقلت عن الاتحاد السوفيتي 1991|1 سبتمبر|جمهورية رئاسية|البلوف|الخوارزمي
+TM|TKM|L|488,100|7.5|+5|KZ UZ AF IR|GRW|أرض التركمان|الأخضر والهلال للإسلام، والشريط فيه نقوش السجاد|«بوابة الجحيم» حفرة غاز مشتعلة منذ عقود|استقلت عن الاتحاد السوفيتي 1991|27 سبتمبر|جمهورية رئاسية|البلوف|مختوم قولي
+KG|KGZ|L|199,951|7.2|+6|KZ CN TJ UZ|RY|من القيرغيز، وقيل معناها «الأربعون قبيلة»|الشمس بأربعين شعاعاً وسقف الخيمة التقليدية|أكثر من 90% من أرضها جبلية|استقلت عن الاتحاد السوفيتي 1991|31 أغسطس|جمهورية رئاسية|بشبرمق|جنكيز أيتماتوف
+TJ|TJK|L|143,100|10.6|+5|AF UZ KG CN|RWG|أرض الطاجيك|الأحمر للوحدة والأبيض للقطن والأخضر للزراعة|جبال بامير تلقّب «سقف العالم»|استقلت عن الاتحاد السوفيتي 1991|9 سبتمبر|جمهورية رئاسية|القروتوب|الرودكي
+AF|AFG|L|652,864|43|+4:30|IR TM UZ TJ CN PK|WK|أرض الأفغان|العلم الحالي لسلطة طالبان: أبيض عليه الشهادة بالأسود|مصدر تاريخي لحجر اللازورد|استعاد استقلاله الكامل عام 1919|19 أغسطس|إمارة إسلامية|القابلي|جلال الدين الرومي
+PK|PAK|C|881,913|255|+5|IR AF CN IN|GW|أرض الأطهار، ومركّب من أسماء أقاليمها|الأخضر للمسلمين والأبيض للأقليات|فيها قمة K2 ثاني أعلى جبل في العالم|استقلت عام 1947|14 أغسطس|جمهورية برلمانية اتحادية|البرياني|محمد علي جناح
+IN|IND|C|3,287,263|1,460|+5:30|PK CN NP BT BD MM|OWG|نسبةً إلى نهر السند (إندوس)|الزعفراني للشجاعة والأبيض للسلام والأخضر للنماء|أكثر دول العالم سكاناً|استقلت عن بريطانيا عام 1947|15 أغسطس|جمهورية برلمانية اتحادية|البرياني|المهاتما غاندي
+BD|BGD|C|148,460|176|+6|IN MM|GR|أرض البنغال|الأخضر للأرض والقرص الأحمر لشمس الاستقلال ودماء الشهداء|فيها أكبر دلتا في العالم|استقلت عن باكستان عام 1971|26 مارس|جمهورية برلمانية|سمك الإيليش|طاغور (شاعر البنغال)
+LK|LKA|I|65,610|22|+5:30||MYOG|في السنسكريتية «الجزيرة المتألقة»|الأسد للشجاعة والشريطان للأقليات|من أشهر مصدّري الشاي (شاي سيلان)|استقلت عن بريطانيا عام 1948|4 فبراير|جمهورية|الأرز بالكاري|سيريمافو باندرانايكا
+NP|NPL|L|147,516|30|+5:45|IN CN|RBW|قيل من كلمات قديمة تعني أسفل الجبال|مثلثان للهملايا، والقمر والشمس للبقاء|علمها الوحيد غير المستطيل، وفيها إيفرست|أُعلنت الجمهورية عام 2008|20 سبتمبر|جمهورية اتحادية|دال بهات|بوذا (وُلد في لومبيني)
+BT|BTN|L|38,394|0.8|+6|IN CN|YOW|يُربط بـ«طرف التبت»، ويسميها أهلها أرض تنين الرعد|التنين رمز البلاد والأصفر للملك والبرتقالي للبوذية|تقيس «السعادة الوطنية الإجمالية»|توحدت في القرن 17 وملكيتها منذ 1907|17 ديسمبر|ملكية دستورية|إيما داتشي|أوغين وانغتشوك
+MV|MDV|I|298|0.52|+5||RGW|قيل تعني «إكليل الجزر»|الأحمر للتضحية والأخضر للنخيل والهلال للإسلام|أخفض دولة في العالم ارتفاعاً|استقلت عن بريطانيا عام 1965|26 يوليو|جمهورية رئاسية|غارودهيا|محمد تكروفانو
+CN|CHN|C|9,596,961|1,410|+8|RU MN KP VN LA MM IN BT NP PK AF TJ KG KZ|RY|الاسم الأجنبي من سلالة تشين|الأحمر للثورة والنجوم لوحدة الشعب|لها حدود مع 14 دولة|قامت الجمهورية الشعبية عام 1949|1 أكتوبر|جمهورية اشتراكية|بط بكين|كونفوشيوس
+JP|JPN|I|377,975|123|+9||WR|«أصل الشمس»|القرص الأحمر يرمز للشمس|تتكون من آلاف الجزر|من أقدم الملكيات المستمرة في العالم|11 فبراير|ملكية دستورية|السوشي|الإمبراطور ميجي
+KR|KOR|C|100,400|51.7|+9|KP|WRBK|من مملكة غوريو القديمة|الأبيض للسلام والدائرة للتوازن (ين ويانغ)|من أسرع شبكات الإنترنت في العالم|قامت الجمهورية عام 1948|15 أغسطس|جمهورية رئاسية|الكيمتشي|الملك سيجونغ
+KP|PRK|C|120,540|26|+9|KR CN RU|BRW|من مملكة غوريو القديمة|الأحمر للثورة والأزرق للسلام والأبيض للنقاء|فيها أحد أكبر ملاعب العالم في بيونغ يانغ|قامت عام 1948|9 سبتمبر|جمهورية اشتراكية|النينغميون|كيم إل سونغ
+MN|MNG|L|1,564,116|3.5|+8|RU CN|RBY|أرض المغول|الأزرق للسماء والأحمر للتقدم ورمز السويومبو للحرية|من أقل دول العالم كثافة سكانية|إمبراطورية جنكيز خان في القرن 13|11 يوليو|جمهورية برلمانية|البوز|جنكيز خان
+MM|MMR|C|676,578|55|+6:30|BD IN CN LA TH|YGRW|نسبةً إلى شعب البامار|الأصفر للتضامن والأخضر للسلام والأحمر للشجاعة|في باغان آلاف المعابد القديمة|استقلت عن بريطانيا عام 1948|4 يناير|حكم يهيمن عليه الجيش|موهينغا|أونغ سان
+TH|THA|C|513,120|71.6|+7|MM LA KH MY|RWB|أرض الأحرار|الأحمر للأمة والأبيض للدين والأزرق للملكية|لم تُستعمر من قوة أوروبية|مملكة سيام حتى 1939|5 ديسمبر|ملكية دستورية|باد تاي|الملك راما الخامس
+VN|VNM|C|331,212|101|+7|CN LA KH|RY|«الفيت في الجنوب»|الأحمر للثورة والنجمة لفئات الشعب|من أكبر مصدّري القهوة|توحّد الشمال والجنوب عام 1976|2 سبتمبر|جمهورية اشتراكية|الفو|هو تشي منه
+LA|LAO|L|236,800|7.8|+7|CN VN KH TH MM|RBW|نسبةً إلى شعب اللاو|الأزرق لنهر الميكونغ والقرص الأبيض للقمر فوقه|الدولة الحبيسة الوحيدة في جنوب شرق آسيا|قامت الجمهورية عام 1975|2 ديسمبر|جمهورية اشتراكية|اللاب|الملك فا نغوم
+KH|KHM|C|181,035|17.8|+7|TH LA VN|BRW|من «كامبوجا» السنسكريتية|معبد أنغكور وات في الوسط|أنغكور وات من أكبر المعالم الدينية في العالم|استقلت عن فرنسا عام 1953|9 نوفمبر|ملكية دستورية|الأموك|الملك سوريافارمان الثاني
+MY|MYS|C|330,803|34|+8|TH ID BN|RWBY|أرض الملايو|14 خطاً لولاياتها والعاصمة، والأصفر للملكية|ملكها يُنتخب دورياً من بين السلاطين|استقلت عام 1957 وتشكّل الاتحاد 1963|31 أغسطس|ملكية دستورية اتحادية|ناسي ليماك|تونكو عبدالرحمن
+SG|SGP|I|735|6|+8||RW|«مدينة الأسد» بالسنسكريتية|الأحمر للأخوّة والأبيض للنقاء والنجوم الخمس لمبادئ الدولة|دولة ومدينة في آن واحد|استقلت عن ماليزيا عام 1965|9 أغسطس|جمهورية برلمانية|أرز هاينان بالدجاج|لي كوان يو
+ID|IDN|I|1,904,569|285|+7/+9|MY PG TL|RW|«جزر الهند»|الأحمر للشجاعة والأبيض للنقاء|أكبر دولة أرخبيلية في العالم|أعلنت استقلالها عام 1945|17 أغسطس|جمهورية رئاسية|ناسي غورينغ|سوكارنو
+PH|PHL|I|300,000|116|+8||BRWY|نسبةً إلى الملك الإسباني فيليب الثاني|الشمس للحرية والنجوم لمناطقها الرئيسية|يُقلب علمها (الأحمر أعلى) وقت الحرب|استقلت عام 1946|12 يونيو|جمهورية رئاسية|الأدوبو|خوسيه ريزال
+BN|BRN|C|5,765|0.46|+8|MY|YWKR|يُربط بكلمة «بارونا»|الأصفر للسلطان وعليه شعار الدولة|سلطانها من أطول الحكام بقاءً في الحكم|استقلت تماماً عام 1984|23 فبراير|سلطنة|أمبويات|السلطان حسن البلقية
+TL|TLS|C|14,954|1.4|+9|ID|RYKW|«تيمور» تعني الشرق بالملايوية|الأسود لظلام الاستعمار والأصفر للكفاح والنجمة للأمل|من أحدث دول آسيا|استعادت استقلالها عام 2002|20 مايو|جمهورية|إيكان سابوكو|شانانا غوسماو
+GB|GBR|I|243,610|69|+0/+1|IE|RWB|بريطانيا من قبائل «البريتاني» القديمة|يدمج صلبان إنجلترا واسكتلندا وأيرلندا|أقدم مترو أنفاق في العالم في لندن|قامت المملكة المتحدة بصيغة اتحادها عام 1801|لا يوم وطني رسمي|ملكية دستورية|السمك والبطاطا|وليام شكسبير
+FR|FRA|C|551,695|68.6|+1/+2|BE LU DE CH IT ES AD MC|BWR|أرض الفرنجة|الأزرق والأحمر لباريس والأبيض للملكية|أكثر دولة يزورها السياح|الثورة الفرنسية عام 1789|14 يوليو|جمهورية شبه رئاسية|الكرواسون|فيكتور هوغو
+DE|DEU|C|357,588|83.5|+1/+2|DK PL CZ AT CH FR LU BE NL|KRY|من «جرمانيا» الرومانية، ويسمونها دويتشلاند|الأسود والأحمر والذهبي ألوان حركة الوحدة والحرية|فيها أكثر من ألف نوع من السجق|أعيد توحيدها عام 1990|3 أكتوبر|جمهورية برلمانية اتحادية|البراتفورست|غوته
+IT|ITA|C|302,073|59|+1/+2|FR CH AT SI SM VA|GWR|من «إيتاليا» أي أرض العجول غالباً|مستوحى من الثلاثي الفرنسي|فيها أكبر عدد من مواقع التراث العالمي|توحدت عام 1861 وصارت جمهورية 1946|2 يونيو|جمهورية برلمانية|البيتزا|ليوناردو دافنشي
+ES|ESP|C|505,990|49|+1/+2|PT FR AD MA|RY|من «هسبانيا» الرومانية|الأحمر والأصفر من رايات ممالك قشتالة وأراغون|نشيدها الوطني بلا كلمات|توحدت ممالكها أواخر القرن 15|12 أكتوبر|ملكية دستورية|الباييلا|ثربانتس
+PT|PRT|C|92,212|10.7|+0/+1|ES|GRY|من ميناء «بورتوس كالي»|الأخضر للأمل والأحمر للدماء والدرع للملاحة|أكبر منتج للفلين في العالم|مملكة منذ 1143 وجمهورية منذ 1910|10 يونيو|جمهورية شبه رئاسية|الباكالهاو|فاسكو دا غاما
+NL|NLD|C|41,850|18.1|+1/+2|DE BE|RWB|الأراضي المنخفضة|من أقدم الأعلام الثلاثية المستخدمة|دراجاتها أكثر من سكانها|استقلت عن إسبانيا (1581-1648)|27 أبريل|ملكية دستورية|الستروب وافل|رامبرانت
+BE|BEL|C|30,689|11.8|+1/+2|NL DE LU FR|KYR|من قبائل «البلجاي»|ألوان شعار دوقية برابانت|مشهورة بالشوكولاتة والبطاطا المقلية|استقلت عام 1830|21 يوليو|ملكية دستورية اتحادية|بلح البحر والبطاطا|هيرجيه
+CH|CHE|L|41,285|9|+1/+2|DE FR IT AT LI|RW|من كانتون «شفيتس»|صليب أبيض على أحمر|علمها مربع الشكل|اتحاد الكانتونات بدأ 1291|1 أغسطس|جمهورية اتحادية|الفوندو|هنري دونان
+AT|AUT|L|83,879|9.2|+1/+2|DE CZ SK HU SI IT CH LI|RW|«المملكة الشرقية»|من أقدم الأعلام، وقصته رداء ملطخ لم يبقَ أبيض منه إلا الحزام|فيينا موطن كبار الموسيقيين|قامت الجمهورية 1918 وحيادها 1955|26 أكتوبر|جمهورية برلمانية|الشنيتزل|موتسارت
+SE|SWE|C|450,295|10.6|+1/+2|NO FI|BY|مملكة شعب السويد (سفير)|صليب إسكندنافي بألوان شعار النبالة|موطن جوائز نوبل|مملكة منذ العصور الوسطى|6 يونيو|ملكية دستورية|كرات اللحم|ألفريد نوبل
+NO|NOR|C|385,207|5.6|+1/+2|SE FI RU|RWB|«الطريق الشمالي»|صليب إسكندنافي بألوان الحرية|ساحلها من أطول سواحل العالم بسبب الفيوردات|استقلت عن السويد عام 1905|17 مايو|ملكية دستورية|الفوريكول|إدفارت مونك
+DK|DNK|C|42,952|6|+1/+2|DE|RW|أرض الدنماركيين|من أقدم الأعلام الوطنية المستمرة|مهد مكعبات الليغو|من أقدم الملكيات في أوروبا|5 يونيو|ملكية دستورية|السموريبرود|هانس كريستيان أندرسن
+FI|FIN|C|338,455|5.6|+2/+3|SE NO RU|WB|أرض الفنلنديين|الأزرق للبحيرات والأبيض للثلج|بلد آلاف البحيرات|استقلت عن روسيا عام 1917|6 ديسمبر|جمهورية برلمانية|خبز الجاودار وحساء السلمون|سيبيليوس
+IS|ISL|I|103,000|0.39|+0||BWR|«أرض الجليد»|الأزرق للجبال والأبيض للجليد والأحمر للبراكين|برلمانها من أقدم برلمانات العالم|جمهورية منذ 1944|17 يونيو|جمهورية برلمانية|الهاكارل|سنوري ستورلسون
+IE|IRL|I|70,273|5.4|+0/+1|GB|GWO|من «إيرو» إلهة أسطورية|الأخضر للكاثوليك والبرتقالي للبروتستانت والأبيض للسلام بينهم|لا أفاعي برية فيها|استقلت عن بريطانيا عام 1922|17 مارس|جمهورية برلمانية|اليخنة الأيرلندية|جيمس جويس
+LU|LUX|L|2,586|0.68|+1/+2|BE DE FR|RWL|«القلعة الصغيرة»|أزرقه أفتح من علم هولندا|النقل العام فيها مجاني|استقلالها اعتُرف به عام 1839|23 يونيو|دوقية كبرى دستورية|جود مات غارديبونن|روبير شومان
+GR|GRC|C|131,957|10.4|+2/+3|AL MK BG TR|BW|الاسم الأجنبي من الرومان، ويسمونها هيلاس|تسعة خطوط وصليب، الأزرق للبحر والسماء|مهد الديمقراطية والأولمبياد|بدأت حرب الاستقلال عام 1821|25 مارس|جمهورية برلمانية|المسقعة|سقراط
+PL|POL|C|312,696|36.5|+1/+2|DE CZ SK UA BY LT RU|WR|أرض شعب «البولان» أي أهل الحقول|الأبيض والأحمر من شعار النسر|كوبرنيكوس منها|استعادت استقلالها 1918|11 نوفمبر|جمهورية برلمانية|البيروغي|ماري كوري
+CZ|CZE|L|78,871|10.9|+1/+2|DE PL SK AT|WRB|أرض التشيك|ألوان بوهيميا مع مثلث أزرق|من أعلى الدول استهلاكاً للبيرة وفيها قلاع كثيرة|انفصلت سلمياً عن سلوفاكيا 1993|28 أكتوبر|جمهورية برلمانية|السفيتشكوفا|كافكا
+SK|SVK|L|49,035|5.4|+1/+2|CZ PL UA HU AT|WBR|أرض السلاف|ألوان سلافية مع صليب مزدوج|من أعلى الدول في عدد القلاع نسبةً للسكان|استقلت عام 1993|1 سبتمبر|جمهورية برلمانية|البرينزوفي هالوشكي|ألكسندر دوبتشيك
+HU|HUN|L|93,028|9.5|+1/+2|AT SK UA RO RS HR SI|RWG|من «أونوغور» أي القبائل العشر|الأحمر للقوة والأبيض للإخلاص والأخضر للأمل|مكعب روبيك اختراع مجري|المملكة تأسست نحو عام 1000|20 أغسطس|جمهورية برلمانية|الغولاش|فرانز ليست
+RO|ROU|C|238,397|19|+2/+3|UA MD HU RS BG|BYR|أرض الرومان|ألوان إمارات رومانيا التاريخية|قصر البرلمان من أضخم المباني في العالم|توحدت الإمارتان 1859 واتسعت 1918|1 ديسمبر|جمهورية شبه رئاسية|السرمالي|قسطنطين برانكوشي
+BG|BGR|C|110,994|6.4|+2/+3|RO RS MK GR TR|WGR|نسبةً إلى شعب البلغار|الأبيض للسلام والأخضر للأرض والأحمر للشجاعة|مهد الأبجدية السيريلية|تأسست الدولة الأولى عام 681|3 مارس|جمهورية برلمانية|البانيتسا|فاسيل ليفسكي
+UA|UKR|C|603,500|38|+2/+3|BY PL SK HU RO MD RU|BY|«أرض الحدود»|الأزرق للسماء والأصفر لحقول القمح|من أكبر مصدّري زيت دوار الشمس|استقلت عام 1991|24 أغسطس|جمهورية شبه رئاسية|البورش|تاراس شيفتشينكو
+BY|BLR|L|207,600|9.1|+3|RU UA PL LT LV|RGW|«روسيا البيضاء»|الأحمر للانتصارات والأخضر للغابات ونقوش تقليدية|فيها غابة بياوفيجا العتيقة المشتركة مع بولندا|استقلت عام 1991|3 يوليو|جمهورية رئاسية|الدرانيكي|مارك شاغال
+RU|RUS|C|17,098,246|144|+2/+12|NO FI EE LV BY UA GE AZ KZ CN MN KP PL LT|WBR|من «روس» شعب قديم|ألوان سلافية أدخلها بطرس الأكبر|أكبر دولة مساحةً ولها 11 منطقة زمنية|الاتحاد الروسي منذ 1991|12 يونيو|جمهورية اتحادية رئاسية|البورش|تولستوي
+EE|EST|C|45,335|1.37|+2/+3|LV RU|BKW|أرض شعب «الإيستي»|الأزرق للسماء والأسود للأرض والأبيض للأمل|رائدة في التصويت والحكومة الإلكترونية|استقلت 1918 واستعادته 1991|24 فبراير|جمهورية برلمانية|خبز الجاودار الأسود|أرفو بيرت
+LV|LVA|C|64,589|1.86|+2/+3|EE RU BY LT|MW|أرض اللاتفيين|العنابي والأبيض من أقدم الأعلام|أكثر من نصفها غابات|استقلت 1918 واستعادته 1991|18 نوفمبر|جمهورية برلمانية|البازلاء الرمادية باللحم|رايموندس باولس
+LT|LTU|C|65,300|2.9|+2/+3|LV BY PL RU|YGR|اسم قديم يُربط بنهر صغير|الأصفر للشمس والأخضر للغابات والأحمر للدم|كرة السلة رياضتها الأولى|استقلت 1918 واستعادته 1990|16 فبراير|جمهورية شبه رئاسية|السيبيليناي|الملك ميندوغاس
+MD|MDA|L|33,847|2.4|+2/+3|RO UA|BYR|نسبةً إلى نهر مولدوفا|يشبه علم رومانيا مع نسر ورأس ثور|فيها من أكبر أقبية النبيذ في العالم|استقلت عام 1991|27 أغسطس|جمهورية برلمانية|الماماليغا|ستيفان الكبير
+HR|HRV|C|56,594|3.9|+1/+2|SI HU RS BA ME|RWB|أرض الكروات|ألوان سلافية ودرع الشطرنج|ربطة العنق تعود أصولها للكروات|استقلت عام 1991|30 مايو|جمهورية برلمانية|البيكا|نيكولا تسلا
+RS|SRB|L|88,499|6.6|+1/+2|HU RO BG MK BA HR ME|RBW|أرض الصرب|ألوان سلافية مع النسر ذي الرأسين|من أكبر مصدّري توت العليق|استعادت كيانها المستقل 2006|15 فبراير|جمهورية برلمانية|التشيفابي|نوفاك ديوكوفيتش
+BA|BIH|C|51,209|3.2|+1/+2|HR RS ME|BYW|البوسنة من نهر بوسنا، والهرسك من لقب «هرتسوغ»|المثلث لمكوناتها الثلاثة والنجوم لأوروبا|جسر موستار من أشهر معالمها|استقلت عام 1992|1 مارس|جمهورية اتحادية|التشيفابي|إيفو أندريتش
+ME|MNE|C|13,812|0.62|+1/+2|HR BA RS AL|RY|«الجبل الأسود»|أحمر بإطار ذهبي والنسر ذو الرأسين|خليج كوتور من أجمل خلجان المتوسط|استقل عام 2006|13 يوليو|جمهورية|الكاتشاماك|الأمير بتار نيغوش
+MK|MKD|L|25,713|1.8|+1/+2|RS BG GR AL|RY|نسبةً إلى المقدونيين القدماء|شمس بثمانية أشعة ترمز للحرية|بحيرة أوهريد من أقدم بحيرات أوروبا|استقلت عام 1991|8 سبتمبر|جمهورية برلمانية|التافتشي غرافتشي|الأم تيريزا (وُلدت في سكوبيه)
+AL|ALB|C|28,748|2.4|+1/+2|ME MK GR|RK|الأجنبي من قبيلة «ألباني»، ويسمونها أرض النسور|نسر أسود برأسين على أحمر|فيها مئات آلاف الملاجئ العسكرية|استقلت عام 1912|28 نوفمبر|جمهورية برلمانية|تافا كوسي|إسكندر بيك
+SI|SVN|C|20,273|2.1|+1/+2|IT AT HU HR|WBR|أرض السلوفين|ألوان سلافية وشعار جبل تريغلاف|الغابات تغطي أكثر من نصفها|استقلت عام 1991|25 يونيو|جمهورية برلمانية|البوتيتسا|فرانسه بريشيرن
+MT|MLT|I|316|0.57|+1/+2||WR|يُربط باليونانية «العسل»|صليب جورج منحته بريطانيا للشجاعة|لغتها سامية قريبة من العربية وتُكتب باللاتينية|استقلت عام 1964|21 سبتمبر|جمهورية برلمانية|يخنة الأرنب|دون مينتوف
+AD|AND|L|468|0.08|+1/+2|FR ES|BYR|أصل غير مؤكد وربما من لغة قديمة محلية|يمزج ألوان فرنسا وإسبانيا|لها رئيسان: رئيس فرنسا وأسقف أورغيل|دستورها الحديث 1993|8 سبتمبر|إمارة برلمانية|الإسكوديّا|أنطوني فيتر
+MC|MCO|C|2|0.04|+1/+2|FR|RW|من اليونانية «المنزل المنفرد»|ألوان أسرة غريمالدي|ثاني أصغر دولة في العالم|يحكمها آل غريمالدي منذ 1297|19 نوفمبر|إمارة دستورية|الباربا جوان|الأمير رينيه الثالث
+SM|SMR|L|61|0.034|+1/+2|IT|WL|نسبةً إلى القديس مارينوس|الأبيض للثلج والأزرق للسماء|من أقدم الجمهوريات في العالم|تأسست بحسب التقليد عام 301|3 سبتمبر|جمهورية برلمانية|تورتا تري مونتي|القديس مارينوس
+LI|LIE|L|160|0.04|+1/+2|CH AT|BRY|على اسم الأسرة الحاكمة|تاج أضيف لتمييزه عن علم هايتي|دولة حبيسة محاطة بدول حبيسة|استقلت عام 1806|15 أغسطس|إمارة دستورية|الكيزكنوبفله|الأمير هانز آدم الثاني
+VA|VAT|L|0.49|0.001|+1/+2|IT|YW|تلّ «الفاتيكان» في روما|الأصفر والأبيض للذهب والفضة ومفتاحا بطرس|أصغر دولة في العالم|قامت باتفاقية لاتران 1929|11 فبراير|حكم ديني يرأسه البابا|المطبخ الإيطالي|البابا يوحنا بولس الثاني
+AU|AUS|I|7,692,024|27.5|+8/+11||BRW|من اللاتينية «الأرض الجنوبية»|علم الاتحاد البريطاني ونجوم الصليب الجنوبي|كناغرها أكثر من سكانها|اتحدت المستعمرات عام 1901|26 يناير|ملكية دستورية اتحادية|فطيرة اللحم|دون برادمان
+NZ|NZL|I|268,021|5.3|+12/+13||BRW|نسبةً إلى إقليم «زيلاند» الهولندي|علم الاتحاد ونجوم الصليب الجنوبي الحمراء|أول دولة منحت المرأة حق التصويت|معاهدة وايتانغي 1840|6 فبراير|ملكية دستورية|الهانغي|إدموند هيلاري
+PG|PNG|C|462,840|10.6|+10|ID|RKYW|«أرض ذوي الشعر المجعد» وتشبيه بغينيا|طائر الجنة ونجوم الصليب الجنوبي|فيها أكثر من 800 لغة|استقلت عام 1975|16 سبتمبر|ملكية دستورية|المومو|مايكل سوماري
+FJ|FJI|I|18,274|0.93|+12||LRWB|من نطق التونغيين لاسم «فيتي»|أزرق المحيط مع علم الاتحاد ودرع|الرغبي رياضتها الأولى|استقلت عام 1970|10 أكتوبر|جمهورية برلمانية|الكوكودا|كاميسيسي مارا
+SB|SLB|I|28,896|0.82|+11||BGYW|ظنّها الإسبان مصدر كنوز الملك سليمان|خمس نجوم لمناطقها|فيها مئات الجزر|استقلت عام 1978|7 يوليو|ملكية دستورية|البوي|بيتر كينيلوريا
+VU|VUT|I|12,189|0.33|+11||RGKY|«أرضنا الباقية»|ناب خنزير رمز الرخاء|مهد فكرة القفز بالحبال|استقلت عام 1980|30 يوليو|جمهورية برلمانية|اللاب لاب|والتر ليني
+WS|WSM|I|2,842|0.22|+13||RBW|يُربط بمعنى «المكان المقدس»|نجوم الصليب الجنوبي|قدّمت توقيتها يوماً كاملاً عام 2011|استقلت عام 1962|1 يونيو|جمهورية برلمانية|البالوسامي|ماليتوا تانومافيلي
+TO|TON|I|747|0.1|+13||RW|تعني «الجنوب»|الصليب الأحمر رمز المسيحية|الملكية الوحيدة المتبقية في جزر المحيط الهادئ|لم تفقد حكمها الذاتي تماماً وانتهت الحماية 1970|4 نوفمبر|ملكية دستورية|اللو سيبي|الملك توبو الأول
+KI|KIR|I|811|0.13|+12/+14||RWBY|النطق المحلي لاسم «غيلبرت»|طائر الفرقاطة فوق الشمس والبحر|تمتد في أنصاف الكرة الأرضية الأربعة|استقلت عام 1979|12 يوليو|جمهورية|السمك وجوز الهند|إيريميا تاباي
+MH|MHL|I|181|0.04|+12||BOWY|نسبةً إلى القبطان البريطاني مارشال|خطّان لسلسلتي الجزر ونجمة|فيها أُجريت تجارب نووية في بيكيني|استقلت ذاتياً عام 1986|1 مايو|جمهورية|ثمرة الخبز|أماتا كابوا
+FM|FSM|I|702|0.11|+10/+11||LW|«الجزر الصغيرة»|أربع نجوم للولايات الأربع|في ياب استُخدمت أقراص حجرية ضخمة كنقود|استقلت ذاتياً عام 1986|3 نوفمبر|جمهورية اتحادية|ثمرة الخبز والسمك|توسيو ناكاياما
+PW|PLW|I|459|0.018|+9||LY|من اسمها المحلي «بيلاو»|القرص الأصفر هو البدر|فيها بحيرة قناديل غير لاسعة تقريباً|استقلت عام 1994|1 أكتوبر|جمهورية رئاسية|حساء الفاكهة الطائرة|هاروو ريميليك
+NR|NRU|I|21|0.012|+12||BYW|أصل محلي غير مؤكد|خط الاستواء ونجمة تحدد موقعها|أصغر دولة جزرية وبلا عاصمة رسمية|استقلت عام 1968|31 يناير|جمهورية|السمك بجوز الهند|هامر ديروبورت
+TV|TUV|I|26|0.01|+12||LYWBR|«ثمانية معاً»|تسع نجوم لجزرها على شكل خريطتها|تكسب دخلاً من نطاق tv.|استقلت عام 1978|1 أكتوبر|ملكية دستورية|البولاكا|توالاريبا لاوتي
+`.trim().split("\n").forEach(function (l) {
+    var p = l.split("|");
+    INFO[p[0]] = { iso3: p[1], geo: p[2], area: p[3], pop: p[4], tz: p[5], borders: p[6] ? p[6].split(" ") : [], colors: p[7], origin: p[8], mean: p[9], fact: p[10], history: p[11], day: p[12], gov: p[13], dish: p[14], figure: p[15] };
+  });
+  /* groups of look-alike flags: ID:how to tell it apart */
+  var SIM = `
+PS:خطوط أفقية ومثلث أحمر بلا نجمة;JO:نجمة بيضاء سباعية;SD:مثلث أخضر;KW:شبه منحرف أسود
+TD:أزرق أغمق;RO:أزرق أفتح قليلاً وبلا فرق واضح;MD:فيه نسر في الوسط;AD:فيه درع وأصفره أعرض
+ID:أحمر فوق أبيض بنسبة 2:3;MC:أحمر فوق أبيض لكنه أقرب للمربع;PL:أبيض فوق أحمر
+IE:أخضر أبيض برتقالي من جهة السارية;CI:برتقالي أبيض أخضر (معكوس)
+NL:أزرقه غامق;LU:أزرقه سماوي فاتح
+AU:نجوم بيضاء ونجمة كبيرة;NZ:أربع نجوم حمراء
+CO:الأصفر يأخذ نصف العلم;EC:مثل كولومبيا مع شعار في الوسط;VE:ثلاثة أقسام متساوية وقوس نجوم
+ML:أخضر أصفر أحمر بلا شعار;SN:نفس الترتيب مع نجمة خضراء;GN:أحمر أصفر أخضر (معكوس);CM:أخضر أحمر أصفر ونجمة
+IS:أزرق وصليب أحمر بإطار أبيض;NO:أحمر وصليب أزرق بإطار أبيض
+SE:أزرق وصليب أصفر;DK:أحمر وصليب أبيض;FI:أبيض وصليب أزرق
+RU:أبيض أزرق أحمر بلا شعار;SI:نفسها مع درع فيه جبل;SK:نفسها مع درع فيه صليب مزدوج
+AE:شريط أحمر عمودي;JO:مثلث أحمر ونجمة;SY:ثلاث نجوم حمراء;IQ:عبارة «الله أكبر» خضراء;EG:نسر ذهبي;YE:ثلاثة خطوط بلا شعار
+QA:عنابي وتسعة رؤوس;BH:أحمر وخمسة رؤوس
+TR:أحمر مع هلال ونجمة أبيضين;TN:هلال ونجمة داخل دائرة بيضاء
+IN:عجلة زرقاء في الوسط;NE:قرص برتقالي في الوسط
+AT:أحمر أبيض أحمر بخطوط متساوية;LV:عنابي والخط الأبيض رفيع;PE:خطوط عمودية لا أفقية
+GH:نجمة سوداء وخطوط أفقية;BO:أحمر أصفر أخضر بلا نجمة
+US:13 خطاً و50 نجمة;LR:11 خطاً ونجمة واحدة;MY:هلال ونجمة صفراء
+CU:خطوط زرقاء ومثلث أحمر
+HN:خمس نجوم زرقاء;SV:شعار وأزرق غامق;NI:شعار فيه قوس قزح;GT:خطوط عمودية وأزرق سماوي
+NG:أخضر أبيض أخضر;DZ:نصفان مع هلال ونجمة حمراء;PK:هلال ونجمة وشريط أبيض
+JP:أبيض وقرص أحمر;BD:أخضر وقرص أحمر;PW:أزرق وقرص أصفر
+IT:أخضر أبيض أحمر;MX:نفس الألوان مع نسر
+SO:أزرق ونجمة خماسية;VN:أحمر ونجمة صفراء واحدة;CN:أحمر وخمس نجوم
+`.trim().split("\n").map(function (l) { return l.split(";").map(function (x) { var i = x.indexOf(":"); return { id: x.slice(0, i), tip: x.slice(i + 1) }; }); });
+
+  /* ID|dish article|figure article|who the figure is */
+  var PEOPLE = {};
+  `
+SA|Kabsa|Ibn Saud|مؤسس المملكة العربية السعودية وأول ملوكها، وحّد معظم الجزيرة العربية
+AE|Harees|Zayed bin Sultan Al Nahyan|مؤسس الاتحاد وأول رئيس للإمارات، قاد نهضتها
+KW|Machboos|Abdullah Al-Salim Al-Sabah|أمير الاستقلال، وفي عهده صدر الدستور
+QA|Machboos|Jassim bin Mohammed Al Thani|مؤسس دولة قطر الحديثة
+BH|Muhammar|Isa bin Salman Al Khalifa|أول أمير بعد الاستقلال، قاد بناء الدولة الحديثة
+OM|Shuwa|Qaboos bin Said|سلطان حكم نحو 50 عاماً وحدّث البلاد
+YE|Mandi (food)|Arwa al-Sulayhi|ملكة حكمت اليمن في العصر الوسيط واشتهرت بالعمران
+IQ|Masgouf|Hammurabi|ملك بابلي صاحب من أشهر الشرائع القديمة المكتوبة
+JO|Mansaf|Hussein of Jordan|ملك حكم 46 عاماً وبنى الأردن الحديث
+SY|Kibbeh|Zenobia|ملكة تدمر التي تحدّت الإمبراطورية الرومانية
+LB|Tabbouleh|Kahlil Gibran|أديب ورسام، صاحب كتاب «النبي»
+PS|Musakhan|Mahmoud Darwish|شاعر فلسطين، كتب عن الوطن والمنفى
+TR|Kebab|Mustafa Kemal Atatürk|مؤسس الجمهورية التركية وأول رئيس لها
+IR|Chelow kabab|Ferdowsi|شاعر ملحمة «الشاهنامه» وحافظ اللغة الفارسية
+CY|Halloumi|Makarios III|رئيس أساقفة وأول رئيس لقبرص
+GE|Khachapuri|Tamar of Georgia|ملكة قادت جورجيا في عصرها الذهبي
+AM|Khorovats|Aram Khachaturian|مؤلف موسيقي، من أعماله «رقصة السيف»
+AZ|Pilaf|Nizami Ganjavi|شاعر كلاسيكي صاحب «الخمسة» ومنها «ليلى والمجنون»
+KZ|Beshbarmak|Abai Qunanbaiuly|شاعر ومفكر، مؤسس الأدب الكازاخي المكتوب
+UZ|Pilaf|Al-Khwarizmi|عالم رياضيات أسّس علم الجبر ومنه اشتُقت كلمة «خوارزمية»
+TM|Pilaf|Magtymguly Pyragy|شاعر التركمان الأكبر
+KG|Beshbarmak|Chinghiz Aitmatov|روائي مشهور، صاحب «جميلة»
+TJ|Qurutob|Rudaki|يُلقّب أبا الشعر الفارسي
+AF|Kabuli palaw|Rumi|شاعر صوفي صاحب «المثنوي»
+PK|Biryani|Muhammad Ali Jinnah|مؤسس باكستان وأول حاكم عام لها
+IN|Biryani|Mahatma Gandhi|قاد الاستقلال بالمقاومة السلمية
+BD|Ilish|Rabindranath Tagore|شاعر نال نوبل للآداب 1913 وكتب النشيد الوطني
+LK|Rice and curry|Sirimavo Bandaranaike|أول امرأة في العالم تتولى رئاسة الوزراء (1960)
+NP|Dal bhat|Gautama Buddha|مؤسس البوذية
+BT|Ema datshi|Ugyen Wangchuck|أول ملوك بوتان ومؤسس الأسرة الحاكمة
+MV|Garudhiya|Muhammad Thakurufaanu|بطل حرّر الجزر من الحكم البرتغالي
+CN|Peking duck|Confucius|فيلسوف أثّرت تعاليمه الأخلاقية في شرق آسيا
+JP|Sushi|Emperor Meiji|إمبراطور قاد تحديث اليابان
+KR|Kimchi|Sejong the Great|ملك ابتكر الأبجدية الكورية (الهانغول)
+KP|Naengmyeon|Kim Il Sung|مؤسس كوريا الشمالية وأول قادتها
+MN|Buuz|Genghis Khan|مؤسس الإمبراطورية المغولية
+MM|Mohinga|Aung San|قائد الاستقلال عن بريطانيا
+TH|Pad thai|Chulalongkorn|ملك حدّث سيام وحافظ على استقلالها
+VN|Pho|Ho Chi Minh|قائد الاستقلال ومؤسس فيتنام الشمالية
+LA|Larb|Fa Ngum|مؤسس مملكة لان زانغ، أساس لاوس
+KH|Fish amok|Suryavarman II|ملك الخمير الذي بنى أنغكور وات
+MY|Nasi lemak|Tunku Abdul Rahman|أول رئيس وزراء، قاد الاستقلال
+SG|Hainanese chicken rice|Lee Kuan Yew|أول رئيس وزراء وصانع نهضة سنغافورة
+ID|Nasi goreng|Sukarno|أعلن الاستقلال وكان أول رئيس
+PH|Philippine adobo|José Rizal|طبيب وأديب ألهمت كتاباته الثورة على الإسبان
+BN|Ambuyat|Hassanal Bolkiah|سلطان البلاد منذ 1967
+TL|Ikan sabuko|Xanana Gusmão|قائد المقاومة وأول رئيس بعد الاستقلال
+EG|Koshary|Naguib Mahfouz|روائي، أول عربي ينال نوبل للآداب (1988)
+LY|Bazeen|Omar al-Mukhtar|قائد المقاومة ضد الاحتلال الإيطالي
+TN|Couscous|Ibn Khaldun|مؤرخ أسّس علم الاجتماع في «المقدمة»
+DZ|Couscous|Emir Abdelkader|قائد المقاومة ضد الاستعمار الفرنسي
+MA|Tajine|Ibn Battuta|رحّالة جاب العالم قرابة 30 عاماً
+MR|Thieboudienne|Moktar Ould Daddah|أول رئيس لموريتانيا
+SD|Asida|Tayeb Salih|روائي صاحب «موسم الهجرة إلى الشمال»
+SS|Asida|John Garang|قائد الحركة الشعبية ومهّد لاستقلال الجنوب
+SO|Canjeero|Aden Adde|أول رئيس للصومال
+DJ|Skoudehkaris|Hassan Gouled Aptidon|أول رئيس لجيبوتي
+KM|Lobster|Ahmed Abdallah|أول رئيس، أعلن استقلال البلاد
+ET|Injera|Haile Selassie|إمبراطور ساهم في تأسيس منظمة الوحدة الأفريقية
+ER|Injera|Isaias Afwerki|قاد حرب الاستقلال ويرأس البلاد منذ 1993
+KE|Ugali|Jomo Kenyatta|قائد الاستقلال وأول رئيس
+UG|Matoke|Milton Obote|قاد البلاد إلى الاستقلال عام 1962
+TZ|Ugali|Julius Nyerere|أول رئيس ورمز الوحدة الوطنية
+RW|Ugali|Paul Kagame|رئيس البلاد منذ 2000، قاد مرحلة ما بعد الإبادة
+BI|Ugali|Louis Rwagasore|أمير وبطل الاستقلال
+NG|Jollof rice|Wole Soyinka|كاتب مسرحي، أول أفريقي ينال نوبل للآداب
+GH|Fufu|Kwame Nkrumah|قائد الاستقلال ورائد الوحدة الأفريقية
+CI|Attiéké|Félix Houphouët-Boigny|أول رئيس، قاد نمو الاقتصاد
+SN|Thieboudienne|Léopold Sédar Senghor|شاعر وأول رئيس للسنغال
+ML|Tiguadèguèna|Mansa Musa|إمبراطور مالي الشهير بثروته ورحلة حجه
+BF|Tô|Thomas Sankara|رئيس ثوري اشتهر بإصلاحاته ومحاربة الفساد
+NE|Dambou|Hamani Diori|أول رئيس للنيجر
+BJ|Akassa (food)|Béhanzin|ملك داهومي الذي قاوم الاستعمار الفرنسي
+TG|Fufu|Sylvanus Olympio|أول رئيس لتوغو
+GM|Domoda|Dawda Jawara|قائد الاستقلال وأول رئيس
+GN|Cassava leaf|Ahmed Sékou Touré|أول رئيس، قاد رفض البقاء مع فرنسا 1958
+GW|Rice|Amílcar Cabral|مهندس زراعي قاد حركة التحرير
+SL|Cassava leaf|Milton Margai|طبيب وأول رئيس وزراء
+LR|Dumboy|Ellen Johnson Sirleaf|أول امرأة منتخبة رئيسة في أفريقيا، نالت نوبل للسلام
+CV|Cachupa|Cesária Évora|مغنية نشرت موسيقى المورنا عالمياً
+CD|Moambe chicken|Patrice Lumumba|أول رئيس وزراء ورمز التحرر
+CG|Moambe chicken|Fulbert Youlou|أول رئيس للبلاد
+CM|Ndolé|Roger Milla|أسطورة كرة القدم، تألق في مونديال 1990
+CF|Cassava|Barthélemy Boganda|مؤسس فكرة الدولة وأول رئيس حكومة
+TD|Asida|François Tombalbaye|أول رئيس لتشاد
+GA|Poulet nyembwe|Léon M'ba|أول رئيس للغابون
+GQ|Pepper soup|Leandro Mbomio Nsue|نحّات من أشهر فناني البلاد
+ST|Calulu|Manuel Pinto da Costa|أول رئيس بعد الاستقلال
+AO|Moambe chicken|Agostinho Neto|طبيب وشاعر وأول رئيس
+ZM|Nshima|Kenneth Kaunda|أول رئيس وقائد الاستقلال
+MW|Nsima|Hastings Banda|طبيب وأول رئيس للبلاد
+MZ|Piri piri|Samora Machel|قائد التحرير وأول رئيس
+ZW|Sadza|Robert Mugabe|قاد البلاد بعد الاستقلال وحكم 37 عاماً
+BW|Seswaa|Seretse Khama|أول رئيس، أرسى الديمقراطية والتنمية
+NA|Oshifima|Sam Nujoma|قائد التحرير وأول رئيس
+ZA|Bobotie|Nelson Mandela|ناضل ضد الفصل العنصري وأصبح أول رئيس أسود
+LS|Pap (food)|Moshoeshoe I|مؤسس أمة الباسوتو
+SZ|Sishwala|Sobhuza II|ملك من أطول الحكام حكماً في التاريخ
+MG|Romazava|Ranavalona I|ملكة قاومت النفوذ الأوروبي
+MU|Dholl puri|Seewoosagur Ramgoolam|قائد الاستقلال وأول رئيس وزراء
+SC|Fish curry|James Mancham|أول رئيس لسيشل
+GB|Fish and chips|William Shakespeare|أشهر كاتب مسرحي، صاحب «هاملت»
+FR|Croissant|Victor Hugo|أديب صاحب «البؤساء»
+DE|Bratwurst|Johann Wolfgang von Goethe|أديب صاحب مسرحية «فاوست»
+IT|Pizza|Leonardo da Vinci|فنان وعالم، رسم «الموناليزا»
+ES|Paella|Miguel de Cervantes|أديب صاحب رواية «دون كيخوته»
+PT|Bacalhau|Vasco da Gama|بحّار اكتشف الطريق البحري إلى الهند
+NL|Stroopwafel|Rembrandt|رسام عظيم، من لوحاته «دورية الليل»
+BE|Moules-frites|Hergé|رسام ابتكر شخصية «تان تان»
+CH|Fondue|Henry Dunant|مؤسس الصليب الأحمر وأول نوبل للسلام
+AT|Wiener schnitzel|Wolfgang Amadeus Mozart|مؤلف موسيقي عبقري
+SE|Meatball|Alfred Nobel|مخترع الديناميت ومؤسس جوائز نوبل
+NO|Fårikål|Edvard Munch|رسام لوحة «الصرخة»
+DK|Smørrebrød|Hans Christian Andersen|كاتب قصص الأطفال مثل «البطة القبيحة»
+FI|Salmon soup|Jean Sibelius|مؤلف موسيقي، صاحب «فنلنديا»
+IS|Hákarl|Snorri Sturluson|مؤرخ وشاعر حفظ الأساطير الإسكندنافية
+IE|Irish stew|James Joyce|روائي صاحب «يوليسيس»
+LU|Judd mat Gaardebounen|Robert Schuman|وُلد فيها، ومن مؤسسي الاتحاد الأوروبي
+GR|Moussaka|Socrates|فيلسوف أسّس منهج الحوار والتساؤل
+PL|Pierogi|Marie Curie|عالمة اكتشفت البولونيوم والراديوم ونالت نوبل مرتين
+CZ|Svíčková|Franz Kafka|أديب صاحب «المسخ»
+SK|Bryndzové halušky|Alexander Dubček|قائد «ربيع براغ» الإصلاحي 1968
+HU|Goulash|Franz Liszt|عازف بيانو ومؤلف موسيقي
+RO|Sarma (food)|Constantin Brâncuși|من رواد النحت الحديث
+BG|Banitsa|Vasil Levski|بطل الثورة ضد العثمانيين
+UA|Borscht|Taras Shevchenko|شاعر ورسام ورمز الأدب الأوكراني
+BY|Draniki|Marc Chagall|رسام شهير من رواد الفن الحديث
+RU|Borscht|Leo Tolstoy|أديب صاحب «الحرب والسلم»
+EE|Rye bread|Arvo Pärt|مؤلف موسيقي معاصر
+LV|Grey peas|Raimonds Pauls|ملحّن وعازف مشهور
+LT|Cepelinai|Mindaugas|أول وآخر ملك متوَّج لليتوانيا
+MD|Mămăligă|Stephen the Great|أمير دافع عن مولدافيا ضد الغزوات
+HR|Peka|Nikola Tesla|مخترع رائد في التيار المتناوب
+RS|Ćevapi|Novak Djokovic|من أعظم لاعبي التنس
+BA|Ćevapi|Ivo Andrić|روائي نال نوبل، صاحب «جسر على نهر درينا»
+ME|Kačamak|Petar II Petrović-Njegoš|حاكم وشاعر، صاحب «إكليل الجبل»
+MK|Tavče gravče|Mother Teresa|راهبة كرّست حياتها للفقراء ونالت نوبل للسلام
+AL|Tavë kosi|Skanderbeg|قائد عسكري قاوم التوسع العثماني
+SI|Potica|France Prešeren|شاعر سلوفينيا الوطني
+MT|Stuffat tal-fenek|Dom Mintoff|رئيس وزراء بارز في مسيرة البلاد
+AD|Escudella|Antoni Fiter i Rossell|كاتب «الدليل المختصر» عن تاريخ أندورا ومؤسساتها
+MC|Barbagiuan|Rainier III, Prince of Monaco|أمير حدّث موناكو وتزوج غريس كيلي
+SM|Torta Tre Monti|Saint Marinus|بنّاء حجارة يُنسب إليه تأسيس الجمهورية
+LI|Käsknöpfle|Hans-Adam II, Prince of Liechtenstein|أمير البلاد منذ 1989
+VA|Italian cuisine|Pope John Paul II|بابا قاد الكنيسة 27 عاماً وكان كثير الأسفار
+US|Hamburger|George Washington|قائد الثورة وأول رئيس
+CA|Poutine|Terry Fox|رياضي ركض بساق صناعية لدعم أبحاث السرطان
+MX|Taco|Frida Kahlo|رسامة اشتهرت بلوحاتها الذاتية
+GT|Pepián|Rigoberta Menchú|ناشطة لحقوق السكان الأصليين، نالت نوبل للسلام
+BZ|Rice and beans|George Cadle Price|قائد الاستقلال وأول رئيس وزراء
+HN|Baleada|Francisco Morazán|قائد سعى لوحدة أمريكا الوسطى
+SV|Pupusa|Óscar Romero|رئيس أساقفة دافع عن الفقراء واغتيل 1980
+NI|Gallo pinto|Rubén Darío|شاعر رائد الحداثة في الأدب الإسباني
+CR|Gallo pinto|Óscar Arias|رئيس نال نوبل للسلام 1987
+PA|Sancocho|Rubén Blades|مغني سالسا وممثل وسياسي
+CU|Ropa vieja|José Martí|شاعر وبطل الاستقلال
+JM|Ackee and saltfish|Bob Marley|مغنٍّ نشر موسيقى الريغي في العالم
+HT|Griot (food)|Toussaint Louverture|قائد ثورة العبيد
+DO|La Bandera (dish)|Juan Pablo Duarte|مؤسس الأمة وبطل الاستقلال
+BS|Conch|Sidney Poitier|ممثل، أول أسود ينال أوسكار أفضل ممثل
+BB|Cou-cou|Rihanna|مغنية وسيدة أعمال، أُعلنت بطلة قومية
+TT|Doubles (food)|Eric Williams|مؤرخ وأول رئيس وزراء
+AG|Fungee|Viv Richards|أسطورة لعبة الكريكيت
+DM|Callaloo|Eugenia Charles|أول امرأة ترأس الوزراء في الكاريبي
+GD|Oil down|Kirani James|عدّاء أولمبي، أول ذهبية لبلاده
+KN|Saltfish|Robert Llewellyn Bradshaw|قائد عمالي وأول رئيس حكومة
+LC|Green fig and saltfish|Derek Walcott|شاعر نال نوبل للآداب 1992
+VC|Breadfruit|James Fitz-Allen Mitchell|رئيس وزراء لسنوات طويلة
+BR|Feijoada|Pelé|أسطورة كرة القدم، فاز بثلاث كؤوس عالم
+AR|Asado|Lionel Messi|من أعظم لاعبي كرة القدم، قاد بلاده للقب 2022
+CL|Empanada|Pablo Neruda|شاعر نال نوبل للآداب 1971
+CO|Bandeja paisa|Gabriel García Márquez|روائي صاحب «مئة عام من العزلة»، نال نوبل
+PE|Ceviche|Mario Vargas Llosa|روائي نال نوبل للآداب 2010
+VE|Arepa|Simón Bolívar|محرّر عدة دول في أمريكا الجنوبية
+EC|Encebollado|Oswaldo Guayasamín|رسام صوّر معاناة الإنسان
+BO|Salteña|Antonio José de Sucre|قائد التحرير وأول من حكم بوليفيا فعلياً
+PY|Sopa paraguaya|Augusto Roa Bastos|روائي صاحب «أنا الأعلى»
+UY|Chivito (sandwich)|José Gervasio Artigas|بطل الاستقلال الوطني
+GY|Pepperpot|Cheddi Jagan|قائد سياسي ورئيس للبلاد
+SR|Pom (dish)|Johan Ferrier|أول رئيس بعد الاستقلال
+AU|Meat pie|Don Bradman|أعظم ضارب في تاريخ الكريكيت
+NZ|Hāngī|Edmund Hillary|أول من بلغ قمة إيفرست مع تينزينغ نورغاي
+PG|Mumu (food)|Michael Somare|«أبو الأمة» وأول رئيس وزراء
+FJ|Kokoda (food)|Kamisese Mara|أول رئيس وزراء ومؤسس الدولة الحديثة
+SB|Poi (food)|Peter Kenilorea|أول رئيس وزراء
+VU|Laplap|Walter Lini|قسّ قاد الاستقلال
+WS|Palusami|Malietoa Tanumafili II|رئيس الدولة 45 عاماً
+TO|Lu sipi|George Tupou I|موحّد تونغا ومؤسس ملكيتها
+KI|Coconut|Ieremia Tabai|أول رئيس للبلاد
+MH|Breadfruit|Amata Kabua|أول رئيس للبلاد
+FM|Breadfruit|Tosiwo Nakayama|أول رئيس للاتحاد
+PW|Fruit bat soup|Haruo Remeliik|أول رئيس لبالاو
+NR|Coconut milk|Hammer DeRoburt|قائد الاستقلال وأول رئيس
+TV|Pulaka|Toaripi Lauti|أول رئيس وزراء
+`.trim().split("\n").forEach(function (l) { var p = l.split("|"); PEOPLE[p[0]] = { dish: p[1], who: p[2], about: p[3] }; });
+
+  /* dish photos come from the dish's Wikipedia article, looked up when the card is shown */
+  var DKEY = "atlas_extra_dish_v1", dishCache = {};
+  try { dishCache = JSON.parse(localStorage.getItem(DKEY) || "{}") || {}; } catch (e) {}
+  function dishUrl(title) {
+    if (dishCache[title]) return Promise.resolve(dishCache[title]);
+    var u = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=600&titles=" + encodeURIComponent(title);
+    return fetch(u).then(function (r) { return r.json(); }).then(function (j) {
+      var pages = (j.query && j.query.pages) || {}, found = "";
+      Object.keys(pages).forEach(function (k) { var t = pages[k].thumbnail; if (t) found = t.source; });
+      if (found) { dishCache[title] = found; try { localStorage.setItem(DKEY, JSON.stringify(dishCache)); } catch (e) {} }
+      return found;
+    }).catch(function () { return ""; });
+  }
+  /* exact article first, then a Wikipedia search, then Wikimedia Commons */
+  function dishPhoto(title) {
+    var name = title.replace(/ *\(.*\)$/, "");
+    var thumb = function (p) { for (var i = 0; i < p.length; i++) { if (p[i].thumbnail) return p[i].thumbnail.source; var f = p[i].imageinfo; if (f && f[0].thumburl) return f[0].thumburl; } return ""; };
+    var find = function (host, q) { return fetch("https://" + host + "/w/api.php?action=query&format=json&formatversion=2&origin=*&" + q).then(function (r) { return r.json(); }).then(function (j) { return thumb(((j.query && j.query.pages) || []).sort(function (a, b) { return a.index - b.index; })); }).catch(function () { return ""; }); };
+    return dishUrl(title).then(function (u) { return u || (name !== title ? dishUrl(name) : ""); })
+      .then(function (u) { return u || find("en.wikipedia.org", "generator=search&gsrlimit=3&prop=pageimages&piprop=thumbnail&pithumbsize=600&gsrsearch=" + encodeURIComponent(name + " food")); })
+      .then(function (u) { return u || find("commons.wikimedia.org", "generator=search&gsrnamespace=6&gsrlimit=3&prop=imageinfo&iiprop=url&iiurlwidth=600&gsrsearch=" + encodeURIComponent(name + " filetype:bitmap")); });
+  }
+  /* pictures of people: Wikipedia by default, the user's own photo wins; kept on this device (IndexedDB) */
+  function photoStore(mode, run_) {
+    return new Promise(function (done) {
+      try {
+        var open = indexedDB.open("atlas_extra_photos", 1);
+        open.onupgradeneeded = function () { open.result.createObjectStore("p"); };
+        open.onerror = function () { done(null); };
+        open.onsuccess = function () { var q = run_(open.result.transaction("p", mode).objectStore("p")); q.onsuccess = function () { done(q.result || true); }; q.onerror = function () { done(null); }; };
+      } catch (e) { done(null); }
+    });
+  }
+  var sessionPhotos = {};
+  function getPhoto(id) { return sessionPhotos[id] ? Promise.resolve(sessionPhotos[id]) : photoStore("readonly", function (st) { return st.get(id); }).then(function (v) { return typeof v === "string" ? v : ""; }); }
+  function setPhoto(id, file, done) {
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onload = function () {
+      var k = Math.min(1, 600 / Math.max(im.width, im.height)), cv = document.createElement("canvas");
+      cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+      cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+      var data = cv.toDataURL("image/jpeg", .85); sessionPhotos[id] = data;
+      photoStore("readwrite", function (st) { return st.put(data, id); }).then(done);
+    };
+    im.src = url;
+  }
+
+  var COLORS = { R: ["#d7263d", "الأحمر", "Red"], G: ["#15803d", "الأخضر", "Green"], B: ["#1d4ed8", "الأزرق", "Blue"], L: ["#60a5fa", "السماوي", "Light blue"], W: ["#ffffff", "الأبيض", "White"], K: ["#111111", "الأسود", "Black"], Y: ["#facc15", "الأصفر", "Yellow"], O: ["#f97316", "البرتقالي", "Orange"], M: ["#7f1d3d", "العنابي", "Maroon"] };
+  var GEO = { C: ["ساحلية", "Coastal"], L: ["حبيسة (بلا سواحل)", "Landlocked"], I: ["دولة جزرية", "Island"] };
+  var SEAS = [["البحر الأبيض المتوسط","Mediterranean Sea",18,34.5],["البحر الأحمر","Red Sea",38,20],["الخليج العربي","Arabian Gulf",51.5,27],["بحر العرب","Arabian Sea",63,15],["المحيط الهندي","Indian Ocean",75,-15],["المحيط الأطلسي","Atlantic Ocean",-35,30],["المحيط الأطلسي","Atlantic Ocean",-18,-20],["المحيط الهادئ","Pacific Ocean",-135,5],["المحيط الهادئ","Pacific Ocean",160,25],["البحر الأسود","Black Sea",34,43.3],["بحر قزوين","Caspian Sea",50.5,42],["بحر الشمال","North Sea",3,56.5],["بحر البلطيق","Baltic Sea",19.5,57.5],["البحر الكاريبي","Caribbean Sea",-75,15],["خليج المكسيك","Gulf of Mexico",-90,25],["خليج البنغال","Bay of Bengal",89,14],["بحر الصين الجنوبي","South China Sea",114,13],["بحر اليابان","Sea of Japan",135,40],["خليج غينيا","Gulf of Guinea",1,1],["بحر النرويج","Norwegian Sea",2,68],["بحر تسمان","Tasman Sea",160,-39],["بحر المرجان","Coral Sea",155,-17],["خليج عدن","Gulf of Aden",48,12.3],["بحر الأدرياتيكي","Adriatic Sea",15.5,43],["بحر إيجة","Aegean Sea",25,38.5],["المحيط المتجمد الشمالي","Arctic Ocean",0,78]];
+
+  var TYPES = [
+    ["capital", "🏛️", "العاصمة", "Capital"], ["flag", "🏳️", "العلم وألوانه", "Flag & colours"], ["map", "🗺️", "الخريطة", "Map"],
+    ["landmark", "📸", "معلم شهير", "Landmark"], ["lang", "🗣️", "اللغة الرسمية", "Language"], ["currency", "💰", "العملة", "Currency"],
+    ["area", "📐", "المساحة", "Area"], ["pop", "👥", "عدد السكان", "Population"], ["tz", "🕒", "فرق التوقيت", "Time zone"],
+    ["dial", "📞", "رمز الاتصال", "Calling code"], ["tld", "🌐", "نطاق الإنترنت", "Internet domain"], ["origin", "🔤", "أصل الاسم", "Name origin"],
+    ["similar", "👀", "أعلام متشابهة", "Similar flags"], ["fact", "✨", "معلومة حلوة", "Fun fact"], ["culture", "📜", "ثقافة وتاريخ", "Culture & history"]
+  ].map(function (x) { return { k: x[0], ic: x[1], n: T(x[2], x[3]) }; });
+
+  var S = { scope: "world", continents: [], regions: [], custom: [], types: TYPES.map(function (t) { return t.k; }), count: 10, shuffle: true, hideFirst: false };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved) Object.keys(S).forEach(function (k) { if (typeof saved[k] === typeof S[k] && Array.isArray(saved[k]) === Array.isArray(S[k])) S[k] = saved[k]; });
+  } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  var root = document.getElementById("view-extra"), run = null, query = "";
+  function tr(s) { return EN ? translateString(s) : s; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function chip(label, on, fn) { var b = el("button", "xl-chip", label); b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.addEventListener("click", fn); return b; }
+  function btn(cls, label, fn) { var b = el("button", cls, label); b.type = "button"; b.addEventListener("click", fn); return b; }
+  function toggle(arr, v) { var i = arr.indexOf(v); if (i < 0) arr.push(v); else arr.splice(i, 1); }
+  function has(k) { return S.types.indexOf(k) >= 0; }
+  function byId(id) { return COUNTRY_BY_ID.get(id); }
+  function pool() {
+    return COUNTRIES_DATA.filter(function (c) {
+      if (S.scope === "continent") return S.continents.indexOf(c.continent) >= 0;
+      if (S.scope === "region") return S.regions.indexOf(c.subregion) >= 0;
+      if (S.scope === "custom") return S.custom.indexOf(c.id) >= 0;
+      return true;
+    });
+  }
+
+  root.innerHTML = '<div id="xl-setup" class="xl-card-box"></div><div id="xl-run" hidden></div>';
+  var setup = root.querySelector("#xl-setup"), runBox = root.querySelector("#xl-run");
+  function block(title) { var d = el("div"); d.appendChild(el("span", "xl-h", title)); setup.appendChild(d); return d; }
+
+  /* give the visible panel exactly the free height, then shrink text until nothing overflows */
+  function fit() {
+    if (root.classList.contains("hidden")) return;
+    var box = run ? runBox : setup, main = root.closest("main");
+    var reserve = (parseFloat(getComputedStyle(document.body).paddingBottom) || 0) + (main ? parseFloat(getComputedStyle(main).paddingBottom) || 0 : 0);
+    var vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    box.style.height = Math.max(300, Math.floor(vh - (box.getBoundingClientRect().top + window.scrollY) - reserve - 1)) + "px";
+    var t = run ? runBox.querySelector("#xl-card") : setup;
+    if (!t) return;
+    var over = function () {
+      if (t.scrollHeight > t.clientHeight + 1) return true;
+      return [].some.call(t.querySelectorAll(".xl-body,.xl-facts,.xl-culture,.xl-side,.xl-box:not(.xl-mapbox),.xl-types .xl-chip"), function (e) { return !e.closest(".xl-culture") && e.scrollHeight > e.clientHeight + 2; });
+    };
+    var size = 16; t.style.fontSize = size + "px";
+    while (size > 9 && over()) { size -= .5; t.style.fontSize = size + "px"; }
+  }
+
+  function renderSetup() {
+    var keep = setup.querySelector(".xl-list"), top = keep ? keep.scrollTop : 0;
+    setup.classList.toggle("xl-has-places", S.scope !== "world");
+    setup.classList.toggle("xl-custom", S.scope === "custom");
+    setup.innerHTML = "";
+    var head = el("div");
+    head.appendChild(el("h2", "xl-title", "✨ Extra Learning" + T(" — تعلم إكسترا", "")));
+    head.appendChild(el("p", "xl-sub", T("بطاقات تعليمية فقط: لا امتحانات ولا تقييم، ولا تؤثر على تقدمك وإحصائياتك.", "Flashcards only: no tests, no scoring, and your progress and statistics are not affected.")));
+    setup.appendChild(head);
+
+    var sc = el("div", "xl-seg");
+    [["world", T("🌍 العالم", "🌍 World")], ["continent", T("القارات", "Continents")], ["region", T("المناطق", "Regions")], ["custom", T("دول أختارها", "Pick countries")]].forEach(function (x) {
+      sc.appendChild(chip(x[1], S.scope === x[0], function () { S.scope = x[0]; save(); renderSetup(); }));
+    });
+    block(T("1. نطاق الدول", "1. Country scope")).appendChild(sc);
+
+    if (S.scope === "continent" || S.scope === "region") {
+      var isC = S.scope === "continent", row = el("div", "xl-places");
+      (isC ? CONTINENTS_ORDER : EXAM_REGIONS.map(function (r) { return r.region; })).forEach(function (v) {
+        var arr = isC ? S.continents : S.regions;
+        var n = COUNTRIES_DATA.filter(function (c) { return (isC ? c.continent : c.subregion) === v; }).length;
+        row.appendChild(chip(tr(v) + " (" + n + ")", arr.indexOf(v) >= 0, function () { toggle(arr, v); save(); renderSetup(); }));
+      });
+      block(isC ? T("اختر قارة أو أكثر", "Choose continents") : T("اختر منطقة أو أكثر", "Choose regions")).appendChild(row);
+    }
+
+    if (S.scope === "custom") {
+      var b = block(T("اختر الدول", "Choose countries") + " (" + S.custom.length + ")");
+      b.className = "xl-pick";
+      var tools = el("div", "xl-tools"), search = el("input", "xl-input"), list = el("div", "xl-list");
+      search.type = "search"; search.value = query; search.placeholder = T("ابحث عن دولة...", "Search a country...");
+      var shown = function () { var q = query.trim(); return COUNTRIES_DATA.filter(function (c) { return !q || countryMatchesQuery(c, q); }); };
+      var fill = function () {
+        list.innerHTML = "";
+        shown().forEach(function (c) {
+          var l = el("label"), i = document.createElement("input"); i.type = "checkbox"; i.checked = S.custom.indexOf(c.id) >= 0;
+          i.addEventListener("change", function () { toggle(S.custom, c.id); save(); renderSetup(); });
+          l.appendChild(i); l.appendChild(el("span", "", c.name)); list.appendChild(l);
+        });
+      };
+      search.addEventListener("input", function () { query = search.value; fill(); });
+      tools.appendChild(search);
+      tools.appendChild(chip(T("تحديد المعروضة", "Select shown"), false, function () { shown().forEach(function (c) { if (S.custom.indexOf(c.id) < 0) S.custom.push(c.id); }); save(); renderSetup(); }));
+      tools.appendChild(chip(T("مسح", "Clear"), false, function () { S.custom = []; save(); renderSetup(); }));
+      b.appendChild(tools); b.appendChild(list); fill();
+    }
+
+    var avail = pool().length;
+    var cnt = el("div", "xl-seg"), inp = el("input", "xl-input"); inp.type = "number"; inp.id = "xl-count"; inp.min = 1; inp.max = Math.max(1, avail);
+    inp.value = Math.min(S.count, Math.max(1, avail));
+    inp.addEventListener("change", function () { S.count = Math.max(1, Math.min(parseInt(inp.value, 10) || 1, Math.max(1, avail))); save(); renderSetup(); });
+    cnt.appendChild(inp);
+    cnt.appendChild(chip(T("الكل", "All"), avail > 0 && S.count >= avail, function () { S.count = Math.max(1, avail); save(); renderSetup(); }));
+    cnt.appendChild(chip(T("🔀 عشوائي", "🔀 Random"), S.shuffle, function () { S.shuffle = !S.shuffle; save(); renderSetup(); }));
+    cnt.appendChild(chip(T("🙈 الاسم أولاً", "🙈 Name first"), S.hideFirst, function () { S.hideFirst = !S.hideFirst; save(); renderSetup(); }));
+    block(T("2. عدد الدول في الجولة", "2. Countries per round") + " (" + avail + T(" متاحة)", " available)")).appendChild(cnt);
+
+    var ty = el("div", "xl-types");
+    TYPES.forEach(function (t) {
+      var c = chip("", has(t.k), function () { toggle(S.types, t.k); save(); renderSetup(); });
+      c.appendChild(el("span", "xl-ic", t.ic)); c.appendChild(el("span", "", t.n)); ty.appendChild(c);
+    });
+    var tb = block(T("3. المعلومات المراد تعلمها (واحدة أو أكثر)", "3. What to learn (one or more)")); tb.className = "xl-grow"; tb.appendChild(ty);
+
+    var go = btn("xl-main", T("▶ ابدأ البطاقات", "▶ Start flashcards"), start); go.id = "xl-start";
+    go.disabled = !avail || !S.types.length;
+    setup.appendChild(go);
+    if (go.disabled) setup.appendChild(el("p", "xl-sub text-rose-600", !avail ? T("اختر دولة أو قارة أو منطقة على الأقل.", "Pick at least one country, continent or region.") : T("اختر نوع معلومات واحداً على الأقل.", "Pick at least one kind of information.")));
+    fit();
+    var l = setup.querySelector(".xl-list"); if (l) l.scrollTop = top;
+  }
+
+  function start() {
+    var list = pool();
+    if (!list.length || !S.types.length) return;
+    if (S.shuffle) list = shuffleArray(list);
+    run = { list: list.slice(0, Math.min(S.count, list.length)), i: 0, hidden: S.hideFirst, tab: "basic" };
+    setup.hidden = true; runBox.hidden = false; document.body.classList.add("xl-running");
+    window.scrollTo(0, 0); renderRun();
+  }
+  function closeZoom() { var z = document.getElementById("xl-zoom"); if (z) z.remove(); }
+  function exit() { run = null; closeZoom(); runBox.hidden = true; runBox.innerHTML = ""; setup.hidden = false; document.body.classList.remove("xl-running"); renderSetup(); }
+
+  function flagImg(c) {
+    var img = el("img"); img.alt = T("علم ", "Flag of ") + c.name; img.src = getFlagUrl(c.iso2);
+    img.onerror = function () { this.onerror = null; swapImgForEmojiFlag(this, c.iso2); };
+    return img;
+  }
+  function box(cls, title) { var d = el("div", "xl-box " + (cls || "")); if (title) d.appendChild(el("h4", "", title)); return d; }
+
+  function flagBox(c, x) {
+    var b = box("xl-flagbox", T("العلم والرموز", "Flag & colours")), shot = el("div", "xl-shot");
+    shot.appendChild(flagImg(c)); b.appendChild(shot);
+    var dots = el("div", "xl-dots"); dots.appendChild(el("span", "", T("دلالة الألوان", "Colours")));
+    var names = x.colors.split("").map(function (k) { var i = el("i"); i.style.background = COLORS[k][0]; i.title = COLORS[k][EN ? 2 : 1]; dots.appendChild(i); return COLORS[k][EN ? 2 : 1]; });
+    b.appendChild(dots);
+    b.appendChild(el("p", "xl-mean", EN ? names.join(", ") : x.mean));
+    return b;
+  }
+  function landmarkBox(c) {
+    var key = String(c.iso2).toLowerCase(), d = LANDMARKS[key], b = box("xl-lmbox", T("معلم شهير", "Famous landmark")), shot = el("div", "xl-shot photo");
+    if (d) {
+      var img = el("img"); img.alt = EN ? d[1] : d[0]; img.style.display = "none";
+      img.onload = function () { img.style.display = ""; };
+      lmUrlFor(key).then(function (u) { if (u) img.src = u; });
+      shot.appendChild(img); shot.appendChild(el("b", "", EN ? d[1] : d[0]));
+    }
+    b.appendChild(shot); return b;
+  }
+  var DEMONYM = {};
+  "SA:سعودي,AE:إماراتي,KW:كويتي,QA:قطري,BH:بحريني,OM:عُماني,YE:يمني,IQ:عراقي,JO:أردني,SY:سوري,LB:لبناني,PS:فلسطيني,EG:مصري,LY:ليبي,TN:تونسي,DZ:جزائري,MA:مغربي,MR:موريتاني,SD:سوداني,SO:صومالي,DJ:جيبوتي,KM:قمري,TR:تركي,IR:إيراني,CY:قبرصي,GE:جورجي,AM:أرمني,AZ:أذربيجاني,KZ:كازاخي,UZ:أوزبكي,TM:تركماني,KG:قرغيزي,TJ:طاجيكي,AF:أفغاني,PK:باكستاني,IN:هندي,BD:بنغلاديشي,LK:سريلانكي,MV:مالديفي,NP:نيبالي,BT:بوتاني,CN:صيني,JP:ياباني,KR:كوري جنوبي,KP:كوري شمالي,MN:منغولي,MM:ميانماري,TH:تايلاندي,VN:فيتنامي,LA:لاوسي,KH:كمبودي,MY:ماليزي,SG:سنغافوري,ID:إندونيسي,PH:فلبيني,BN:بروناوي,TL:تيموري,SS:جنوب سوداني,ER:إريتري,ET:إثيوبي,KE:كيني,UG:أوغندي,TZ:تنزاني,RW:رواندي,BI:بوروندي,NG:نيجيري,GH:غاني,CI:إيفواري,SN:سنغالي,ML:مالي,BF:بوركيني,NE:نيجري,BJ:بنيني,TG:توغولي,GM:غامبي,GN:غيني,GW:غيني بيساوي,SL:سيراليوني,LR:ليبيري,CV:من الرأس الأخضر,CD:كونغولي,CG:كونغولي,CM:كاميروني,CF:من أفريقيا الوسطى,TD:تشادي,GA:غابوني,GQ:غيني استوائي,ST:ساوتومي,AO:أنغولي,ZM:زامبي,MW:ملاوي,MZ:موزمبيقي,ZW:زيمبابوي,BW:بوتسواني,NA:ناميبي,ZA:جنوب أفريقي,LS:ليسوتوي,SZ:إسواتيني,MG:مدغشقري,MU:موريشيوسي,SC:سيشلي,GB:بريطاني,FR:فرنسي,DE:ألماني,IT:إيطالي,ES:إسباني,PT:برتغالي,NL:هولندي,BE:بلجيكي,CH:سويسري,AT:نمساوي,SE:سويدي,NO:نرويجي,DK:دنماركي,FI:فنلندي,IS:آيسلندي,IE:إيرلندي,LU:لوكسمبورغي,GR:يوناني,PL:بولندي,CZ:تشيكي,SK:سلوفاكي,HU:مجري,RO:روماني,BG:بلغاري,RU:روسي,UA:أوكراني,BY:بيلاروسي,EE:إستوني,LV:لاتفي,LT:ليتواني,MD:مولدوفي,HR:كرواتي,RS:صربي,BA:بوسني,ME:من الجبل الأسود,MK:مقدوني,AL:ألباني,SI:سلوفيني,MT:مالطي,AD:أندوري,MC:موناكي,SM:سان ماريني,LI:ليختنشتايني,VA:فاتيكاني,US:أمريكي,CA:كندي,MX:مكسيكي,GT:غواتيمالي,BZ:بليزي,HN:هندوراسي,SV:سلفادوري,NI:نيكاراغوي,CR:كوستاريكي,PA:بنمي,CU:كوبي,JM:جامايكي,HT:هايتي,DO:دومينيكاني,BS:باهامي,BB:باربادوسي,TT:ترينيدادي,AG:أنتيغوي,DM:دومينيكي,GD:غرينادي,KN:كيتيسي,LC:لوسي,VC:فنسنتي,BR:برازيلي,AR:أرجنتيني,CL:تشيلي,CO:كولومبي,PE:بيروفي,VE:فنزويلي,EC:إكوادوري,BO:بوليفي,PY:باراغوياني,UY:أوروغوياني,GY:غوياني,SR:سورينامي,AU:أسترالي,NZ:نيوزيلندي,PG:بابواني,FJ:فيجي,SB:من جزر سليمان,VU:فانواتي,WS:ساموي,TO:تونغي,KI:كيريباتي,MH:مارشالي,FM:ميكرونيزي,PW:بالاوي,NR:ناوروي,TV:توفالي".split(",").forEach(function (p) { p = p.split(":"); DEMONYM[p[0]] = p[1]; });
+  function factTiles(c, x) {
+    var f = F[c.id], i = EN ? 1 : 0, sep = T("، ", ", "), grid = el("div", "xl-facts");
+    function add(k, label, value, ltr, code) {
+      if (!has(k)) return;
+      var t = box("xl-fact"), ic = TYPES.filter(function (y) { return y.k === k; })[0].ic;
+      t.appendChild(el("i", "", ic));
+      var w = el("div"); w.appendChild(el("small", "", label));
+      var v = el("b", String(value).length > 30 ? "long" : ""), s = el("span", "", value); s.setAttribute("dir", ltr ? "ltr" : "auto"); v.appendChild(s);
+      if (code) v.appendChild(el("em", "xl-code", code));
+      w.appendChild(v); t.appendChild(w); grid.appendChild(t);
+    }
+    var pop = +x.pop.replace(/,/g, "");
+    var popText = pop >= 1000 ? (pop / 1000).toFixed(2) + T(" مليار", " billion") : pop >= 1 ? x.pop + T(" مليون", " million") : Math.round(pop * 1000) + T(" ألف", " thousand");
+    if (!EN && DEMONYM[c.id]) popText += " " + DEMONYM[c.id];
+    add("capital", T("العاصمة", "Capital"), c.capital);
+    add("area", T("المساحة", "Area"), x.area + T(" كم²", " km²"));
+    add("lang", T("اللغة الرسمية", "Official language"), f.lang.map(function (k) { return LG[k][i]; }).join(sep));
+    add("currency", T("العملة", "Currency"), f.cur.map(function (k) { return CUR[k][i]; }).join(" · "), false, f.cur.join(" / "));
+    if (has("currency")) currencyPic(grid.lastChild, CUR[f.cur[0]][1]);
+    add("pop", T("عدد السكان (تقريباً)", "Population (approx.)"), popText);
+    add("tz", T("فرق التوقيت", "Time zone"), "UTC" + x.tz.replace("/", " / "), true);
+    add("dial", T("رمز الاتصال", "Calling code"), "+" + f.dial, true);
+    add("tld", T("نطاق الإنترنت", "Internet domain"), "." + (c.id === "GB" ? "uk" : c.iso2), true);
+    return grid.children.length ? grid : null;
+  }
+  /* banknote / coin picture: the currency's article first, then Wikimedia Commons */
+  function currencyPic(tile, name) {
+    var img = el("img", "xl-money"); img.alt = name; img.style.display = "none";
+    img.onload = function () { img.style.display = ""; tile.classList.add("has-money"); fit(); };
+    tile.appendChild(img);
+    dishUrl(name).then(function (u) {
+      if (u) return u;
+      return api("commons.wikimedia.org", "generator=search&gsrnamespace=6&gsrlimit=3&prop=imageinfo&iiprop=url&iiurlwidth=400&gsrsearch=" + encodeURIComponent(name + " banknote filetype:bitmap")).then(function (p) { return p[0] && p[0].imageinfo ? p[0].imageinfo[0].thumburl : ""; });
+    }).then(function (u) { if (u) img.src = u; });
+  }
+  function similarBox(c) {
+    var ids = {}, list = [];
+    SIM.forEach(function (g) {
+      if (!g.some(function (m) { return m.id === c.id; })) return;
+      g.forEach(function (m) { if (m.id !== c.id && !ids[m.id] && byId(m.id) && list.length < 4) { ids[m.id] = 1; list.push(m); } });
+    });
+    if (!list.length) return null;
+    var b = box("xl-simbox", T("انتبه! أعلام متشابهة", "Watch out: similar flags")), g = el("div", "xl-sims");
+    list.forEach(function (m) {
+      var o = byId(m.id), s = el("div", "xl-sim"), w = el("div");
+      s.appendChild(flagImg(o)); w.appendChild(el("b", "", o.name)); if (!EN) w.appendChild(el("small", "", m.tip)); s.appendChild(w); g.appendChild(s);
+    });
+    b.appendChild(g); return b;
+  }
+  /* ---------- live text & photos from Wikipedia / Commons ---------- */
+  var wikiMem = {};
+  function api(host, q) {
+    var u = "https://" + host + "/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&" + q;
+    if (!wikiMem[u]) wikiMem[u] = fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+      return ((j.query && j.query.pages) || []).sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
+    }).catch(function () { delete wikiMem[u]; return []; });
+    return wikiMem[u];
+  }
+  function article(title) { return api("ar.wikipedia.org", "prop=extracts&explaintext=1&exsectionformat=wiki&titles=" + encodeURIComponent(title)).then(function (p) { return (p[0] && p[0].extract) || ""; }); }
+  function clip(t, max) {
+    t = (t || "").replace(/\(\s*[،؛]*\s*\)/g, "").replace(/\n{2,}/g, "\n").trim();
+    if (t.length <= max) return t;
+    var cut = t.slice(0, max), end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf(".\n"));
+    return end > max * .5 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(" ")) + "…";
+  }
+  function intro(t) { return t.split(/\n=+ /)[0]; }
+  function section(t, re) {
+    var parts = t.split(/\n(?==+ )/);
+    for (var i = 0; i < parts.length; i++) {
+      var m = parts[i].match(/^(=+) *(.*?) *=+\n?/); if (!m || !re.test(m[2])) continue;
+      var out = parts[i].slice(m[0].length);
+      for (var j = i + 1; j < parts.length && parts[j].match(/^=+/)[0].length > m[1].length; j++) out += "\n" + parts[j].replace(/^=+.*\n?/, "");
+      if (out.trim().length > 60) return out;
+    }
+    return "";
+  }
+  /* a box that shows `first` at once, then adds the longer text when it arrives */
+  function story(cls, title, first, promise, max) {
+    var b = box("xl-story " + cls, title); if (first) b.appendChild(el("p", "xl-lede", first));
+    var p = el("p", "xl-long", "⏳ جارٍ تحميل الشرح…"); b.appendChild(p);
+    promise.then(function (t) {
+      t = clip(t, max);
+      if (!t) { if (first) p.remove(); else p.textContent = "تعذّر جلب الشرح (تأكد من الإنترنت)."; return; }
+      p.textContent = t; b.appendChild(el("span", "xl-src", "المصدر: ويكيبيديا"));
+    });
+    return b;
+  }
+  var WOW = {};
+  `SA|من أكبر دول العالم التي لا يجري فيها أي نهر دائم
+AE|شرطة دبي تستعمل سيارات خارقة مثل اللامبورغيني بدورياتها
+KW|لا يوجد فيها نهر دائم ولا بحيرة طبيعية
+QA|أعلى نقطة فيها بالكاد تتجاوز 100 متر
+BH|فيها ينابيع ماء حلو تحت البحر، وكان الغواصون يتزودون منها
+OM|داخل الإمارات أرض عُمانية (مدحا)، وداخلها أرض إماراتية (النحوة)
+YE|في سقطرى شجرة تنزف صمغاً أحمر اسمه «دم الأخوين»
+IQ|من أقدم وصفات الطبخ المكتوبة في العالم ألواح طينية من بلاد الرافدين
+JO|شاطئ البحر الميت أخفض مكان على اليابسة، وتطفو فيه بلا سباحة
+SY|في أوغاريت وُجدت أبجدية من أقدم أبجديات العالم
+LB|بلد عربي لا توجد فيه صحراء
+PS|أريحا من أقدم المدن المأهولة على وجه الأرض
+EG|كليوباترا أقرب زمنياً إلى الهبوط على القمر منها إلى بناء الهرم الأكبر
+SD|فيها أهرامات أكثر من مصر
+LY|رقمها القياسي للحرارة (58°) أُلغي بعد 90 سنة لأنه قياس خاطئ
+TN|كوكب «تاتوين» في أفلام حرب النجوم مأخوذ من اسم مدينة تطاوين
+DZ|أكبر دولة في أفريقيا، وأكثر من 80% منها صحراء
+MA|الماعز فيها يتسلق شجر الأرغان ويقف على أغصانه
+MR|فيها «عين الصحراء»: دوائر صخرية ضخمة تُرى من الفضاء
+SO|صاحبة أطول ساحل بين دول البر الأفريقي
+DJ|بحيرة عسل فيها أخفض نقطة بأفريقيا، وملوحتها أضعاف ملوحة البحر
+KM|في مياهها تعيش سمكة «السيلكانت» التي ظنها العلماء منقرضة منذ ملايين السنين
+TR|إسطنبول مدينة واقعة في قارتين
+IR|صنع القدماء فيها «ثلاجات» طينية تحفظ الثلج في حرّ الصحراء
+JP|عدد جزرها أكثر من 14 ألف جزيرة
+CN|رغم مساحتها الهائلة، تعتمد توقيتاً رسمياً واحداً
+IN|لعبة الشطرنج تعود أصولها إليها
+ID|فيها تنين كومودو، أكبر سحلية على الأرض
+MN|عدد الخيول فيها أكبر من عدد البشر
+BT|دستورها يُلزم بإبقاء 60% على الأقل من أرضها غابات
+NP|علمها الوطني الوحيد غير المستطيل ولا المربع
+PH|تتكون من أكثر من 7000 جزيرة
+TH|الدولة الوحيدة بجنوب شرق آسيا التي لم يستعمرها الأوروبيون
+MY|فيها زهرة «رافلسيا» العملاقة ورائحتها كاللحم المتعفن
+SG|بيع العلكة فيها ممنوع إلا لأغراض علاجية
+KR|حتى 2023 كان المولود يُعتبر عمره سنة يوم ولادته حسب العرف
+BD|نمور غابة سونداربانس تسبح بين الجزر
+LK|أول دولة في العالم ترأست حكومتها امرأة (1960)
+MV|أعلى نقطة طبيعية فيها نحو مترين ونصف فقط
+KZ|يُعتقد أن جبالها هي الموطن الأصلي للتفاح
+UZ|حبيسة مرتين: كل جيرانها أيضاً بلا بحر
+GB|فيها أقصر رحلة طيران منتظمة بالعالم، ومدتها نحو دقيقتين
+FR|مع أقاليمها البعيدة لديها أكبر عدد مناطق زمنية بالعالم
+DE|فيها أكثر من ألف نوع من النقانق
+IT|داخل حدودها دولتان مستقلتان: سان مارينو والفاتيكان
+ES|نشيدها الوطني بلا كلمات
+PT|فيها أقدم مكتبة لبيع الكتب ما زالت تعمل (منذ 1732)
+NL|عدد الدراجات فيها أكبر من عدد السكان
+BE|بقيت 541 يوماً بلا حكومة منتخبة (2010–2011)
+CH|يمنع القانون تربية خنزير غينيا وحيداً لأنه يشعر بالوحدة
+SE|تستورد النفايات من دول أخرى لتولّد منها الطاقة
+NO|فيها أطول نفق طرق بالعالم، طوله 24.5 كم
+FI|فيها نحو 3 ملايين ساونا لخمسة ملايين ونصف إنسان
+IS|دليل الهاتف فيها مرتب بالاسم الأول لا باسم العائلة
+DK|مخترعو «الليغو» منها، واسمها يعني «العب جيداً»
+IE|لا توجد فيها أفاعٍ برية
+GR|كلمات نشيدها الوطني من قصيدة فيها 158 مقطعاً
+AT|فيها أقدم حديقة حيوان ما زالت تعمل (فيينا 1752)
+PL|جندَ جيشها بالحرب العالمية الثانية دباً اسمه فويتك وأعطاه رتبة
+RU|تمتد عبر 11 منطقة زمنية
+VA|فيها صراف آلي يعرض التعليمات باللغة اللاتينية
+US|ولاية ألاسكا هي أقصى شمالها وغربها وشرقها معاً
+CA|صاحبة أطول ساحل في العالم
+MX|أكبر هرم بالعالم حجماً فيها (تشولولا) ويبدو كأنه تلة
+CU|فيها أصغر طائر بالعالم، بحجم النحلة تقريباً
+BR|فيها «جزيرة الأفاعي» الممنوع على الناس دخولها
+CL|بعض مناطق صحراء أتاكاما تمر سنوات بلا مطر
+CO|فيها نهر «كانيو كريستاليس» الذي يتلون بألوان قوس قزح
+PE|فيها أكثر من 3000 صنف من البطاطا
+BO|لا بحر لها ومع ذلك عندها قوات بحرية
+EC|قمة جبل تشيمبورازو أبعد نقطة عن مركز الأرض، لا قمة إيفرست
+PY|علمها يختلف شكل وجهه عن ظهره
+VE|عند بحيرة ماراكايبو يضرب البرق معظم ليالي السنة
+UY|عدد الأبقار فيها نحو ثلاثة أضعاف عدد البشر
+CR|ألغت جيشها عام 1948
+AU|عدد الكناغر فيها أكبر من عدد البشر
+NZ|فيها تلة اسمها من 85 حرفاً
+PG|يتكلم أهلها أكثر من 800 لغة
+KI|الدولة الوحيدة الممتدة في نصفي الأرض الأربعة كلها
+NR|غيّرت اسمها رسمياً عام 2026 إلى «ناويرو»، وليس لها عاصمة رسمية
+ZA|لها ثلاث عواصم
+ET|تقويمها فيه 13 شهراً
+NG|عند شعب اليوروبا فيها من أعلى معدلات ولادة التوائم بالعالم
+GH|يُدفن بعض الناس بتوابيت على شكل سمكة أو سيارة أو طائرة
+RW|أكياس البلاستيك فيها ممنوعة وقد تُصادر بالمطار
+MG|نحو 90% من حيواناتها البرية لا توجد في أي مكان آخر
+LS|الدولة الوحيدة التي تقع كلها فوق ارتفاع 1000 متر
+NA|فيها كثبان رملية تنزل مباشرة في المحيط
+BW|فيها دلتا نهر تنتهي في الصحراء لا في البحر
+SS|فيها من أكبر المستنقعات بالعالم (السُّد)
+ER|الناس لا يحملون اسم عائلة، بل اسم الأب ثم الجد
+KE|ملايين الحيوانات تعبر نهر مارا فيها وسط التماسيح بالهجرة الكبرى
+UG|يمر خط الاستواء فيها، ويعيش فيها نحو نصف غوريلا الجبال
+TZ|بحيرة نطرون فيها قلوية لدرجة أنها تحنّط الحيوانات النافقة
+BI|فيها فرقة طبول يقرع أفرادها وهم يحملون الطبول على رؤوسهم
+CI|فيها كنيسة في ياموسوكرو من أكبر كنائس العالم
+SN|فيها بحيرة وردية اللون (ريتبا)
+ML|أهل جينيه يعيدون تطيين مسجدها الكبير كل سنة في مهرجان
+BF|اسمها يعني «أرض الناس النزهاء»
+NE|كانت فيها «شجرة تينيري» الوحيدة وسط الصحراء، فصدمها سائق
+BJ|مهد ديانة الفودو، ولها عيد رسمي
+TG|فيها سوق في لومي تُباع فيه لوازم الطب الشعبي الغريبة
+GM|شكلها شريط ضيق يتبع مجرى نهر واحد
+GN|من مرتفعاتها ينبع نهر النيجر
+GW|في جزر بيجاغوس أفراس نهر تسبح في ماء البحر
+SL|عاصمتها «المدينة الحرة» أسسها عبيد محررون
+LR|علمها يشبه العلم الأمريكي بنجمة واحدة
+CV|صدّرت مغنية «المورنا» سيزاريا إيفورا التي غنّت حافية
+CD|نهر الكونغو فيها من أعمق أنهار العالم، ويتجاوز عمقه 200 متر
+CG|عاصمتها تقابل عاصمة الكونغو الديمقراطية على ضفتي نهر
+CM|بحيرة نيوس فيها أطلقت غازاً قتل نحو 1700 شخص في ليلة (1986)
+CF|فيها أحجار بوار المنصوبة منذ آلاف السنين
+TD|بحيرة تشاد فيها فقدت معظم مساحتها منذ الستينيات
+GA|يمكن أن ترى فيها أفراس النهر تسبح في أمواج المحيط
+GQ|نقلت عاصمتها مطلع 2026 من جزيرة إلى مدينة جديدة وسط الغابة (ثيوداد دي لا باز)
+ST|خط الاستواء يمر بجزيرة صغيرة فيها
+AO|فيها ظباء «السمور العملاق» التي ظُن أنها انقرضت بالحرب
+ZM|يمكن السباحة في «حوض الشيطان» على حافة شلالات فيكتوريا
+MW|بحيرتها فيها أنواع أسماك أكثر من أي بحيرة أخرى
+MZ|على علمها بندقية كلاشنكوف
+ZW|اعتمدت عدة عملات أجنبية معاً بعد تضخم خيالي
+SZ|غيّر ملكها اسمها من «سوازيلاند» عام 2018
+MU|كانت الموطن الوحيد لطائر الدودو المنقرض
+SC|تنمو فيها أكبر بذرة في العالم (جوز البحر)
+GT|كانت العلكة الطبيعية من صمغ أشجارها
+BZ|فيها «الثقب الأزرق» العظيم وسط البحر
+HN|تشتهر بلدة يورو بظاهرة «مطر السمك»
+SV|أول دولة تعتمد البيتكوين عملة قانونية (2021)، ثم تراجعت جزئياً عام 2025
+NI|يتزلج السياح على رماد بركان فيها
+PA|ترى فيها الشمس تشرق من المحيط الهادئ
+JM|أول منتخب تزلج جماعي منها شارك بالأولمبياد الشتوي 1988
+HT|أول جمهورية يقودها السود، قامت بعد ثورة عبيد
+DO|فيها بحيرة إنريكيلو تحت مستوى البحر وتعيش فيها التماسيح
+BS|فيها خنازير تسبح في البحر
+BB|أصل فاكهة الجريب فروت منها على الأرجح
+TT|آلة «الطبل الفولاذي» اختُرعت فيها من براميل النفط
+AG|يقال إن فيها 365 شاطئاً، واحد لكل يوم
+DM|فيها بحيرة تغلي من حرارة البركان
+GD|تظهر جوزة الطيب على علمها
+KN|أصغر دولة في الأمريكتين مساحةً وسكاناً
+LC|من الدول القليلة جداً المسماة على اسم امرأة
+VC|صُوّرت فيها مشاهد من «قراصنة الكاريبي»
+AR|فيها «كهف الأيدي» برسوم أكفّ عمرها آلاف السنين
+GY|فيها شلال كايتور، ارتفاعه أضعاف شلالات نياغارا
+SR|فيها كنيس ومسجد متجاوران في العاصمة
+CY|عاصمتها ما زالت مقسومة بخط فاصل
+GE|وُجدت فيها آثار صناعة نبيذ عمرها 8000 سنة
+AM|الشطرنج مادة إلزامية بمدارسها
+AZ|فيها جبل يشتعل بالنار من غاز الأرض منذ سنين طويلة
+TM|فيها حفرة غاز تشتعل منذ عقود تسمى «باب الجحيم»، ونارها اليوم تخبو
+KG|فيها بحيرة إيسيك كول التي لا تتجمد رغم البرد والارتفاع
+TJ|أكثر من 90% من أرضها جبال
+AF|لعبة «بزكشي» الوطنية فرسان يتنافسون على جثة ماعز
+PK|أغلب كرات القدم المخيطة يدوياً تُصنع في سيالكوت
+KP|تستعمل تقويماً خاصاً يبدأ بسنة ميلاد مؤسسها
+MM|يدهن الناس وجوههم بمعجون خشبي اسمه «ثاناكا»
+VN|فيها أكبر كهف معروف، وله غابة وغيوم داخله
+LA|من أكثر دول العالم تعرضاً للقصف نسبةً لعدد السكان
+KH|نهر تونلي ساب فيها يعكس اتجاه جريانه مرتين بالسنة
+BN|سلطانها يسكن قصراً فيه أكثر من 1700 غرفة
+TL|تقول أسطورتها إن الجزيرة كانت تمساحاً تحول إلى أرض
+LU|المواصلات العامة فيها مجانية
+CZ|كلمة «روبوت» خرجت من مسرحية لكاتب منها
+SK|عاصمتها تحاذي دولتين: النمسا والمجر
+HU|مكعب روبيك اختراع أحد أبنائها
+RO|فيها قصر البرلمان، من أثقل المباني في العالم
+BG|هز الرأس فيها قد يعني العكس: الإيماء «لا»
+UA|فيها محطة مترو «أرسينالنا» من أعمق المحطات بالعالم
+BY|غاباتها تؤوي البيسون الأوروبي
+EE|يمكنك التصويت فيها عبر الإنترنت
+LV|تقول إنها صاحبة أول شجرة عيد ميلاد مزيّنة (1510)
+LT|فيها حي أعلن نفسه «جمهورية أوزوبيس» بدستور يذكر حقوق القطط
+MD|فيها قبو نبيذ طوله عشرات الكيلومترات تسير فيه السيارات
+HR|ربطة العنق أصلها من جنود كرواتيين
+RS|كلمة «فامباير» دخلت لغات العالم من لغتها
+BA|في سراييفو سار أحد أوائل خطوط الترام الكهربائي بأوروبا
+ME|اسمها يعني «الجبل الأسود»
+MK|بحيرة أوهريد فيها من أقدم بحيرات أوروبا
+AL|هز الرأس فيها قد يعني «نعم» أو «لا» عكس المألوف
+SI|فيها كرمة عنب عمرها أكثر من 400 سنة وما زالت تثمر
+MT|لا يوجد فيها أنهار دائمة، ومعابدها أقدم من الأهرامات
+AD|يرأسها أميران: أسقف إسباني ورئيس فرنسا
+MC|أصغر مساحةً من حديقة سنترال بارك
+SM|تقول إنها أقدم جمهورية قائمة (منذ 301م)
+LI|يمكن نظرياً استئجار البلد كله تقريباً لفعالية، وقد عُرض ذلك فعلاً
+FJ|فيها رياضة المشي على الحجارة الملتهبة
+SB|بعض أهلها سمر البشرة وشعرهم أشقر طبيعياً
+VU|فيها مكتب بريد تحت الماء
+WS|قفزت فوق يوم كامل عام 2011 بتغيير خط التاريخ
+TO|المملكة الوحيدة الباقية في المحيط الهادئ
+MH|جرت في جزيرة «بيكيني» فيها تجارب نووية، ومنها جاء اسم المايوه
+FM|في جزيرة ياب استُعملت أقراص حجرية ضخمة نقوداً
+PW|فيها بحيرة قناديل بحر يسبح الناس بينها
+TV|كسبت ملايين من بيع نطاق الإنترنت «.tv»`.split("\n").forEach(function (l) { var p = l.split("|"); WOW[p[0]] = p[1]; });
+  function funBox(c, x) {
+    if (EN) return null; var b = box("xl-funfact", "🤯 معلومة غريبة"), ul = el("ul");
+    (WOW[c.id] ? [WOW[c.id], x.fact] : [x.fact]).forEach(function (t) { ul.appendChild(el("li", "", t)); }); b.appendChild(ul); return b;
+  }
+  function dishBox(c, x) {
+    var p = PEOPLE[c.id], b = box("xl-media xl-dish"), shot = el("div", "xl-shot photo"), w = el("div", "xl-cap");
+    shot.appendChild(el("span", "xl-ph", "🍽️"));
+    var img = el("img"); img.alt = EN ? p.dish : x.dish; img.style.display = "none";
+    img.onload = function () { img.style.display = ""; };
+    dishPhoto(p.dish).then(function (u) { if (u) img.src = u; });
+    shot.appendChild(img);
+    w.appendChild(el("h4", "", T("🍽️ أكلة مشهورة", "🍽️ Famous dish")));
+    w.appendChild(el("p", "", EN ? p.dish.replace(/ \(.*\)$/, "") : x.dish));
+    b.appendChild(shot); b.appendChild(w); return b;
+  }
+  function figureBox(c, x) {
+    var p = PEOPLE[c.id], b = box("xl-media xl-figure"), shot = el("div", "xl-shot photo"), w = el("div", "xl-cap");
+    var pick = el("input"); pick.type = "file"; pick.accept = "image/*"; pick.hidden = true;
+    var add = btn("xl-add", T("➕ أضف صورته", "➕ Add a photo"), function () { pick.click(); });
+    var img = el("img"); img.alt = EN ? p.who : x.figure; img.style.display = "none";
+    function show(data) { if (!data) return; img.src = data; img.style.display = ""; add.textContent = "✎"; add.classList.add("small"); add.setAttribute("aria-label", T("تغيير الصورة", "Change photo")); }
+    pick.addEventListener("change", function () { if (pick.files[0]) setPhoto(c.id, pick.files[0], function () { show(sessionPhotos[c.id]); }); });
+    shot.appendChild(el("span", "xl-ph", "👤")); shot.appendChild(img); shot.appendChild(add); shot.appendChild(pick);
+    getPhoto(c.id).then(function (own) {
+      if (own) return show(own);
+      dishUrl(p.who).then(function (u) { if (u && !sessionPhotos[c.id]) { img.src = u; img.style.display = ""; } });
+    });
+    w.appendChild(el("h4", "", T("👤 شخصية بارزة", "👤 Notable figure")));
+    w.appendChild(el("p", "", EN ? p.who : x.figure));
+    if (!EN) {
+      w.appendChild(el("small", "", p.about));
+      var bio = el("small", "xl-bio"); w.appendChild(bio);
+      article(x.figure).then(function (t) { bio.textContent = clip(intro(t), 180); });
+    }
+    var a = el("a", "xl-more", T("اقرأ أكثر ↗", "Read more ↗")); a.target = "_blank"; a.rel = "noopener";
+    a.href = "https://en.wikipedia.org/wiki/" + encodeURIComponent(p.who.replace(/ /g, "_"));
+    w.appendChild(a);
+    b.appendChild(shot); b.appendChild(w); return b;
+  }
+  function cultureGrid(c, x) {
+    var g = el("div", "xl-culture"), pics = el("div", "xl-pics"), text = el("div", "xl-texts");
+    pics.appendChild(dishBox(c, x)); pics.appendChild(figureBox(c, x)); g.appendChild(pics); g.appendChild(text);
+    function add(cls, title, t) { var b = box(cls, title); b.appendChild(el("p", "", t)); text.appendChild(b); }
+    if (!EN) {
+      var name = c.id === "PS" ? "فلسطين" : c.name, main = article(name);
+      var named = main.then(function (t) { return section(t, /تسمية|أصل الاسم|^الاسم|اشتقاق/); });
+      text.appendChild(story("c-name", "🔤 أصل الاسم", x.origin, named, 350));
+      text.appendChild(story("c-hist", "📜 التاريخ", x.history, Promise.all([article("تاريخ " + name), main]).then(function (r) { return intro(r[0]).length > 200 ? intro(r[0]) : section(r[1], /تاريخ/); }), 500));
+      text.appendChild(story("c-cul", "🎭 الثقافة", "", Promise.all([article("ثقافة " + name), main]).then(function (r) { return intro(r[0]).length > 200 ? intro(r[0]) : section(r[1], /ثقافة/); }), 350));
+      add("c-day", "🎉 اليوم الوطني", x.day); add("c-gov", "🏛️ نظام الحكم", x.gov);
+      var fun = funBox(c, x); if (fun) text.appendChild(fun);
+    }
+    add("c-reg", T("🧭 المنطقة", "🧭 Region"), tr(c.continent) + " • " + tr(c.subregion));
+    add("c-nb", T("🤝 الدول المجاورة (برّاً)", "🤝 Land neighbours"), x.borders.length ? x.borders.map(function (k) { return byId(k).name; }).join(T("، ", ", ")) : T("لا توجد حدود برية", "No land borders"));
+    return g;
+  }
+
+  /* ---------- labelled map with neighbours ---------- */
+  function mainPart(f) {
+    if (!f || !f.geometry || f.geometry.type !== "MultiPolygon") return f;
+    var best = null, area = -1;
+    f.geometry.coordinates.forEach(function (p) { var g = { type: "Feature", geometry: { type: "Polygon", coordinates: p } }, a = d3.geoArea(g); if (a < 2 * Math.PI && a > area) { area = a; best = g; } });
+    return best || f;
+  }
+  function drawMap(host, c, zoomable) {
+    if (!host || !window.d3 || !worldGeoFeatures || !worldGeoFeatures.length) return;
+    var r = host.getBoundingClientRect(), w = r.width, h = r.height;
+    if (w < 40 || h < 40) return;
+    var old = host.querySelector("svg"); if (old) old.remove();
+    var mine = [], others = [];
+    worldGeoFeatures.forEach(function (f) { var o = COUNTRY_BY_NUM_ID.get(Number(f.id)); if (o && o.id === c.id) mine.push(f); else others.push({ f: f, c: o }); });
+    var biggest = mine.map(mainPart).sort(function (a, b) { return d3.geoArea(b) - d3.geoArea(a); })[0];
+    var centre = biggest ? d3.geoCentroid(biggest) : c.coords, span = 1;
+    if (biggest) {
+      var b = d3.geoBounds(biggest);
+      var dx = b[1][0] - b[0][0]; if (dx < 0) dx += 360;
+      span = Math.max(dx * Math.cos(centre[1] * Math.PI / 180), b[1][1] - b[0][1]);
+    }
+    /* zoomed out: the country takes about a quarter of the frame, never closer than ~22 degrees */
+    var view = Math.max(22, Math.min(130, span * 3.2));
+    var proj = d3.geoMercator().rotate([-centre[0], 0]).center([0, centre[1]]).scale(Math.min(w, h * 1.7) / (view * Math.PI / 180)).translate([w / 2, h / 2]).clipExtent([[-20, -20], [w + 20, h + 20]]);
+    var path = d3.geoPath(proj);
+    var svg = d3.select(host).append("svg").attr("viewBox", "0 0 " + w + " " + h);
+    var g = svg.append("g");
+    others.forEach(function (o) { g.append("path").attr("class", "xl-land").attr("d", path(o.f)); });
+    mine.forEach(function (f) { g.append("path").attr("class", "xl-land on").attr("d", path(f)); });
+
+    var labels = svg.append("g"), taken = [];
+    var fs = Math.max(9, Math.min(14, w / 55));
+    function place(text, pt, cls, size, force) {
+      if (!pt || !isFinite(pt[0]) || !isFinite(pt[1])) return false;
+      var hw = text.length * size * .3 + 2, hh = size * .65, x = pt[0], y = pt[1];
+      if (force) { x = Math.max(hw, Math.min(w - hw, x)); y = Math.max(hh, Math.min(h - hh, y)); }
+      else if (x - hw < 0 || x + hw > w || y - hh < 0 || y + hh > h) return false;
+      var box = [x - hw, y - hh, x + hw, y + hh];
+      if (!force && taken.some(function (t) { return box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1]; })) return false;
+      taken.push(box);
+      labels.append("text").attr("class", "xl-lbl " + cls).attr("x", x).attr("y", y + size * .35).style("font-size", size + "px").text(text);
+      return true;
+    }
+    var at = proj(centre), px = biggest ? path.bounds(biggest) : [at, at];
+    var size = Math.max(px[1][0] - px[0][0], px[1][1] - px[0][1]);
+    if (size < 14) { g.append("circle").attr("cx", at[0]).attr("cy", at[1]).attr("r", biggest ? 11 : 5).style("fill", biggest ? "none" : "#e11d48").style("stroke", "#dc2626").style("stroke-width", 2); }
+    /* arrow pointing at the country */
+    var gap = Math.max(10, Math.min(size / 2, 40)) + 3, len = Math.min(48, h * .22);
+    var sx = at[0] + (at[0] < w * .72 ? 1 : -1) * (gap + len) * .72, sy = at[1] + (at[1] > h * .35 ? -1 : 1) * (gap + len) * .7;
+    var ux = at[0] - sx, uy = at[1] - sy, d = Math.hypot(ux, uy); ux /= d; uy /= d;
+    var tip = [at[0] - ux * gap * .7, at[1] - uy * gap * .7];
+    g.append("line").attr("x1", sx).attr("y1", sy).attr("x2", tip[0]).attr("y2", tip[1]).style("stroke", "#dc2626").style("stroke-width", 2.5);
+    g.append("path").attr("d", "M" + tip[0] + "," + tip[1] + "L" + (tip[0] - ux * 9 - uy * 5) + "," + (tip[1] - uy * 9 + ux * 5) + "L" + (tip[0] - ux * 9 + uy * 5) + "," + (tip[1] - uy * 9 - ux * 5) + "Z").style("fill", "#dc2626");
+    taken.push([at[0] - 8, at[1] - 8, at[0] + 8, at[1] + 8]);
+    /* own name + capital, away from the arrow */
+    var below = at[1] + (at[1] > h * .35 ? 1 : -1) * (Math.min(size / 2, h * .25) + fs * 1.2);
+    place(c.name, [at[0], below], "me", fs * 1.25, true);
+    place("★ " + c.capital, [at[0], below + (at[1] > h * .35 ? 1 : -1) * fs * 1.5], "me", fs, true);
+    var info = INFO[c.id];
+    others.filter(function (o) { return o.c; }).map(function (o) { var m = mainPart(o.f); return { c: o.c, pt: proj(d3.geoCentroid(m)), n: info.borders.indexOf(o.c.id) >= 0 ? 1 : 0, a: d3.geoArea(m) }; })
+      .sort(function (a, b) { return b.n - a.n || b.a - a.a; })
+      .forEach(function (o) { place(o.c.name, o.pt, "", fs, false); });
+    SEAS.forEach(function (s) { if (d3.geoDistance([s[2], s[3]], centre) < view * Math.PI / 180) place(T(s[0], s[1]), proj([s[2], s[3]]), "sea", fs * 1.05, false); });
+    if (zoomable) svg.call(d3.zoom().scaleExtent([1, 12]).on("zoom", function (e) { g.attr("transform", e.transform); labels.attr("transform", e.transform); labels.selectAll("text").style("font-size", function () { return (fs * (this.classList.contains("me") ? 1.2 : 1) / Math.sqrt(e.transform.k) * 1) / Math.sqrt(e.transform.k) + "px"; }); }));
+  }
+  function openZoom(c) {
+    closeZoom();
+    var z = el("div"); z.id = "xl-zoom";
+    z.appendChild(btn("", T("✕ إغلاق", "✕ Close"), closeZoom));
+    document.body.appendChild(z);
+    drawMap(z, c, true);
+  }
+  function mapBox(c) {
+    var b = box("xl-mapbox"), wrap = el("div", "xl-mapwrap");
+    var x = btn("xl-expand", "⤢", function () { openZoom(c); }); x.setAttribute("aria-label", T("تكبير الخريطة", "Expand map"));
+    wrap.appendChild(x); b.appendChild(wrap); return b;
+  }
+  function paintMap() {
+    if (!run || run.hidden || run.i >= run.list.length || root.classList.contains("hidden")) return;
+    drawMap(runBox.querySelector(".xl-mapwrap"), run.list[run.i], false);
+  }
+
+  function layout() {
+    var w = runBox.clientWidth || window.innerWidth;
+    if (w >= 860 && window.innerWidth > window.innerHeight) return "l";
+    return w >= 640 && window.innerHeight >= 800 ? "m" : "s";
+  }
+
+  function renderRun() {
+    var done = run.i >= run.list.length, c = run.list[run.i];
+    closeZoom();
+    runBox.innerHTML = "";
+    var card = el("div", "xl-card-box"); card.id = "xl-card";
+    runBox.appendChild(card);
+    if (done) {
+      card.className += " is-front";
+      card.appendChild(el("div", "xl-name", T("خلصت الجولة 🎉", "Round finished 🎉")));
+      card.appendChild(el("div", "xl-sub", T("راجعت " + run.list.length + " بطاقة", "You went through " + run.list.length + " cards")));
+      var again = btn("xl-main", T("🔁 أعد الجولة", "🔁 Repeat round"), start); again.style.maxWidth = "20rem";
+      var back = btn("xl-exit", T("الإعدادات", "Settings"), exit);
+      card.appendChild(again); card.appendChild(back); fit(); return;
+    }
+    var x = INFO[c.id], count = el("span", "xl-count-pill", T("البطاقة ", "Card ") + (run.i + 1) + " / " + run.list.length), quit = btn("xl-exit", T("خروج ✕", "Exit ✕"), exit);
+    if (run.hidden) {
+      card.className += " is-front";
+      card.appendChild(count);
+      card.appendChild(el("div", "xl-name", c.name));
+      card.appendChild(el("div", "xl-sub", T("👆 اضغط لإظهار البطاقة", "👆 Tap to reveal")));
+      card.appendChild(quit);
+      quit.addEventListener("click", function (e) { e.stopPropagation(); });
+      card.addEventListener("click", reveal);
+    } else {
+      var lay = layout(); card.className += " lay-" + lay;
+      var hasBasic = S.types.some(function (k) { return k !== "culture" && k !== "map" && k !== "similar" && k !== "fact"; });
+      var hasMapTab = has("map") || has("similar") || has("fact");
+      var tabs = [];
+      if (lay === "s") {
+        if (hasBasic) tabs.push(["basic", T("الأساسيات", "Basics")]);
+        if (hasMapTab) tabs.push(["map", T("الخريطة", "Map")]);
+      } else if (hasBasic || hasMapTab) tabs.push(["basic", T("الأساسيات", "Basics")]);
+      if (has("culture")) tabs.push(["culture", T("ثقافة وتاريخ", "Culture")]);
+      if (!tabs.some(function (t) { return t[0] === run.tab; })) run.tab = tabs.length ? tabs[0][0] : "basic";
+
+      var head = el("div", "xl-head"), tabBox = el("div", "xl-tabs"), title = el("div", "xl-title-box");
+      tabs.forEach(function (t) { var b = btn("", t[1], function () { run.tab = t[0]; renderRun(); }); b.setAttribute("aria-selected", run.tab === t[0] ? "true" : "false"); tabBox.appendChild(b); });
+      if (tabs.length < 2) tabBox.style.visibility = "hidden";
+      if (has("origin") && !EN) title.appendChild(el("span", "xl-origin", "أصل الاسم: " + x.origin));
+      var shownName = c.id === "PS" ? T("دولة فلسطين", "State of Palestine") : c.name;
+      var other = EN ? (c.nameAr || "") : ((COUNTRY_EN[c.id] || [""])[0]);
+      title.appendChild(el("div", "xl-name", shownName + (other ? " · " + other : "")));
+      var tags = el("div", "xl-tags"); tags.appendChild(el("span", "geo", GEO[x.geo][EN ? 1 : 0]));
+      var iso = el("span", "", c.id + " / " + x.iso3); iso.dir = "ltr"; tags.appendChild(iso); title.appendChild(tags);
+      if (lay === "l") { var lead = el("div", "xl-lead"); lead.appendChild(count); lead.appendChild(tabBox); head.appendChild(lead); }
+      else { head.appendChild(count); head.appendChild(tabBox); }
+      head.appendChild(title); head.appendChild(quit); card.appendChild(head);
+
+      var body = el("div", "xl-body"); card.appendChild(body);
+      var put = function (parent, node) { if (node) parent.appendChild(node); };
+      var flag = has("flag") ? flagBox(c, x) : null, lm = has("landmark") ? landmarkBox(c) : null, facts = factTiles(c, x);
+      var map = has("map") ? mapBox(c) : null, sim = has("similar") ? similarBox(c) : null, fun = has("fact") && run.tab !== "culture" ? funBox(c, x) : null;
+      if (run.tab === "culture") body.appendChild(cultureGrid(c, x));
+      else if (lay === "l") {
+        var side = null;
+        if (sim || fun) { side = el("div", "xl-side"); put(side, sim); put(side, fun); }
+        [flag, lm, facts, side, map].forEach(function (n) { put(body, n); });
+        /* stretch whatever is left when some kinds are switched off */
+        if (!map && !side) body.style.gridTemplateRows = "minmax(0,1fr)";
+        if (map) map.style.gridColumn = side ? "span 3" : "1 / -1";
+        if (side && !map) side.style.gridColumn = "1 / -1";
+        var span = 4 - (flag ? 1 : 0) - (lm ? 1 : 0);
+        if (facts) facts.style.gridColumn = "span " + Math.max(2, span);
+        else if (lm) lm.style.gridColumn = "span " + (flag ? 3 : 4);
+        else if (flag) flag.style.gridColumn = "span 4";
+      } else {
+        var pics = null;
+        if (flag || lm) { pics = el("div", "xl-row-pics"); put(pics, flag); put(pics, lm); }
+        if (lay === "m") {
+          put(body, pics); put(body, facts); put(body, map);
+          if (sim || fun) { var ex = el("div", "xl-row-extra"); put(ex, sim); put(ex, fun); body.appendChild(ex); }
+        } else if (run.tab === "basic") { put(body, pics); put(body, facts); }
+        else { put(body, map); put(body, sim); if (fun) { if (!map) fun.style.flex = "1 1 0"; body.appendChild(fun); } }
+      }
+      if (!body.children.length) body.appendChild(el("div", "xl-empty", T("لا توجد معلومات مختارة لهذا التبويب.", "Nothing selected for this tab.")));
+    }
+
+    var nav = el("div", "xl-nav");
+    var next = btn("", run.hidden ? T("👁 أظهر البطاقة", "👁 Reveal") : T("التالي ←", "Next →"), function () { if (run.hidden) reveal(); else go(1); }); next.id = "xl-next";
+    var prev = btn("", T("→ السابق", "← Previous"), function () { go(-1); }); prev.id = "xl-prev"; prev.disabled = run.i === 0;
+    nav.appendChild(next); nav.appendChild(prev); runBox.appendChild(nav);
+    fit();
+    requestAnimationFrame(paintMap);
+  }
+  function reveal() { if (!run || !run.hidden) return; run.hidden = false; renderRun(); }
+  function go(d) { run.i = Math.max(0, run.i + d); run.hidden = S.hideFirst; run.tab = "basic"; renderRun(); }
+
+  document.addEventListener("keydown", function (e) {
+    if (!run || root.classList.contains("hidden") || run.i >= run.list.length) return;
+    if (e.key === "Escape") { closeZoom(); return; }
+    if (e.target.closest && e.target.closest("input,select,textarea,button")) return;
+    if (e.key === " " || e.key === "Enter") { if (run.hidden) reveal(); else go(1); }
+    else if (e.key === "ArrowLeft") go(EN ? -1 : 1);
+    else if (e.key === "ArrowRight") go(EN ? 1 : -1);
+    else return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
+
+  var timer = 0, lastSize = "";
+  function refit() {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      var size = window.innerWidth + "x" + window.innerHeight;
+      if (run && size !== lastSize) renderRun(); else { fit(); paintMap(); }
+      lastSize = size;
+    }, 100);
+  }
+  window.addEventListener("resize", refit);
+  window.addEventListener("orientationchange", refit);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", refit);
+  if (window.ResizeObserver) new ResizeObserver(refit).observe(document.querySelector("body > header"));
+  new MutationObserver(function () {
+    var on = !root.classList.contains("hidden");
+    document.body.classList.toggle("xl-running", on && !!run);
+    if (on) { window.scrollTo(0, 0); refit(); } else closeZoom();
+  }).observe(root, { attributes: true, attributeFilter: ["class"] });
+  window.__EXTRA = { facts: F, info: INFO, sim: SIM, people: PEOPLE };
+  renderSetup();
+})();
+</script>
+
+<script id="atlas-cloud-sync">
+(function () {
+  "use strict";
+  var CONFIG = {
+    apiKey: "AIzaSyCX8ewIWZHCGaC6ur1ZFXvJIm5FxLy4BzA",
+    authDomain: "atlas-22c44.firebaseapp.com",
+    projectId: "atlas-22c44",
+    storageBucket: "atlas-22c44.firebasestorage.app",
+    messagingSenderId: "776924834123",
+    appId: "1:776924834123:web:03c606721907db0667a0ce",
+    measurementId: "G-Y75BEFMLHZ"
+  };
+  var STATE = "world_atlas_arabic_v4";
+  var PROGRESS = [STATE, "atlas_disputed_mastered_v1", "atlas_disputed_weak_v1"];
+  var SETTINGS = ["atlas_disputed_flags_v1", "atlas_unoff_incl_v1", "atlas_extra_v2", "atlas_review_count_v1", "exam_auto_next", "atlas_disputed_auto_next", "atlas-btn-side", "atlas_lang"];
+  var KEYS = PROGRESS.concat(SETTINGS);
+  var BASE = "atlas_cloud_base_v1", BACKUP = "atlas_backup_pre_cloud_v1";
+
+  var same = function (a, b) { return canon(a) === canon(b); };
+  function canon(v) {
+    if (Array.isArray(v)) return "[" + v.map(canon).join(",") + "]";
+    if (v && typeof v === "object") return "{" + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ":" + canon(v[k]); }).join(",") + "}";
+    return String(JSON.stringify(v));
+  }
+  var isObj = function (v) { return v && typeof v === "object" && !Array.isArray(v); };
+  function parse(s) { if (s == null) return undefined; try { return JSON.parse(s); } catch (e) { return s; } }
+
+  /* three-way merge: a change on one side wins; changes on both sides keep the most progress */
+  function merge(base, mine, theirs, key) {
+    if (same(mine, theirs)) return mine;
+    if (base !== undefined && same(mine, base)) return theirs;
+    if (base !== undefined && same(theirs, base)) return mine;
+    if (mine === undefined || mine === null) return theirs;
+    if (theirs === undefined || theirs === null) return mine;
+    if (key === "dayStreak") {
+      var newer = String(mine.lastActiveDate || "") >= String(theirs.lastActiveDate || "") ? mine : theirs;
+      return Object.assign({}, newer, { longest: Math.max(mine.longest || 0, theirs.longest || 0) });
+    }
+    if (Array.isArray(mine) && Array.isArray(theirs)) {
+      var seen = {}, out = mine.concat(theirs).filter(function (x) { var c = canon(x); if (seen[c]) return false; seen[c] = 1; return true; });
+      if (key === "examHistory") {
+        var when = function (x) { return String((x && (x.timestamp || x.date || x.id)) || ""); };
+        out.sort(function (a, b) { return when(b).localeCompare(when(a), undefined, { numeric: true }); });
+        out = out.slice(0, 25);
+      }
+      return out;
+    }
+    if (isObj(mine) && isObj(theirs)) {
+      var res = {};
+      Object.keys(Object.assign({}, mine, theirs)).forEach(function (k) {
+        var v = merge(isObj(base) ? base[k] : undefined, mine[k], theirs[k], k);
+        if (v !== undefined) res[k] = v;
+      });
+      return res;
+    }
+    if (typeof mine === "number" && typeof theirs === "number") return Math.max(mine, theirs);
+    if (typeof mine === "boolean" && typeof theirs === "boolean") return mine || theirs;
+    if (/^\d{4}-\d\d-\d\d/.test(mine)) return mine > theirs ? mine : theirs;
+    return mine;
+  }
+  function readLocal() { var d = {}; KEYS.forEach(function (k) { var v = localStorage.getItem(k); if (v !== null) d[k] = v; }); return d; }
+  function mergeAll(base, local, remote) {
+    var out = {};
+    KEYS.forEach(function (k) {
+      var b = base ? parse(base[k]) : undefined, l = parse(local[k]), r = parse(remote[k]), v;
+      if (!base && SETTINGS.indexOf(k) >= 0) v = r !== undefined ? r : l;   /* new device: cloud settings win */
+      else v = merge(b, l, r);
+      if (v === undefined) return;
+      out[k] = same(v, l) ? local[k] : same(v, r) ? remote[k] : JSON.stringify(v);
+    });
+    return out;
+  }
+  var changed = function (a, b) { return KEYS.some(function (k) { return !same(parse(a[k]), parse(b[k])); }); };
+
+  var auth, db, user = null, running = false, again = false, pending = false, stop = null, btn;
+  function status(t) { if (btn) btn.textContent = t; }
+  function baseFor(uid) { var b = parse(localStorage.getItem(BASE)); return b && b.uid === uid ? b.data : null; }
+  function busy() { return ["exam-active-view", "exam-summary-view", "dsp-auto", "xl-card"].some(function (id) { var e = document.getElementById(id); return e && e.offsetParent !== null; }); }
+
+  function sync() {
+    if (!user) return;
+    if (running) { again = true; return; }
+    running = true; status("☁️ …");
+    var uid = user.uid, ref = db.collection("users").doc(uid), local, merged;
+    db.runTransaction(function (tx) {
+      return tx.get(ref).then(function (snap) {
+        var remote = (snap.exists && snap.data().data) || {};
+        local = readLocal();
+        merged = mergeAll(baseFor(uid), local, remote);
+        if (!snap.exists || changed(merged, remote)) tx.set(ref, { v: 1, data: merged, updatedAt: Date.now() });
+      });
+    }).then(function () {
+      if (!user || user.uid !== uid) return;
+      if (changed(local, readLocal())) { again = true; return; }
+      var incoming = changed(merged, local);
+      pending = incoming && busy();
+      if (pending) { status("☁️ تحديث بانتظارك"); return; }
+      KEYS.forEach(function (k) { if (k in merged) localStorage.setItem(k, merged[k]); });
+      localStorage.setItem(BASE, JSON.stringify({ uid: uid, data: merged }));
+      status("☁️ ✓");
+      if (incoming) location.reload();   /* the app keeps state in memory, so re-read it at once */
+    }).catch(function (e) { console.warn("sync:", e); status("☁️ ⚠️"); })
+      .then(function () { running = false; if (again) { again = false; setTimeout(sync, 500); } });
+  }
+
+  function onUser(u) {
+    if (stop) { stop(); stop = null; }
+    user = null;
+    if (!u) return status("☁️ دخول");
+    var prev = parse(localStorage.getItem(BASE));
+    if (prev && prev.uid !== u.uid && !window.confirm("على هذا الجهاز تقدّم متزامن مع حساب آخر. هل تريد دمجه في هذا الحساب؟")) return auth.signOut();
+    user = u;
+    if (localStorage.getItem(BACKUP) === null) {
+      try { localStorage.setItem(BACKUP, JSON.stringify({ at: Date.now(), data: readLocal() })); }
+      catch (e) { status("☁️ ⚠️"); user = null; return; }   /* no backup, no sync */
+    }
+    stop = db.collection("users").doc(u.uid).onSnapshot(function () { sync(); }, function (e) { console.warn(e); status("☁️ ⚠️"); });
+  }
+
+  function click() {
+    if (CONFIG.apiKey.indexOf("PASTE") === 0) return window.alert("المزامنة غير مفعّلة بعد: ألصق firebaseConfig داخل الملف.");
+    if (!auth) return window.alert("تعذّر تحميل Firebase. تأكد من الإنترنت ثم أعد تحميل الصفحة.");
+    if (user) { if (window.confirm("تسجيل الخروج من " + (user.email || "الحساب") + "؟ سيبقى تقدمك على هذا الجهاز.")) auth.signOut(); return; }
+    auth.signInWithPopup(new window.firebase.auth.GoogleAuthProvider()).catch(function (e) {
+      var c = e.code || e.message, hint = "";
+      if (c === "auth/unauthorized-domain") hint = "\nأضف " + location.hostname + " في Firebase ← Authentication ← Settings ← Authorized domains.";
+      else if (c === "auth/operation-not-allowed") hint = "\nفعّل Google في Firebase ← Authentication ← Sign-in method.";
+      else if (window.navigator.standalone || c === "auth/popup-blocked") hint = "\nافتح الموقع من متصفح Safari نفسه (وليس من أيقونة الشاشة الرئيسية) واسمح بالنوافذ المنبثقة.";
+      window.alert("لم يتم تسجيل الدخول: " + c + hint);
+    });
+  }
+  function load(src) { return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  function start() {
+    var anchor = document.getElementById("header-streak-btn");
+    btn = document.createElement("button"); btn.id = "cloud-btn"; btn.type = "button"; btn.setAttribute("data-no-translate", "");
+    btn.style.cssText = "padding:.5rem .65rem;border-radius:.75rem;font-weight:800;font-size:.75rem;background:rgba(100,116,139,.14);white-space:nowrap";
+    btn.addEventListener("click", click);
+    if (anchor) anchor.parentNode.insertBefore(btn, anchor); else document.body.appendChild(btn);
+    status("☁️ دخول");
+    if (CONFIG.apiKey.indexOf("PASTE") === 0) return;
+    var cdn = "https://www.gstatic.com/firebasejs/10.14.1/firebase-";
+    var sdk = window.firebase ? Promise.resolve() : load(cdn + "app-compat.js").then(function () { return Promise.all([load(cdn + "auth-compat.js"), load(cdn + "firestore-compat.js")]); });
+    sdk.then(function () {
+      window.firebase.initializeApp(CONFIG);
+      auth = window.firebase.auth(); db = window.firebase.firestore();
+      auth.onAuthStateChanged(onUser);
+      var tick = function () { if (!user) return; var b = baseFor(user.uid); if (!b || changed(readLocal(), b) || (pending && !busy())) sync(); };
+      setInterval(tick, 4000);
+      document.addEventListener("visibilitychange", function () { if (document.hidden) tick(); else sync(); });
+      window.addEventListener("online", sync);
+    }).catch(function (e) { console.warn("Firebase unavailable:", e); });
+  }
+  start();
+})();
+</script>
 </body>
 </html>
